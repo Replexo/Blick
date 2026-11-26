@@ -39,7 +39,9 @@ const TILE_SIZES: [i32; 4] = [96, 136, 184, 248];
 /// Space between tiles
 const TILE_GAP: i32 = 3;
 /// Thumbnails loaded at the same time
-const PARALLEL_THUMBNAILS: usize = 4;
+fn parallel_thumbnails() -> usize {
+    std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 4))
+}
 
 #[derive(Debug, Clone, PartialEq)]
 enum Source {
@@ -91,7 +93,11 @@ mod imp {
         pub(super) view: Cell<Option<View>>,
         pub(super) zoom: Cell<usize>,
         pub(super) columns: Cell<usize>,
+        /// Tile size, so a row fills the width
+        pub(super) tile_px: Cell<i32>,
+        pub(super) scanning: Cell<bool>,
 
+        pub(super) split: adw::OverlaySplitView,
         pub(super) sidebar: gtk::ListBox,
         pub(super) sources: RefCell<Vec<Source>>,
         pub(super) switcher: adw::ToggleGroup,
@@ -237,7 +243,12 @@ mod imp {
             menu_button.set_primary(true);
             menu_button.set_tooltip_text(Some(&gettext("Main Menu")));
 
+            let sidebar_toggle = gtk::ToggleButton::new();
+            sidebar_toggle.set_icon_name("glance-sidebar-symbolic");
+            sidebar_toggle.set_tooltip_text(Some(&gettext("Show Sidebar")));
+
             let header = adw::HeaderBar::new();
+            header.pack_start(&sidebar_toggle);
             header.pack_start(&zoom);
             header.set_title_widget(Some(&self.switcher));
             header.pack_end(&menu_button);
@@ -299,9 +310,10 @@ mod imp {
             self.scroller.add_css_class("date-scroller");
             self.scroller.set_halign(gtk::Align::End);
             self.scroller.set_valign(gtk::Align::Center);
-            let all = gtk::Overlay::new();
-            all.set_child(Some(&all_scroll));
-            all.add_overlay(&self.scroller);
+            all_scroll.set_hexpand(true);
+            let all = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            all.append(&all_scroll);
+            all.append(&self.scroller);
 
             let empty = adw::StatusPage::new();
             empty.set_icon_name(Some("glance-library-symbolic"));
@@ -325,21 +337,51 @@ mod imp {
             content.add_top_bar(&header);
             content.set_content(Some(&self.stack));
 
-            let split = adw::OverlaySplitView::new();
+            let split = &self.split;
             split.set_sidebar(Some(&sidebar_view));
             split.set_content(Some(&content));
             split.set_min_sidebar_width(180.);
             split.set_max_sidebar_width(240.);
-            obj.set_child(Some(&split));
+            split
+                .bind_property("show-sidebar", &sidebar_toggle, "active")
+                .sync_create()
+                .bidirectional()
+                .build();
+            split
+                .bind_property("collapsed", &sidebar_toggle, "visible")
+                .sync_create()
+                .build();
+
+            // Narrow windows show the sidebar on demand
+            let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+                adw::BreakpointConditionLengthType::MaxWidth,
+                600.,
+                adw::LengthUnit::Sp,
+            ));
+            breakpoint.add_setter(split, "collapsed", Some(&true.to_value()));
+            let breakpoint_bin = adw::BreakpointBin::new();
+            breakpoint_bin.set_size_request(360, 294);
+            breakpoint_bin.add_breakpoint(breakpoint);
+            breakpoint_bin.set_child(Some(split));
+            obj.set_child(Some(&breakpoint_bin));
 
             // The rows follow the width
             obj.add_tick_callback(|obj, _| {
                 let imp = obj.imp();
-                if let Some(list) = imp.list.borrow().as_ref() {
-                    let columns = imp.columns_for(list.width());
-                    if columns != imp.columns.get() && list.width() > 0 {
+                let list = imp.list.borrow().clone();
+                if let Some(list) = list
+                    && list.width() > 0
+                {
+                    let width = list.width();
+                    let columns = imp.columns_for(width);
+                    let size = imp.tile_px_for(width, columns);
+                    if columns != imp.columns.get() {
                         imp.columns.set(columns);
+                        imp.tile_px.set(size);
                         imp.fill_rows();
+                    } else if size != imp.tile_px.get() {
+                        imp.tile_px.set(size);
+                        resize_tiles(list.upcast_ref(), size);
                     }
                 }
                 glib::ControlFlow::Continue
@@ -350,8 +392,16 @@ mod imp {
             TILE_SIZES[self.zoom.get().min(TILE_SIZES.len() - 1)]
         }
 
+        /// Tiles grow a little so `columns` of them fill `width`
+        fn tile_px_for(&self, width: i32, columns: usize) -> i32 {
+            let columns = columns.max(1) as i32;
+            // Row margins, plus room for the list's own row padding, so the
+            // tiles never ask for more than the width they were sized for
+            ((width - 24 - 12 - TILE_GAP * (columns - 1)) / columns).max(48)
+        }
+
         fn columns_for(&self, width: i32) -> usize {
-            let inner = width - 24;
+            let inner = width - 24 - 12;
             ((inner + TILE_GAP) / (self.tile_size() + TILE_GAP)).max(1) as usize
         }
 
@@ -470,12 +520,21 @@ mod imp {
             button
         }
 
-        /// A square picture showing the thumbnail of `path` once loaded
-        fn picture(&self, path: &Path, size: i32) -> gtk::Picture {
+        /// A square showing the thumbnail of `path` once loaded
+        ///
+        /// The picture lies over an empty box that sets the size, so a loaded
+        /// photo never makes its tile wider than the empty ones.
+        fn picture(&self, path: &Path, size: i32) -> gtk::Overlay {
+            let sizer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            sizer.set_size_request(size, size);
+            sizer.add_css_class("gallery-sizer");
             let picture = gtk::Picture::new();
             picture.set_content_fit(gtk::ContentFit::Cover);
-            picture.set_size_request(size, size);
             picture.add_css_class("gallery-thumbnail");
+            let frame = gtk::Overlay::new();
+            frame.set_child(Some(&sizer));
+            frame.add_overlay(&picture);
+            frame.set_overflow(gtk::Overflow::Hidden);
             let path = path.to_path_buf();
             picture.set_widget_name(&path.to_string_lossy());
             let thumbnails = self.thumbnails.clone();
@@ -483,14 +542,17 @@ mod imp {
                 #[weak]
                 picture,
                 async move {
-                    if let Some(texture) = thumbnails.get(&path).await
+                    let weak = picture.downgrade();
+                    // Tiles scrolled away before their turn are skipped
+                    let alive = move || weak.upgrade().is_some_and(|p| p.root().is_some());
+                    if let Some(texture) = thumbnails.get(&path, alive).await
                         && *picture.widget_name() == *path.to_string_lossy()
                     {
                         picture.set_paintable(Some(&texture));
                     }
                 }
             ));
-            picture
+            frame
         }
 
         /// Month titles and rows of tiles for the all-photos list
@@ -544,7 +606,10 @@ mod imp {
                 Row::Tiles(items) => {
                     container.set_margin_top(0);
                     container.set_margin_bottom(TILE_GAP);
-                    let size = self.tile_size();
+                    let size = match self.tile_px.get() {
+                        0 => self.tile_size(),
+                        size => size,
+                    };
                     for item in items {
                         container.append(&self.tile(item, size));
                     }
@@ -555,7 +620,11 @@ mod imp {
         fn tile(&self, item: &Item, size: i32) -> gtk::Button {
             let obj = self.obj();
             let overlay = gtk::Overlay::new();
-            overlay.set_child(Some(&self.picture(&item.path, size)));
+            let picture = self.picture(&item.path, size);
+            if let Some(sizer) = picture.child() {
+                sizer.add_css_class("gallery-tile-picture");
+            }
+            overlay.set_child(Some(&picture));
             if item.video {
                 let badge = gtk::Image::from_icon_name("glance-play-symbolic");
                 badge.add_css_class("gallery-badge");
@@ -734,24 +803,29 @@ impl LpGallery {
     /// Shows the cached library at once, then scans for changes
     pub fn load(&self) {
         let imp = self.imp();
-        if !imp.items.borrow().is_empty() {
+        if imp.scanning.replace(true) {
             return;
         }
-        imp.stack.set_visible_child_name("loading");
-        let cached = library::cached();
-        if !cached.is_empty() {
-            imp.items.replace(Rc::new(cached.clone()));
-            imp.fill_sidebar();
-            imp.refresh();
+        // Shown again: refreshed only if something changed
+        let mut known = imp.items.borrow().as_ref().clone();
+        if known.is_empty() {
+            imp.stack.set_visible_child_name("loading");
+            known = library::cached();
+            if !known.is_empty() {
+                imp.items.replace(Rc::new(known.clone()));
+                imp.fill_sidebar();
+                imp.refresh();
+            }
         }
         glib::spawn_future_local(glib::clone!(
             #[weak(rename_to = obj)]
             self,
             async move {
-                let scanned = gio::spawn_blocking(move || library::scan(&cached))
+                let scanned = gio::spawn_blocking(move || library::scan(&known))
                     .await
                     .unwrap_or_default();
                 let imp = obj.imp();
+                imp.scanning.set(false);
                 if *imp.items.borrow().as_ref() != scanned {
                     imp.items.replace(Rc::new(scanned));
                     imp.fill_sidebar();
@@ -769,27 +843,60 @@ impl LpGallery {
 #[derive(Debug, Default)]
 pub struct Thumbnails {
     memory: RefCell<HashMap<PathBuf, gdk::Texture>>,
+    /// Thumbnails being loaded, with whoever waits for them as well
+    pending: RefCell<HashMap<PathBuf, Vec<async_channel::Sender<Option<gdk::Texture>>>>>,
     running: Cell<usize>,
     waiting: RefCell<Vec<async_channel::Sender<()>>>,
 }
 
 impl Thumbnails {
-    async fn get(&self, path: &Path) -> Option<gdk::Texture> {
+    /// The thumbnail of `path`; skipped when `alive` says it is no longer
+    /// needed by the time it is its turn
+    async fn get(&self, path: &Path, alive: impl Fn() -> bool) -> Option<gdk::Texture> {
         if let Some(texture) = self.memory.borrow().get(path) {
             return Some(texture.clone());
         }
-        // A few at a time, so the visible ones come quickly
-        if self.running.get() >= PARALLEL_THUMBNAILS {
+        // Already loading for another tile
+        let receiver = self.pending.borrow_mut().get_mut(path).map(|waiters| {
+            let (sender, receiver) = async_channel::bounded(1);
+            waiters.push(sender);
+            receiver
+        });
+        if let Some(receiver) = receiver {
+            return receiver.recv().await.ok().flatten();
+        }
+        self.pending.borrow_mut().insert(path.to_path_buf(), Vec::new());
+
+        // A few at a time, newest first, so the visible ones come quickly
+        if self.running.get() >= parallel_thumbnails() {
             let (sender, receiver) = async_channel::bounded(1);
             self.waiting.borrow_mut().push(sender);
             let _ = receiver.recv().await;
         }
-        self.running.set(self.running.get() + 1);
-        let texture = load(path.to_path_buf()).await;
-        self.running.set(self.running.get() - 1);
-        let next = self.waiting.borrow_mut().pop();
-        if let Some(next) = next {
-            let _ = next.try_send(());
+        let wanted = alive()
+            || self
+                .pending
+                .borrow()
+                .get(path)
+                .is_some_and(|waiters| !waiters.is_empty());
+        let texture = if wanted {
+            self.running.set(self.running.get() + 1);
+            let texture = load(path.to_path_buf()).await;
+            self.running.set(self.running.get() - 1);
+            texture
+        } else {
+            None
+        };
+        if self.running.get() < parallel_thumbnails() {
+            let next = self.waiting.borrow_mut().pop();
+            if let Some(next) = next {
+                let _ = next.try_send(());
+            }
+        }
+
+        let waiters = self.pending.borrow_mut().remove(path).unwrap_or_default();
+        for waiter in waiters {
+            let _ = waiter.try_send(texture.clone());
         }
         let texture = texture?;
         let mut memory = self.memory.borrow_mut();
@@ -798,6 +905,19 @@ impl Thumbnails {
         }
         memory.insert(path.to_path_buf(), texture.clone());
         Some(texture)
+    }
+}
+
+/// Gives the tiles shown in `widget` the size `size`
+fn resize_tiles(widget: &gtk::Widget, size: i32) {
+    let mut child = widget.first_child();
+    while let Some(widget) = child {
+        if widget.has_css_class("gallery-tile-picture") {
+            widget.set_size_request(size, size);
+        } else {
+            resize_tiles(&widget, size);
+        }
+        child = widget.next_sibling();
     }
 }
 

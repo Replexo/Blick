@@ -246,7 +246,14 @@ impl Action {
 
                 Action::LeaveFullscreen => {
                     klass.install_action(&action, None, move |obj, _, _| {
-                        obj.window_inspect(|w| w.toggle_fullscreen(false));
+                        obj.window_inspect(|w| {
+                            // Back to the gallery, when the photo came from there
+                            if !w.is_fullscreen() && w.shown_gallery() {
+                                w.show_gallery();
+                            } else {
+                                w.toggle_fullscreen(false);
+                            }
+                        });
                     });
                 }
 

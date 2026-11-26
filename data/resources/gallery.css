@@ -7,13 +7,15 @@
   box-shadow: none;
 }
 
-.gallery .gallery-tile picture {
+.gallery .gallery-tile overlay {
   border-radius: 4px;
-  background-color: alpha(currentColor, 0.08);
 }
 
-.gallery .gallery-card picture {
+.gallery .gallery-card overlay {
   border-radius: 12px;
+}
+
+.gallery .gallery-sizer {
   background-color: alpha(currentColor, 0.08);
 }
 

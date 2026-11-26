@@ -1083,7 +1083,11 @@ impl LpImageWindow {
 
         let is_video = video.is_some();
         imp.properties_button.set_visible(!is_video);
-        imp.gallery_button.set_visible(!is_video);
+        let shown_gallery = self
+            .root()
+            .and_downcast::<crate::widgets::LpWindow>()
+            .is_some_and(|w| w.shown_gallery());
+        imp.gallery_button.set_visible(!is_video || shown_gallery);
         if is_video {
             imp.text_button.set_visible(false);
         }

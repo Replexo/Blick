@@ -34,7 +34,7 @@ use crate::util::root::ParentWindow;
 use crate::widgets::LpImage;
 use crate::widgets::edit::color_card::color_from_hex;
 use crate::widgets::edit::frost::PageFade;
-use crate::editing::markup::Tool;
+use crate::editing::markup::{Color, Tool};
 use crate::widgets::edit::markup::{default_size, font_from_name, tool_from_name};
 use crate::widgets::edit::{
     LpCenterSlider, LpEditAdjust, LpEditCropSelection, LpEditMarkup, LpFrost, LpMarkupCanvas,
@@ -240,6 +240,8 @@ mod imp {
         /// Markup tool in use, and the size factor each tool used last
         tool_name: RefCell<String>,
         tool_sizes: RefCell<std::collections::HashMap<String, f64>>,
+        /// Colour swatch each tool was last used with
+        tool_colors: RefCell<std::collections::HashMap<String, String>>,
 
         /// Pointer position, for zooming with the scroll wheel
         pointer: Cell<Option<(f64, f64)>>,
@@ -435,6 +437,22 @@ mod imp {
                             .copied()
                             .unwrap_or_else(|| default_size(tool));
                         let _ = obj.activate_action("edit-markup.size", Some(&factor.to_variant()));
+                        // Each tool keeps its own colour, starting from its usual one
+                        let remembered = imp.tool_colors.borrow().get(&name).cloned();
+                        let color = remembered.or_else(|| match tool {
+                            Tool::Highlighter => Some("yellow".to_owned()),
+                            Tool::Arrow | Tool::Rectangle | Tool::Ellipse => Some("red".to_owned()),
+                            Tool::Text => {
+                                // Black text on a white box: the box takes the colour
+                                imp.markup.set_custom_color(Color::rgb(0xff, 0xff, 0xff));
+                                let _ = obj.activate_action("edit-markup.text-background", None);
+                                Some("custom".to_owned())
+                            }
+                            _ => None,
+                        });
+                        if let Some(color) = color {
+                            let _ = obj.activate_action("edit-markup.color", Some(&color.to_variant()));
+                        }
                     }
                 }
             ));
@@ -456,6 +474,8 @@ mod imp {
                         let imp = obj.imp();
                         imp.markup_canvas.set_color(color);
                         imp.markup.show_color(&name);
+                        let tool = imp.tool_name.borrow().clone();
+                        imp.tool_colors.borrow_mut().insert(tool, name.clone());
                         // The custom colour card stays open while it is used
                         if name != "custom" {
                             imp.markup.close_colors();

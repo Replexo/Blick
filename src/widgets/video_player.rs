@@ -138,6 +138,7 @@ mod imp {
         pub(super) playing: Cell<bool>,
         pub(super) active: Cell<bool>,
         pub(super) started: Cell<bool>,
+        pub(super) played: Cell<bool>,
         pub(super) prerolled: Cell<bool>,
         pub(super) looping: Cell<bool>,
         pub(super) rate: Cell<f64>,
@@ -276,8 +277,23 @@ mod imp {
             let controls_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
             controls_box.set_halign(gtk::Align::Center);
             controls_box.set_valign(gtk::Align::Center);
-            // Centred below the header, as in GNOME's video player
-            controls_box.set_margin_top(48);
+            // Centred on the window, not on the video's part of it
+            controls_box.add_tick_callback(|controls, _| {
+                if let (Some(root), Some(parent)) = (controls.root(), controls.parent())
+                    && let Some(origin) =
+                        parent.compute_point(&root, &graphene::Point::new(0., 0.))
+                {
+                    let window_middle = root.height() as f32 / 2.;
+                    let middle = origin.y() + parent.height() as f32 / 2.;
+                    let offset = ((window_middle - middle) * 2.).round() as i32;
+                    let (top, bottom) = if offset > 0 { (offset, 0) } else { (0, -offset) };
+                    if controls.margin_top() != top || controls.margin_bottom() != bottom {
+                        controls.set_margin_top(top);
+                        controls.set_margin_bottom(bottom);
+                    }
+                }
+                glib::ControlFlow::Continue
+            });
             controls_box.append(&backwards);
             controls_box.append(&self.play_button);
             controls_box.append(&forwards);
@@ -1953,6 +1969,16 @@ impl LpVideoPlayer {
         }
     }
 
+    /// Opens paused instead of playing when it is first shown
+    pub fn start_paused(&self) {
+        self.imp().started.set(true);
+    }
+
+    /// Whether play was pressed on it, so the arrow keys seek
+    pub fn was_played(&self) -> bool {
+        self.imp().played.get()
+    }
+
     pub fn position(&self) -> Option<gst::ClockTime> {
         self.imp().position()
     }
@@ -2016,6 +2042,9 @@ impl LpVideoPlayer {
 
     pub fn set_playing(&self, playing: bool) {
         let imp = self.imp();
+        if playing {
+            imp.played.set(true);
+        }
         let Some(playbin) = imp.playbin.get() else {
             // The pipeline is still being made; it starts once ready
             imp.pending_playing.set(Some(playing));

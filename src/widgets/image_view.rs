@@ -504,16 +504,14 @@ impl LpImageView {
     /// Shows the folder's thumbnails instead of the previous and next buttons
     fn update_folder_strip(&self) {
         let imp = self.imp();
-        // Photos only; videos show like in a video player, without it
-        let files: Vec<gio::File> = if self.multiple() {
-            Vec::new()
-        } else {
-            self.files()
-                .into_iter()
-                .filter(|file| !crate::widgets::image_page::is_video(file))
-                .collect()
-        };
-        let show = files.len() > 1;
+        let files: Vec<gio::File> = if self.multiple() { Vec::new() } else { self.files() };
+        // A video opened from the file manager shows like in a video player
+        let opened_video = self.current_video().is_some()
+            && self
+                .current_file()
+                .zip(self.opened_file())
+                .is_some_and(|(current, opened)| current.equal(&opened));
+        let show = files.len() > 1 && !opened_video;
 
         imp.folder_strip.set_files(if show { &files } else { &[] });
         imp.folder_strip.set_current(self.current_file().as_ref());
@@ -831,15 +829,8 @@ impl LpImageView {
         if !imp.folder_strip.is_visible() {
             return;
         }
-        // A video shows only the player, like a video player
         if let Some(video) = self.current_video() {
-            if let Some(source) = imp.strip_timeout.take() {
-                source.remove();
-            }
-            imp.folder_strip.set_can_target(false);
-            self.fade_folder_strip(0.);
             video.show_controls();
-            return;
         }
         imp.folder_strip.set_can_target(true);
         self.fade_folder_strip(1.);
@@ -1069,6 +1060,11 @@ impl LpImageView {
         for page in self.imp().sliding_view.pages().values() {
             let is_current = shown && Some(page) == current.as_ref();
             if let Some(video) = page.video() {
+                // Only the video that was opened plays at once; moving to
+                // one shows it paused
+                if is_current && !self.opened_file().is_some_and(|opened| opened.equal(&page.file())) {
+                    video.start_paused();
+                }
                 video.set_active(is_current);
             }
             if !is_current {
@@ -1086,8 +1082,11 @@ impl LpImageView {
         let Some(current) = self.current_file() else {
             return false;
         };
-        // Videos move on to videos only, so any next file is one
-        self.current_video().is_some() && self.model().after(&current).is_some()
+        self.current_video().is_some()
+            && self
+                .model()
+                .after(&current)
+                .is_some_and(|next| crate::widgets::image_page::is_video(&next))
     }
 
     fn page_changed(&self) {

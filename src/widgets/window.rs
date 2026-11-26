@@ -84,6 +84,8 @@ mod imp {
         not_fullscreened: Cell<bool>,
         /// The window took the size of the first video
         pub(super) sized_for_video: Cell<bool>,
+        /// The gallery was shown, so photos and videos lead back to it
+        pub(super) shown_gallery: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -104,6 +106,17 @@ mod imp {
 
             // Don't use an action since we want to control propagation
             klass.add_binding(gdk::Key::c, gdk::ModifierType::CONTROL_MASK, |window| {
+                // In the editor it copies the image with its edits
+                let imp = window.imp();
+                if imp.stack.visible_child().as_ref() == Some(imp.edit_window_child.upcast_ref())
+                    && let Some(edit_window) = window.edit_window()
+                {
+                    if edit_window.edit_crop().markup_canvas().is_typing() {
+                        return glib::Propagation::Proceed;
+                    }
+                    let _ = edit_window.activate_action("edit.copy", None);
+                    return glib::Propagation::Stop;
+                }
                 let image_window = window.image_window();
                 if image_window.has_metadata_selected() {
                     // Pass on to normal copy handler to copy selected metadata
@@ -375,6 +388,9 @@ impl LpWindow {
         let imp = self.imp();
         imp.gallery.load();
         imp.stack.set_visible_child(&*imp.gallery);
+        imp.shown_gallery.set(true);
+        // Videos opened from the gallery keep the window's size
+        imp.sized_for_video.set(true);
         // Opening with the gallery, the window takes 60% of the screen
         if !self.is_visible() {
             let (width, height) = self.fit_to_display(3200, 2000);
@@ -382,6 +398,10 @@ impl LpWindow {
         }
         self.set_title(Some(&gettext("Blick")));
         self.set_fullscreened(false);
+    }
+
+    pub fn shown_gallery(&self) -> bool {
+        self.imp().shown_gallery.get()
     }
 
     pub fn show_specific_image(&self, file: gio::File) {
@@ -598,7 +618,10 @@ impl ActionPartGlobal {
                     let right = matches!(action, ActionPartGlobal::ArrowRight);
                     klass.install_action(&action, None, move |win, _, _| {
                         let forward = right != (win.direction() == gtk::TextDirection::Rtl);
-                        if let Some(video) = win.image_view().current_video() {
+                        // Arrows move between files; once a video was played they seek in it
+                        if let Some(video) =
+                            win.image_view().current_video().filter(|video| video.was_played())
+                        {
                             video.skip(forward);
                         } else if forward {
                             win.image_view().navigate(Direction::Forward, false);
