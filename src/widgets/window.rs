@@ -159,7 +159,9 @@ mod imp {
                 obj,
                 move |path| {
                     obj.dock_viewer_in_gallery(true);
-                    obj.show_specific_image(gio::File::for_path(path));
+                    obj.image_view().set_images_from_files(vec![gio::File::for_path(path)]);
+                    obj.image_view().set_opened_in_gallery();
+                    obj.show_image();
                 }
             ));
 

@@ -66,6 +66,8 @@ mod imp {
     pub struct LpImageView {
         /// The file opened from outside, not by moving through the folder
         pub(super) opened_file: RefCell<Option<gio::File>>,
+        /// Opened from the gallery rather than from the file manager
+        pub(super) opened_in_gallery: Cell<bool>,
 
         /// Direct child of this Adw::Bin
         #[template_child]
@@ -480,6 +482,7 @@ impl LpImageView {
         }
 
         self.imp().opened_file.replace(files.first().cloned());
+        self.imp().opened_in_gallery.set(false);
         if files.len() == 1 {
             self.set_multiple(false);
             self.load_file(files[0].clone());
@@ -489,6 +492,13 @@ impl LpImageView {
     }
 
     /// The file opened from outside, not by moving through the folder
+    /// Marks the files as opened from the gallery: videos start paused and
+    /// the folder strip shows
+    pub fn set_opened_in_gallery(&self) {
+        self.imp().opened_in_gallery.set(true);
+        self.update_folder_strip();
+    }
+
     pub fn opened_file(&self) -> Option<gio::File> {
         self.imp().opened_file.borrow().clone()
     }
@@ -507,6 +517,7 @@ impl LpImageView {
         let files: Vec<gio::File> = if self.multiple() { Vec::new() } else { self.files() };
         // A video opened from the file manager shows like in a video player
         let opened_video = self.current_video().is_some()
+            && !imp.opened_in_gallery.get()
             && self
                 .current_file()
                 .zip(self.opened_file())
@@ -1062,7 +1073,10 @@ impl LpImageView {
             if let Some(video) = page.video() {
                 // Only the video that was opened plays at once; moving to
                 // one shows it paused
-                if is_current && !self.opened_file().is_some_and(|opened| opened.equal(&page.file())) {
+                if is_current
+                    && (self.imp().opened_in_gallery.get()
+                        || !self.opened_file().is_some_and(|opened| opened.equal(&page.file())))
+                {
                     video.start_paused();
                 }
                 video.set_active(is_current);
