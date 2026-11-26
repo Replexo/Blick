@@ -4,6 +4,7 @@
 @import 'text_layer.css';
 @import 'updates.css';
 @import 'thumbnails.css';
+@import 'gallery.css';
 
 :root {
   --osd-background-color: rgba(240, 240, 240, 0.75);

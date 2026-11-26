@@ -71,6 +71,8 @@ mod imp {
         pub(super) image_window: TemplateChild<LpImageWindow>,
         #[template_child]
         pub(super) edit_window_child: TemplateChild<adw::Bin>,
+        #[template_child]
+        pub(super) gallery: TemplateChild<crate::widgets::gallery::LpGallery>,
 
         #[property(get, set)]
         narrow_layout: Cell<bool>,
@@ -91,7 +93,10 @@ mod imp {
         type ParentType = adw::ApplicationWindow;
 
         fn class_init(klass: &mut Self::Class) {
+            crate::widgets::gallery::LpGallery::ensure_type();
             Self::bind_template(klass);
+
+            klass.install_action("win.show-gallery", None, |window, _, _| window.show_gallery());
 
             WindowAction::init_actions_and_bindings(klass);
 
@@ -128,6 +133,14 @@ mod imp {
     impl ObjectImpl for LpWindow {
         fn constructed(&self) {
             self.parent_constructed();
+
+            // A photo opened from the gallery shows with its folder
+            let obj = self.obj();
+            self.gallery.connect_open(glib::clone!(
+                #[weak]
+                obj,
+                move |path| obj.show_specific_image(gio::File::for_path(path))
+            ));
 
             let obj = self.obj();
 
@@ -355,6 +368,20 @@ impl LpWindow {
         });
         // The editor may have asked for more room
         self.set_size_request(MIN_WIDTH, MIN_HEIGHT);
+    }
+
+    /// The photos and videos of the Pictures and Videos folders
+    pub fn show_gallery(&self) {
+        let imp = self.imp();
+        imp.gallery.load();
+        imp.stack.set_visible_child(&*imp.gallery);
+        // Opening with the gallery, the window takes 60% of the screen
+        if !self.is_visible() {
+            let (width, height) = self.fit_to_display(3200, 2000);
+            self.set_default_size(width, height);
+        }
+        self.set_title(Some(&gettext("Blick")));
+        self.set_fullscreened(false);
     }
 
     pub fn show_specific_image(&self, file: gio::File) {

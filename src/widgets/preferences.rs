@@ -30,6 +30,34 @@ pub fn present(parent: Option<&gtk::Window>) {
     page.set_title(&gettext("General"));
     page.set_icon_name(Some("preferences-system-symbolic"));
 
+    // Appearance
+    let appearance = adw::PreferencesGroup::new();
+    appearance.set_title(&gettext("Appearance"));
+    let style = adw::ComboRow::new();
+    style.set_title(&gettext("Style"));
+    let choices = [
+        ("system", gettext("Follow System")),
+        ("light", gettext("Light")),
+        ("dark", gettext("Dark")),
+    ];
+    let labels: Vec<&str> = choices.iter().map(|(_, label)| label.as_str()).collect();
+    style.set_model(Some(&gtk::StringList::new(&labels)));
+    let settings = LpApplication::default().settings();
+    let current = settings.string("appearance");
+    style.set_selected(
+        choices
+            .iter()
+            .position(|(name, _)| *name == current.as_str())
+            .unwrap_or(2) as u32,
+    );
+    style.connect_selected_notify(move |row| {
+        if let Some((name, _)) = choices.get(row.selected() as usize) {
+            let _ = settings.set_string("appearance", name);
+        }
+    });
+    appearance.add(&style);
+    page.add(&appearance);
+
     // Videos
     let videos = adw::PreferencesGroup::new();
     videos.set_title(&gettext("Videos"));

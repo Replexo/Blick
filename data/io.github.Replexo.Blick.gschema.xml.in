@@ -5,6 +5,15 @@
       <default>false</default>
       <summary>Show the image properties sidebar</summary>
     </key>
+    <key name="appearance" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>"dark"</default>
+      <summary>Light or dark style, or the system's</summary>
+    </key>
     <key name="made-default" type="b">
       <default>false</default>
       <summary>Blick made itself the default for images and videos on its first start</summary>

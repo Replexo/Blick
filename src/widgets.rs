@@ -37,6 +37,7 @@ mod sliding_view;
 mod text_layer;
 mod thumbnail_strip;
 pub(crate) mod edited_paintable;
+pub(crate) mod gallery;
 pub(crate) mod video_editor;
 pub(crate) mod video_player;
 mod video_trimmer;

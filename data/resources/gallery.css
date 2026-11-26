@@ -1,0 +1,62 @@
+/* Gallery: library of the Pictures and Videos folders, light and dark */
+
+.gallery button.gallery-tile,
+.gallery button.gallery-card {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.gallery .gallery-tile picture {
+  border-radius: 4px;
+  background-color: alpha(currentColor, 0.08);
+}
+
+.gallery .gallery-card picture {
+  border-radius: 12px;
+  background-color: alpha(currentColor, 0.08);
+}
+
+.gallery button.gallery-tile:hover picture,
+.gallery button.gallery-card:hover picture {
+  filter: brightness(0.9);
+}
+
+.gallery button.gallery-tile:focus-visible,
+.gallery button.gallery-card:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* Title over the cover photo, readable on any photo */
+.gallery .gallery-card-text {
+  padding: 12px;
+  border-radius: 0 0 12px 12px;
+  background-image: linear-gradient(to bottom, transparent, alpha(black, 0.55));
+  color: white;
+}
+
+.gallery .gallery-card-title {
+  font-size: 1.4em;
+  font-weight: 800;
+}
+
+.gallery .gallery-badge {
+  margin: 4px;
+  color: white;
+  -gtk-icon-size: 14px;
+  filter: drop-shadow(0 0 2px alpha(black, 0.6));
+}
+
+.gallery .gallery-list {
+  background: none;
+}
+
+.gallery .date-scroller {
+  margin: 12px 4px;
+}
+
+.gallery .date-scroller button {
+  min-height: 20px;
+  padding: 0 6px;
+}

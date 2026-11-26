@@ -103,10 +103,17 @@ mod imp {
                 let _ = settings.set_boolean("made-default", true);
             }
 
-            // Force dark theme
-            self.obj()
-                .style_manager()
-                .set_color_scheme(adw::ColorScheme::PreferDark);
+            // Dark unless the user picked the system's style or light
+            let obj = self.obj();
+            obj.apply_appearance();
+            obj.settings().connect_changed(
+                Some("appearance"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| obj.apply_appearance()
+                ),
+            );
 
             LpShyBin::ensure_type();
             gtk::Window::set_default_icon_name(config::APP_ID);
@@ -128,6 +135,8 @@ mod imp {
             tracing::debug!("Showing window via 'activate'");
             let application = self.obj();
             let window = LpWindow::new(&*application);
+            // Without a file to show, the gallery
+            window.show_gallery();
             window.present();
         }
 
@@ -380,6 +389,15 @@ impl LpApplication {
         });
         toast.set_custom_title(Some(&content));
         window.add_toast(toast);
+    }
+
+    fn apply_appearance(&self) {
+        let scheme = match self.settings().string("appearance").as_str() {
+            "system" => adw::ColorScheme::Default,
+            "light" => adw::ColorScheme::ForceLight,
+            _ => adw::ColorScheme::ForceDark,
+        };
+        self.style_manager().set_color_scheme(scheme);
     }
 
     pub fn settings(&self) -> gio::Settings {

@@ -75,6 +75,8 @@ mod imp {
 
         #[template_child]
         pub(super) fullscreen_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub(super) gallery_button: TemplateChild<gtk::Button>,
 
         #[template_child]
         pub(super) properties_button: TemplateChild<gtk::ToggleButton>,
@@ -1081,6 +1083,7 @@ impl LpImageWindow {
 
         let is_video = video.is_some();
         imp.properties_button.set_visible(!is_video);
+        imp.gallery_button.set_visible(!is_video);
         if is_video {
             imp.text_button.set_visible(false);
         }

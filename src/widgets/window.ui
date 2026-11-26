@@ -38,6 +38,9 @@
               <object class="AdwBin" id="edit_window_child">
               </object>
             </child>
+            <child>
+              <object class="LpGallery" id="gallery" />
+            </child>
           </object>
         </property>
       </object>

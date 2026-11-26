@@ -62,6 +62,7 @@ pub mod default_app;
 pub mod decoder;
 pub mod editing;
 pub mod file_model;
+pub mod library;
 pub mod metadata;
 pub mod mpris;
 pub mod ocr;

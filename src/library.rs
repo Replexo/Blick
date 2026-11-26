@@ -1,0 +1,239 @@
+// Copyright (c) 2026 Replexo
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The photos and videos in the Pictures and Videos folders, for the gallery
+//!
+//! Each item gets the date it was taken, from the photo's EXIF data or else
+//! the file's modification time, and its GPS position when the photo has one.
+//! The list is cached, so the gallery shows it at once and refreshes after.
+
+use std::collections::HashMap;
+use std::io::{BufRead, Read, Write};
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
+
+use crate::deps::*;
+
+const IMAGE_EXTENSIONS: &[&str] = &[
+    "jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "gif", "tif", "tiff", "bmp", "jxl",
+    "svg", "ico", "tga", "qoi", "exr", "dng",
+];
+const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mkv", "webm", "mov", "avi", "ogv", "3gp"];
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Item {
+    pub path: PathBuf,
+    /// When it was taken, in seconds since 1970 in local time
+    pub date: i64,
+    pub video: bool,
+    /// Latitude and longitude
+    pub location: Option<(f64, f64)>,
+    /// File modification time, to see if the cached entry is still right
+    modified: i64,
+}
+
+/// The folders the library is made of
+pub fn roots() -> Vec<PathBuf> {
+    // Other folders, separated by colons, instead of Pictures and Videos
+    if let Some(dirs) = std::env::var_os("BLICK_LIBRARY_DIRS") {
+        return std::env::split_paths(&dirs).collect();
+    }
+    let mut roots = Vec::new();
+    for dir in [glib::UserDirectory::Pictures, glib::UserDirectory::Videos] {
+        if let Some(path) = glib::user_special_dir(dir)
+            && path != glib::home_dir()
+            && !roots.contains(&path)
+        {
+            roots.push(path);
+        }
+    }
+    roots
+}
+
+fn cache_path() -> PathBuf {
+    glib::user_cache_dir().join("blick").join("library.tsv")
+}
+
+/// The cached library, from the last scan
+pub fn cached() -> Vec<Item> {
+    let Ok(file) = std::fs::File::open(cache_path()) else {
+        return Vec::new();
+    };
+    std::io::BufReader::new(file)
+        .lines()
+        .map_while(Result::ok)
+        .filter_map(|line| {
+            let mut parts = line.split('\t');
+            let path = PathBuf::from(parts.next()?);
+            let modified = parts.next()?.parse().ok()?;
+            let date = parts.next()?.parse().ok()?;
+            let video = parts.next()? == "1";
+            let location = match (parts.next(), parts.next()) {
+                (Some(lat), Some(lon)) => lat.parse().ok().zip(lon.parse().ok()),
+                _ => None,
+            };
+            Some(Item { path, date, video, location, modified })
+        })
+        .collect()
+}
+
+fn save(items: &[Item]) {
+    let path = cache_path();
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let temp = path.with_extension("tsv.new");
+    let Ok(file) = std::fs::File::create(&temp) else {
+        return;
+    };
+    let mut out = std::io::BufWriter::new(file);
+    for item in items {
+        let Some(path) = item.path.to_str() else {
+            continue;
+        };
+        let location = item
+            .location
+            .map_or(String::new(), |(lat, lon)| format!("\t{lat}\t{lon}"));
+        let _ = writeln!(
+            out,
+            "{path}\t{}\t{}\t{}{location}",
+            item.modified,
+            item.date,
+            u8::from(item.video)
+        );
+    }
+    if out.flush().is_ok() {
+        let _ = std::fs::rename(temp, path);
+    }
+}
+
+/// Walks the library folders; blocks, so it runs on a worker thread
+///
+/// Files that did not change since `known` keep their entry, so only new
+/// photos are read.
+pub fn scan(known: &[Item]) -> Vec<Item> {
+    let known: HashMap<&Path, &Item> = known.iter().map(|item| (item.path.as_path(), item)).collect();
+    let mut items = Vec::new();
+    let mut stack = roots();
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            if name.to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let path = entry.path();
+            let Ok(file_type) = entry.file_type() else {
+                continue;
+            };
+            if file_type.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            let extension = path
+                .extension()
+                .map(|x| x.to_string_lossy().to_lowercase())
+                .unwrap_or_default();
+            let video = VIDEO_EXTENSIONS.contains(&extension.as_str());
+            if !video && !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+                continue;
+            }
+            let Ok(metadata) = entry.metadata() else {
+                continue;
+            };
+            let modified = metadata
+                .modified()
+                .ok()
+                .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+                .map_or(0, |time| time.as_secs() as i64);
+            if let Some(item) = known.get(path.as_path()).filter(|item| item.modified == modified) {
+                items.push((*item).clone());
+                continue;
+            }
+            let (taken, location) = if video { (None, None) } else { read_exif(&path) };
+            items.push(Item {
+                date: taken.unwrap_or_else(|| local_seconds(modified)),
+                path,
+                video,
+                location,
+                modified,
+            });
+        }
+    }
+    // Newest first
+    items.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.path.cmp(&a.path)));
+    save(&items);
+    items
+}
+
+/// `utc` seconds as local time, as EXIF dates are
+fn local_seconds(utc: i64) -> i64 {
+    glib::DateTime::from_unix_local(utc)
+        .map(|date| utc + date.utc_offset().as_seconds())
+        .unwrap_or(utc)
+}
+
+/// When a JPEG photo was taken and where, from its EXIF data
+fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>) {
+    let Some(exif) = jpeg_exif(path) else {
+        return (None, None);
+    };
+    let mut metadata = gufo::Metadata::new();
+    if metadata.add_raw_exif(exif).is_err() {
+        return (None, None);
+    }
+    let taken = metadata.date_time_original().map(|date| match date {
+        gufo::common::datetime::DateTime::Naive(naive) => naive.and_utc().timestamp(),
+        gufo::common::datetime::DateTime::FixedOffset(fixed) => fixed.naive_local().and_utc().timestamp(),
+    });
+    let location = metadata
+        .gps_location()
+        .map(|location| (location.lat.0, location.lon.0))
+        .filter(|(lat, lon)| lat.is_finite() && lon.is_finite() && (*lat != 0. || *lon != 0.));
+    (taken, location)
+}
+
+/// The EXIF block of a JPEG file, read from its first segments
+fn jpeg_exif(path: &Path) -> Option<Vec<u8>> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut head = vec![0; 128 * 1024];
+    let read = file.read(&mut head).ok()?;
+    head.truncate(read);
+    if head.get(..2)? != [0xff, 0xd8] {
+        return None;
+    }
+    let mut pos = 2;
+    while pos + 4 <= head.len() {
+        if head[pos] != 0xff {
+            return None;
+        }
+        let marker = head[pos + 1];
+        // Start of the picture data, there is no EXIF after this
+        if marker == 0xda {
+            return None;
+        }
+        let length = u16::from_be_bytes([head[pos + 2], head[pos + 3]]) as usize;
+        let data = head.get(pos + 4..pos + 2 + length)?;
+        if marker == 0xe1 && data.starts_with(b"Exif\0\0") {
+            return Some(data[6..].to_vec());
+        }
+        pos += 2 + length;
+    }
+    None
+}
