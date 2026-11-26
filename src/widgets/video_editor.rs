@@ -56,6 +56,11 @@ mod imp {
         pub(super) tick: RefCell<Option<glib::SourceId>>,
 
         pub(super) picture: gtk::Picture,
+        /// The video's frames, and the same with the other tabs' edits,
+        /// which the picture shows
+        pub(super) frames: OnceCell<gdk::Paintable>,
+        pub(super) edited: OnceCell<crate::widgets::edited_paintable::LpEditedPaintable>,
+        pub(super) frame_view: RefCell<crate::editing::frame_view::FrameView>,
         pub(super) time_badge: gtk::Label,
         pub(super) trimmer_bin: adw::Bin,
         pub(super) trimmer: OnceCell<LpVideoTrimmer>,
@@ -470,7 +475,11 @@ impl LpVideoEditor {
         let imp = self.imp();
         let sink = gst::ElementFactory::make("gtk4paintablesink").build()?;
         let paintable = sink.property::<gdk::Paintable>("paintable");
-        imp.picture.set_paintable(Some(&paintable));
+        let edited = crate::widgets::edited_paintable::LpEditedPaintable::new(&paintable);
+        edited.set_view(imp.frame_view.borrow().clone());
+        imp.picture.set_paintable(Some(&edited));
+        let _ = imp.frames.set(paintable.clone());
+        let _ = imp.edited.set(edited);
         let video_sink = if paintable
             .property::<Option<gdk::GLContext>>("gl-context")
             .is_some()
@@ -564,6 +573,7 @@ impl LpVideoEditor {
             self,
             move |_, zoomed| obj.imp().show_hint(zoomed)
         ));
+        trimmer.set_frame_view(imp.frame_view.borrow().clone());
         imp.trimmer_bin.set_child(Some(&trimmer));
         let _ = imp.trimmer.set(trimmer);
         imp.show_edit(edit);
@@ -802,9 +812,38 @@ impl LpVideoEditor {
 
     /// Saves the shown frame next to the video and opens it in the photo
     /// editor
+    /// The saving progress card, to show over the whole editor instead of
+    /// only this tab
+    pub fn take_saving_card(&self) -> gtk::Revealer {
+        let saving = self.imp().saving.clone();
+        if let Some(overlay) = saving.parent().and_downcast::<gtk::Overlay>() {
+            overlay.remove_overlay(&saving);
+        }
+        saving
+    }
+
+    /// Shows the other tabs' edits on the player and the filmstrip
+    pub fn set_frame_view(&self, view: crate::editing::frame_view::FrameView) {
+        let imp = self.imp();
+        if let Some(edited) = imp.edited.get() {
+            edited.set_view(view.clone());
+        }
+        if let Some(trimmer) = imp.trimmer.get() {
+            trimmer.set_frame_view(view.clone());
+        }
+        imp.frame_view.replace(view);
+    }
+
+    /// The shown frame without edits, and its time in seconds
+    pub fn current_frame(&self) -> Option<(gdk::Texture, f64)> {
+        let imp = self.imp();
+        let texture = frame_texture(&imp.picture, imp.frames.get()?)?;
+        Some((texture, imp.position()))
+    }
+
     pub async fn save_frame(&self) {
         let imp = self.imp();
-        let Some(texture) = frame_texture(&imp.picture) else {
+        let Some(texture) = imp.frames.get().and_then(|frames| frame_texture(&imp.picture, frames)) else {
             self.show_toast(&gettext("Could not take the frame"));
             return;
         };
@@ -822,9 +861,9 @@ impl LpVideoEditor {
     }
 }
 
-/// The frame a picture shows, as a texture
-fn frame_texture(picture: &gtk::Picture) -> Option<gdk::Texture> {
-    let paintable = picture.paintable()?.current_image();
+/// The current frame of `frames`, without edits, rendered for `picture`
+fn frame_texture(picture: &gtk::Picture, frames: &gdk::Paintable) -> Option<gdk::Texture> {
+    let paintable = frames.current_image();
     let (width, height) = (paintable.intrinsic_width(), paintable.intrinsic_height());
     if width <= 0 || height <= 0 {
         return None;

@@ -167,7 +167,12 @@ mod imp {
         pub fn close_request(&self) {
             let obj = self.obj().to_owned();
             glib::MainContext::default().spawn_local(async move {
-                if let Some(edit_window) = obj.edit_window() {
+                // A saved or closed editor stays until the next one opens;
+                // only one on screen can hold unsaved changes
+                let imp = obj.imp();
+                let editing = imp.stack.visible_child().as_ref()
+                    == Some(imp.edit_window_child.upcast_ref());
+                if let Some(edit_window) = obj.edit_window().filter(|_| editing) {
                     if matches!(edit_window.ensure_saved().await, glib::Propagation::Proceed) {
                         obj.destroy();
                     }
@@ -341,6 +346,13 @@ impl LpWindow {
         self.imp()
             .stack
             .set_visible_child(&*self.imp().image_window);
+        // A closed editor's player and pipelines go away
+        let edit_child = self.imp().edit_window_child.clone();
+        glib::idle_add_local_once(move || {
+            if !edit_child.is_child_visible() {
+                edit_child.set_child(None::<&gtk::Widget>);
+            }
+        });
         // The editor may have asked for more room
         self.set_size_request(MIN_WIDTH, MIN_HEIGHT);
     }

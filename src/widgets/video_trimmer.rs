@@ -180,6 +180,8 @@ mod imp {
         pub(super) wanted: RefCell<Vec<i64>>,
         pub(super) loading: Cell<bool>,
         pub(super) thumbnail_aspect: Cell<f64>,
+        /// The other tabs' edits, drawn on the thumbnails
+        pub(super) frame_view: RefCell<crate::editing::frame_view::FrameView>,
     }
 
     #[glib::object_subclass]
@@ -397,12 +399,22 @@ mod imp {
 
         /// Width of one thumbnail, and the time it covers
         fn slot(&self, inner: &graphene::Rect) -> (f64, f64) {
-            let width = inner.height() as f64 * self.thumbnail_aspect.get();
+            let width = inner.height() as f64 * self.shown_aspect();
             let mut time = width * self.seconds_per_pixel();
             // Never finer than one frame
             let frame = self.frame_duration.get().max(1e-3);
             time = (time / frame).ceil().max(1.) * frame;
             (time / self.seconds_per_pixel(), time)
+        }
+
+        /// Width to height of a thumbnail as shown, after the edits
+        fn shown_aspect(&self) -> f64 {
+            let view = self.frame_view.borrow();
+            if view.is_identity() || view.frame_size.0 < 1. {
+                return self.thumbnail_aspect.get();
+            }
+            let (width, height) = view.size();
+            width / height.max(1.)
         }
 
         fn draw_filmstrip(&self, snapshot: &gtk::Snapshot, inner: &graphene::Rect) {
@@ -422,17 +434,20 @@ mod imp {
                     let x = self.time_to_x(time) as f32;
                     let rect = graphene::Rect::new(x, inner.y(), slot_width as f32 + 0.5, inner.height());
                     snapshot.push_clip(&rect);
-                    let aspect = texture.width() as f32 / texture.height().max(1) as f32;
+                    let view = self.frame_view.borrow();
+                    let aspect = if view.is_identity() || view.frame_size.0 < 1. {
+                        texture.width() as f32 / texture.height().max(1) as f32
+                    } else {
+                        self.shown_aspect() as f32
+                    };
                     let width = inner.height() * aspect;
-                    snapshot.append_texture(
-                        texture,
-                        &graphene::Rect::new(
-                            x + (slot_width as f32 - width) / 2.,
-                            inner.y(),
-                            width,
-                            inner.height(),
-                        ),
-                    );
+                    snapshot.save();
+                    snapshot.translate(&graphene::Point::new(
+                        x + (slot_width as f32 - width) / 2.,
+                        inner.y(),
+                    ));
+                    view.snapshot(texture, snapshot, width as f64, inner.height() as f64);
+                    snapshot.restore();
                     snapshot.pop();
                 }
                 time += slot_time;
@@ -718,6 +733,12 @@ impl LpVideoTrimmer {
         let imp = self.imp();
         imp.start.set(start);
         imp.end.set(end);
+        self.queue_draw();
+    }
+
+    /// Draws the thumbnails with the other tabs' edits
+    pub fn set_frame_view(&self, view: crate::editing::frame_view::FrameView) {
+        self.imp().frame_view.replace(view);
         self.queue_draw();
     }
 

@@ -235,6 +235,12 @@ mod imp {
         save_cancellable: RefCell<Option<gio::Cancellable>>,
         /// A save is running, further saves and closing are ignored
         pub(super) save_in_progress: Cell<bool>,
+        #[template_child]
+        pub(super) content_overlay: TemplateChild<gtk::Overlay>,
+        /// Shown while an image saves
+        pub(super) saving_card: OnceCell<(gtk::Revealer, gtk::ProgressBar)>,
+        /// Time of the video frame the photo tabs show
+        pub(super) shown_frame_time: Cell<Option<f64>>,
     }
 
     #[glib::object_subclass]
@@ -257,7 +263,9 @@ mod imp {
                             let Some(_guard) = obj.imp().begin_save() else {
                                 return;
                             };
-                            video.save_copy(frames).await;
+                            if video.save_copy(frames).await {
+                                obj.imp().has_unsaved_changes.replace(false);
+                            }
                         } else {
                             obj.imp().save_copy().await
                         }
@@ -274,7 +282,9 @@ mod imp {
                             let Some(_guard) = obj.imp().begin_save() else {
                                 return;
                             };
-                            video.replace_original(frames).await;
+                            if video.replace_original(frames).await {
+                                obj.imp().has_unsaved_changes.replace(false);
+                            }
                         } else {
                             let _ = obj.imp().save_overwrite().await;
                         }
@@ -366,6 +376,7 @@ mod imp {
                     } else {
                         if let Some(video) = imp.video.get() {
                             video.pause();
+                            obj.show_trimmer_frame();
                         }
                         imp.content_stack.set_visible_child_name("photo");
                         if obj.edit_crop().mode() != name {
@@ -658,6 +669,60 @@ mod imp {
             });
         }
 
+        /// Shows a progress card over the editor until the guard is dropped
+        ///
+        /// Encoding an image reports no progress, so the bar moves back
+        /// and forth.
+        fn show_saving(&self) -> ShowSaving {
+            let (revealer, progress) = self.saving_card.get_or_init(|| {
+                let title = gtk::Label::new(Some(&gettext("Saving Image")));
+                title.add_css_class("title-4");
+                let progress = gtk::ProgressBar::new();
+                progress.set_size_request(260, -1);
+                let inner = gtk::Box::new(gtk::Orientation::Vertical, 18);
+                inner.set_margin_top(24);
+                inner.set_margin_bottom(24);
+                inner.set_margin_start(24);
+                inner.set_margin_end(24);
+                inner.append(&title);
+                inner.append(&progress);
+                let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
+                card.add_css_class("card");
+                card.set_halign(gtk::Align::Center);
+                card.set_valign(gtk::Align::Center);
+                card.append(&inner);
+                let dim = adw::Bin::new();
+                dim.add_css_class("saving-overlay");
+                dim.set_child(Some(&card));
+                let revealer = gtk::Revealer::new();
+                revealer.set_transition_type(gtk::RevealerTransitionType::Crossfade);
+                revealer.set_child(Some(&dim));
+                revealer.set_can_target(false);
+                self.content_overlay.add_overlay(&revealer);
+                (revealer, progress)
+            });
+            revealer.set_reveal_child(true);
+            revealer.set_can_target(true);
+            progress.set_fraction(0.);
+            let pulse = glib::timeout_add_local(
+                std::time::Duration::from_millis(120),
+                glib::clone!(
+                    #[weak]
+                    progress,
+                    #[upgrade_or]
+                    glib::ControlFlow::Break,
+                    move || {
+                        progress.pulse();
+                        glib::ControlFlow::Continue
+                    }
+                ),
+            );
+            ShowSaving {
+                revealer: revealer.clone(),
+                pulse: Some(pulse),
+            }
+        }
+
         /// Marks a save as running until the guard is dropped
         pub(super) fn begin_save(&self) -> Option<SaveGuard<'_>> {
             if self.save_in_progress.replace(true) {
@@ -805,6 +870,7 @@ mod imp {
             let Some(_guard) = self.begin_save() else {
                 return Err(());
             };
+            let _saving = self.show_saving();
 
             let Some(opened_file) = obj.original_image().file() else {
                 self.show_save_error("The image has no file that could be replaced.");
@@ -983,6 +1049,7 @@ mod imp {
             new_file: gio::File,
             cancellable: gio::Cancellable,
         ) -> bool {
+            let _saving = self.show_saving();
             match self.render_edited(current_file, cancellable.clone()).await {
                 Some(data) => self.write(new_file, data, cancellable).await,
                 None => false,
@@ -1157,6 +1224,11 @@ mod imp {
         pub fn update_save_state(&self, force_disabled: bool) {
             let obj = self.obj();
 
+            // The Video tab shows these edits on the player and filmstrip
+            if let Some(video) = self.video.get() {
+                video.set_frame_view(obj.frame_view());
+            }
+
             if !force_disabled {
                 self.has_unsaved_changes.replace(self.is_save_sensitive());
             }
@@ -1173,6 +1245,22 @@ mod imp {
             obj.action_set_enabled("edit.save-smaller", self.video.get().is_some());
             obj.action_set_enabled("edit.save-frame", self.video.get().is_some());
         }
+    }
+}
+
+/// Hides the saving card when dropped
+struct ShowSaving {
+    revealer: gtk::Revealer,
+    pulse: Option<glib::SourceId>,
+}
+
+impl Drop for ShowSaving {
+    fn drop(&mut self) {
+        if let Some(pulse) = self.pulse.take() {
+            pulse.remove();
+        }
+        self.revealer.set_reveal_child(false);
+        self.revealer.set_can_target(false);
     }
 }
 
@@ -1221,6 +1309,8 @@ impl LpEditWindow {
             move || obj.imp().update_save_state(false)
         ));
         imp.content_stack.add_named(&video, Some("video"));
+        // Saving shows its progress over whichever tab is open
+        imp.content_overlay.add_overlay(&video.take_saving_card());
         let _ = imp.video.set(video);
 
         let switcher = &imp.mode_switcher;
@@ -1440,6 +1530,46 @@ impl LpEditWindow {
     }
 
     /// Edits that are applied to the decoded pixels on save
+    /// The edits for drawing them on video frames
+    pub fn frame_view(&self) -> crate::editing::frame_view::FrameView {
+        let (width, height) = self.original_image().image_size();
+        crate::editing::frame_view::FrameView {
+            operations: self.operations(),
+            geometry: self.geometry(),
+            adjustments: self.adjustments(),
+            markup: self.markup(),
+            frame_size: (width as f64, height as f64),
+        }
+    }
+
+    /// The photo tabs edit the frame the Video tab shows, so it follows
+    /// the trimmer
+    fn show_trimmer_frame(&self) {
+        let imp = self.imp();
+        let Some((texture, time)) = imp.video.get().and_then(|video| video.current_frame()) else {
+            return;
+        };
+        if imp.shown_frame_time.get().is_some_and(|shown| (shown - time).abs() < 1e-3) {
+            return;
+        }
+        imp.shown_frame_time.set(Some(time));
+        let image = self.edit_crop().image();
+        glib::spawn_future_local(async move {
+            let dir = glib::user_cache_dir().join("blick").join("frames");
+            let path = dir.join("editor-frame.png");
+            let saved = {
+                let path = path.clone();
+                gio::spawn_blocking(move || {
+                    std::fs::create_dir_all(&dir).is_ok() && texture.save_to_png(&path).is_ok()
+                })
+                .await
+            };
+            if matches!(saved, Ok(true)) {
+                image.load_video_frame(&gio::File::for_path(&path)).await;
+            }
+        });
+    }
+
     pub fn pixel_edits(&self) -> PixelEdits {
         PixelEdits {
             geometry: self.geometry(),

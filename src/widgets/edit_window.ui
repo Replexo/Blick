@@ -13,7 +13,7 @@
       <object class="AdwToolbarView" id="toolbar_view">
         <property name="top-bar-style">raised</property>
         <property name="content">
-          <object class="GtkOverlay">
+          <object class="GtkOverlay" id="content_overlay">
             <property name="child">
               <object class="GtkStack" id="content_stack">
                 <property name="transition-type">crossfade</property>

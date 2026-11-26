@@ -197,6 +197,52 @@ impl Adjustments {
     }
 }
 
+/// Pushes the preview form of the adjustments
+///
+/// Returns the number of nodes pushed. The outermost node is applied last.
+pub fn push_preview(
+    snapshot: &gtk::Snapshot,
+    adjustments: &Adjustments,
+) -> usize {
+    use gtk::prelude::*;
+
+    let identity = crate::deps::gsk::ComponentTransfer::new_identity();
+    let mut pushed = 0;
+
+    if adjustments.saturation != 0. {
+        let m = adjustments.saturation_matrix();
+        let matrix = crate::deps::graphene::Matrix::from_float([
+            m[0][0], m[1][0], m[2][0], 0., //
+            m[0][1], m[1][1], m[2][1], 0., //
+            m[0][2], m[1][2], m[2][2], 0., //
+            0., 0., 0., 1.,
+        ]);
+        snapshot.push_color_matrix(&matrix, &crate::deps::graphene::Vec4::zero());
+        pushed += 1;
+    }
+
+    if adjustments.contrast != 0. {
+        let (slope, offset) = adjustments.contrast_line();
+        let linear = crate::deps::gsk::ComponentTransfer::new_linear(slope, offset);
+        snapshot.push_component_transfer(&linear, &linear, &linear, &identity);
+        pushed += 1;
+    }
+
+    if adjustments.shadows != 0. || adjustments.highlights != 0. {
+        let table = crate::deps::gsk::ComponentTransfer::new_table(&adjustments.shadows_highlights_table());
+        snapshot.push_component_transfer(&table, &table, &table, &identity);
+        pushed += 1;
+    }
+
+    if adjustments.brightness != 0. {
+        let gamma = crate::deps::gsk::ComponentTransfer::new_gamma(1., adjustments.brightness_exponent(), 0.);
+        snapshot.push_component_transfer(&gamma, &gamma, &gamma, &identity);
+        pushed += 1;
+    }
+
+    pushed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
