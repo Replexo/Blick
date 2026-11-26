@@ -107,8 +107,8 @@ fn month_title(year: i32, month: u32) -> String {
 /// Start of the text dragged with selected photos
 const ITEMS_PREFIX: &str = "blick-items:\n";
 
-/// Called with the path of a clicked photo or video
-type OpenCallback = Box<dyn Fn(&Path)>;
+/// Called with the path of a clicked photo or video, and the list it is in
+type OpenCallback = Box<dyn Fn(&Path, &[PathBuf])>;
 
 mod imp {
     use super::*;
@@ -1224,7 +1224,7 @@ mod imp {
                         let selected = !imp.selection.borrow().contains(&path);
                         imp.set_selected(&path, tile.upcast_ref(), selected);
                     } else if let Some(open) = imp.open.borrow().as_ref() {
-                        open(&path);
+                        imp.open_item(open, &path);
                     }
                 }
             ));
@@ -1873,7 +1873,7 @@ mod imp {
                             });
                         }
                     } else if let Some(open) = imp.open.borrow().as_ref() {
-                        open(&path);
+                        imp.open_item(open, &path);
                     }
                 }
             ));
@@ -1912,6 +1912,18 @@ mod imp {
                 tile.remove_css_class("selected");
             }
             self.update_selection_title();
+        }
+
+        /// Opens `path` with the list shown around it, so the viewer moves
+        /// through the album or page instead of the folder
+        fn open_item(&self, open: &OpenCallback, path: &Path) {
+            let shown: Vec<PathBuf> = self.shown().into_iter().map(|item| item.path).collect();
+            let index = shown.iter().position(|x| x == path).unwrap_or(0);
+            // Enough around it to move through, without loading thousands
+            let start = index.saturating_sub(300);
+            let end = (index + 300).min(shown.len());
+            let list = if shown.is_empty() { vec![path.to_path_buf()] } else { shown[start..end].to_vec() };
+            open(path, &list);
         }
 
         /// Selects everything shown
@@ -3267,6 +3279,7 @@ fn on_click(widget: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
 
 /// Plays `path` muted over its tile after a short rest of the pointer
 fn start_preview(tile: &gtk::Overlay, path: &Path) {
+    stop_preview(tile);
     let path = path.to_path_buf();
     let source = glib::timeout_add_local_once(
         std::time::Duration::from_millis(600),
@@ -3274,6 +3287,8 @@ fn start_preview(tile: &gtk::Overlay, path: &Path) {
             #[weak]
             tile,
             move || {
+                // Done, so leaving the tile must not remove it again
+                let _ = unsafe { tile.steal_data::<glib::SourceId>("preview-timeout") };
                 let media = gtk::MediaFile::for_filename(&path);
                 media.set_muted(true);
                 media.set_loop(true);
@@ -3364,7 +3379,7 @@ impl LpGallery {
     }
 
     /// Calls `open` with the path of a clicked photo or video
-    pub fn connect_open(&self, open: impl Fn(&Path) + 'static) {
+    pub fn connect_open(&self, open: impl Fn(&Path, &[PathBuf]) + 'static) {
         self.imp().open.replace(Some(Box::new(open)));
     }
 

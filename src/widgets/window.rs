@@ -168,10 +168,11 @@ mod imp {
             self.gallery.connect_open(glib::clone!(
                 #[weak]
                 obj,
-                move |path| {
+                move |path, list| {
                     obj.dock_viewer_in_gallery(true);
-                    obj.image_view().set_images_from_files(vec![gio::File::for_path(path)]);
-                    obj.image_view().set_opened_in_gallery();
+                    let files = list.iter().map(gio::File::for_path).collect();
+                    obj.image_view()
+                        .set_images_from_gallery(files, gio::File::for_path(path));
                     obj.show_image();
                 }
             ));

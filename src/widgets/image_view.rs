@@ -491,12 +491,27 @@ impl LpImageView {
         }
     }
 
-    /// The file opened from outside, not by moving through the folder
-    /// Marks the files as opened from the gallery: videos start paused and
-    /// the folder strip shows
-    pub fn set_opened_in_gallery(&self) {
-        self.imp().opened_in_gallery.set(true);
-        self.update_folder_strip();
+    /// Shows `current` from the gallery, moving through `files`, the
+    /// gallery's list, instead of its folder; videos start paused
+    pub fn set_images_from_gallery(&self, files: Vec<gio::File>, current: gio::File) {
+        let imp = self.imp();
+        imp.opened_file.replace(Some(current.clone()));
+        imp.opened_in_gallery.set(true);
+        self.set_multiple(false);
+        glib::spawn_future_local(glib::clone!(
+            #[strong(rename_to = obj)]
+            self,
+            async move {
+                let sliding_view = obj.sliding_view().editor();
+                let model = LpFileModel::from_files(files).await;
+                obj.set_model(model);
+                let page = obj.new_image_page(&current);
+                sliding_view.clear_lazy();
+                sliding_view.append(&page);
+                obj.update_sliding_view(&current);
+                obj.update_folder_strip();
+            }
+        ));
     }
 
     pub fn opened_file(&self) -> Option<gio::File> {
