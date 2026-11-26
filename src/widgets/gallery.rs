@@ -33,12 +33,16 @@ use chrono::Datelike;
 
 use crate::deps::*;
 use crate::library::{self, Item};
+use crate::widgets::scrubber::{self, LpScrubber};
+use crate::widgets::timeline::LpTimeline;
 use crate::util::gettext::*;
 
 /// Tile sizes for the zoom buttons
 const TILE_SIZES: [i32; 4] = [96, 136, 184, 248];
 /// Space between tiles
 const TILE_GAP: i32 = 3;
+/// Height of a month's heading in the timeline
+const HEADER_HEIGHT: i32 = 52;
 /// Thumbnails loaded at the same time
 fn parallel_thumbnails() -> usize {
     std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 4))
@@ -53,6 +57,8 @@ enum Source {
     /// Photos taken on this day in earlier years
     Memories,
     Kind(library::Kind),
+    /// Long videos: films
+    Movies,
     /// Behind a passcode
     Hidden,
     /// The trash, to restore from
@@ -133,9 +139,10 @@ mod imp {
         pub(super) stack: gtk::Stack,
         pub(super) years: gtk::FlowBox,
         pub(super) months: gtk::FlowBox,
-        pub(super) rows: RefCell<Option<gio::ListStore>>,
-        pub(super) list: RefCell<Option<gtk::ListView>>,
-        pub(super) scroller: gtk::Box,
+        /// The timeline's rows
+        pub(super) rows: RefCell<Rc<Vec<Row>>>,
+        pub(super) list: RefCell<Option<LpTimeline>>,
+        pub(super) scrubber: LpScrubber,
 
         pub(super) albums: gtk::FlowBox,
         pub(super) title_stack: gtk::Stack,
@@ -150,14 +157,15 @@ mod imp {
         pub(super) select_button: gtk::ToggleButton,
         pub(super) search_button: gtk::ToggleButton,
         pub(super) select_all_button: gtk::Button,
+        /// Back to Albums, Places or the Map from what was opened there
+        pub(super) back_button: gtk::Button,
+        pub(super) back_to: RefCell<Option<Source>>,
         pub(super) actions: RefCell<Option<gio::SimpleActionGroup>>,
         pub(super) sort_button: RefCell<Option<gtk::MenuButton>>,
-        pub(super) date_bubble: gtk::Label,
         pub(super) shown_cache: RefCell<Option<Rc<Vec<Item>>>>,
         pub(super) scroll_waiters: RefCell<Vec<async_channel::Sender<()>>>,
         pub(super) wake_queued: Cell<bool>,
         pub(super) cards_dirty: Cell<bool>,
-        pub(super) bubble_timeout: RefCell<Option<glib::SourceId>>,
         /// When each shown item was taken, for the date bubble
         pub(super) dates: RefCell<HashMap<PathBuf, i64>>,
         pub(super) selection: RefCell<HashSet<PathBuf>>,
@@ -502,7 +510,22 @@ mod imp {
             self.select_all_button.set_action_name(Some("gallery.select-all"));
             self.select_all_button.set_visible(false);
 
+            self.back_button.set_icon_name("glance-back-symbolic");
+            self.back_button.set_tooltip_text(Some(&gettext("Back")));
+            self.back_button.set_visible(false);
+            self.back_button.connect_clicked(glib::clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    let back = obj.imp().back_to.take();
+                    if let Some(back) = back {
+                        obj.imp().show_source(back);
+                    }
+                }
+            ));
+
             let header = adw::HeaderBar::new();
+            header.pack_start(&self.back_button);
             header.pack_start(&sidebar_toggle);
             header.pack_start(&self.zoom_box);
             header.pack_start(&self.select_all_button);
@@ -539,69 +562,38 @@ mod imp {
                 ));
             }
 
-            // All photos: month titles and rows of tiles
-            let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
-            let factory = gtk::SignalListItemFactory::new();
-            factory.connect_setup(|_, item| {
-                let item = item.downcast_ref::<gtk::ListItem>().unwrap();
-                item.set_activatable(false);
-                item.set_focusable(false);
-                item.set_child(Some(&gtk::Box::new(gtk::Orientation::Horizontal, TILE_GAP)));
-            });
-            factory.connect_bind(glib::clone!(
-                #[weak]
-                obj,
-                move |_, item| {
-                    let item = item.downcast_ref::<gtk::ListItem>().unwrap();
-                    let (Some(container), Some(row)) = (
-                        item.child().and_downcast::<gtk::Box>(),
-                        item.item().and_downcast::<glib::BoxedAnyObject>(),
-                    ) else {
-                        return;
-                    };
-                    obj.imp().fill_row(&container, &row.borrow::<Row>());
-                }
-            ));
-            let list = gtk::ListView::new(
-                Some(gtk::NoSelection::new(Some(rows.clone()))),
-                Some(factory),
-            );
-            list.add_css_class("gallery-list");
+            // All photos: month titles and rows of tiles, every row's height
+            // known so scrolling is steady
+            let timeline = LpTimeline::default();
+            timeline.add_css_class("gallery-list");
             let all_scroll = gtk::ScrolledWindow::new();
             all_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
-            all_scroll.set_child(Some(&list));
-            self.rows.replace(Some(rows));
-            self.list.replace(Some(list.clone()));
-
-            // Date scroller along the right edge
-            self.scroller.set_orientation(gtk::Orientation::Vertical);
-            self.scroller.add_css_class("date-scroller");
-            self.scroller.set_halign(gtk::Align::End);
-            self.scroller.set_valign(gtk::Align::Center);
+            // The scrubber takes the scroll bar's place
+            all_scroll.set_vscrollbar_policy(gtk::PolicyType::External);
+            all_scroll.set_child(Some(&timeline));
             all_scroll.set_hexpand(true);
-            // The month at the top, while scrolling
-            self.date_bubble.add_css_class("date-bubble");
-            self.date_bubble.set_halign(gtk::Align::End);
-            self.date_bubble.set_valign(gtk::Align::Start);
-            self.date_bubble.set_margin_top(12);
-            self.date_bubble.set_margin_end(18);
-            self.date_bubble.set_can_target(false);
-            self.date_bubble.set_opacity(0.);
-            let bubble_overlay = gtk::Overlay::new();
-            bubble_overlay.set_child(Some(&all_scroll));
-            bubble_overlay.add_overlay(&self.date_bubble);
-            bubble_overlay.set_hexpand(true);
+            self.list.replace(Some(timeline.clone()));
             all_scroll.vadjustment().connect_value_changed(glib::clone!(
                 #[weak]
                 obj,
                 move |_| {
-                    obj.imp().show_date_bubble();
+                    obj.imp().update_scrubber_view();
                     obj.imp().wake_scroll_waiters();
                 }
             ));
+            all_scroll.vadjustment().connect_page_size_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().update_scrubber_view()
+            ));
+            self.scrubber.connect_jump(glib::clone!(
+                #[weak]
+                all_scroll,
+                move |place| all_scroll.vadjustment().set_value(place)
+            ));
             let all = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            all.append(&bubble_overlay);
-            all.append(&self.scroller);
+            all.append(&all_scroll);
+            all.append(&self.scrubber);
 
             let empty = adw::StatusPage::new();
             empty.set_icon_name(Some("glance-library-symbolic"));
@@ -671,7 +663,7 @@ mod imp {
                     glib::Propagation::Proceed
                 }
             ));
-            list.add_controller(drag_select);
+            timeline.add_controller(drag_select);
 
             let no_location = adw::StatusPage::new();
             no_location.set_icon_name(Some("glance-map-symbolic"));
@@ -823,6 +815,8 @@ mod imp {
             } else if size != self.tile_px.get() {
                 self.tile_px.set(size);
                 resize_tiles(list.upcast_ref(), size);
+                list.set_heights(&self.row_heights(&self.rows.borrow()));
+                self.update_months();
             }
         }
 
@@ -881,7 +875,8 @@ mod imp {
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
                     Source::Favorites => favorites.contains(&item.path) && !hidden.contains(&item.path),
                     Source::Library | Source::Albums => true,
-                    Source::Videos => item.video,
+                    Source::Videos => item.video && !library::is_movie(item),
+                    Source::Movies => library::is_movie(item),
                     Source::Recent => item.modified > recent_since(),
                     Source::Memories => is_memory(item),
                     Source::Kind(kind) => library::is_kind(item, *kind),
@@ -1152,9 +1147,6 @@ mod imp {
 
         /// Month titles and rows of tiles for the all-photos list
         pub(super) fn fill_rows(&self) {
-            let Some(rows) = self.rows.borrow().clone() else {
-                return;
-            };
             let columns = self.columns.get().max(1);
             let mut new_rows = Vec::new();
             if self.source.borrow().as_ref() == Some(&Source::Duplicates) {
@@ -1170,17 +1162,16 @@ mod imp {
                         continue;
                     }
                     let (year, month) = year_month(group[0].date);
-                    new_rows.push(glib::BoxedAnyObject::new(Row::Month {
+                    new_rows.push(Row::Month {
                         title: month_title(year, month),
                         count: group.len(),
                         year,
-                    }));
+                    });
                     for chunk in group.chunks(columns) {
-                        new_rows.push(glib::BoxedAnyObject::new(Row::Tiles(chunk.to_vec())));
+                        new_rows.push(Row::Tiles(chunk.to_vec()));
                     }
                 }
-                rows.splice(0, rows.n_items(), &new_rows);
-                self.fill_scroller();
+                self.set_timeline(new_rows);
                 return;
             }
             let shown = self.shown();
@@ -1189,10 +1180,9 @@ mod imp {
             // Sorted by name, size or type: no month headings
             if matches!(settings().string("gallery-sort").as_str(), "name" | "size" | "type") {
                 for chunk in shown.chunks(columns) {
-                    new_rows.push(glib::BoxedAnyObject::new(Row::Tiles(chunk.to_vec())));
+                    new_rows.push(Row::Tiles(chunk.to_vec()));
                 }
-                rows.splice(0, rows.n_items(), &new_rows);
-                self.fill_scroller();
+                self.set_timeline(new_rows);
                 return;
             }
             let mut start = 0;
@@ -1202,18 +1192,17 @@ mod imp {
                     .iter()
                     .position(|item| year_month(item.date) != (year, month))
                     .map_or(shown.len(), |n| start + n);
-                new_rows.push(glib::BoxedAnyObject::new(Row::Month {
+                new_rows.push(Row::Month {
                     title: month_title(year, month),
                     count: end - start,
                     year,
-                }));
+                });
                 for chunk in shown[start..end].chunks(columns) {
-                    new_rows.push(glib::BoxedAnyObject::new(Row::Tiles(chunk.to_vec())));
+                    new_rows.push(Row::Tiles(chunk.to_vec()));
                 }
                 start = end;
             }
-            rows.splice(0, rows.n_items(), &new_rows);
-            self.fill_scroller();
+            self.set_timeline(new_rows);
         }
 
         fn fill_row(&self, container: &gtk::Box, row: &Row) {
@@ -1407,86 +1396,71 @@ mod imp {
             tile
         }
 
-        /// Shows the month of the top row for a moment
-        fn show_date_bubble(&self) {
-            let Some(list) = self.list.borrow().clone() else {
+
+        /// Puts `rows` in the timeline, each as high as it is laid out, and
+        /// the months on the scrubber
+        fn set_timeline(&self, rows: Vec<Row>) {
+            let Some(timeline) = self.list.borrow().clone() else {
                 return;
             };
-            let mut widget = list.pick(list.width() as f64 / 2., 24., gtk::PickFlags::DEFAULT);
-            let mut date = None;
-            while let Some(current) = widget {
-                if current.has_css_class("gallery-tile") {
-                    date = self.dates.borrow().get(Path::new(current.widget_name().as_str())).copied();
-                    break;
+            let heights = self.row_heights(&rows);
+            let rows = Rc::new(rows);
+            self.rows.replace(rows.clone());
+            let obj = self.obj().downgrade();
+            timeline.set_rows(&heights, move |index| {
+                let container = gtk::Box::new(gtk::Orientation::Horizontal, TILE_GAP);
+                if let Some(obj) = obj.upgrade()
+                    && let Some(row) = rows.get(index)
+                {
+                    obj.imp().fill_row(&container, row);
                 }
-                widget = current.parent();
-            }
-            let Some(date) = date else {
-                return;
-            };
-            let (year, month) = year_month(date);
-            self.date_bubble.set_label(&month_title(year, month));
-            self.date_bubble.set_opacity(1.);
-            if let Some(source) = self.bubble_timeout.take() {
-                source.remove();
-            }
-            let obj = self.obj();
-            let source = glib::timeout_add_local_once(
-                std::time::Duration::from_millis(1200),
-                glib::clone!(
-                    #[weak]
-                    obj,
-                    move || {
-                        let imp = obj.imp();
-                        imp.bubble_timeout.take();
-                        imp.date_bubble.set_opacity(0.);
-                    }
-                ),
-            );
-            self.bubble_timeout.replace(Some(source));
+                container.upcast()
+            });
+            self.update_months();
         }
 
-        /// One button per year, to jump there
-        fn fill_scroller(&self) {
-            while let Some(child) = self.scroller.first_child() {
-                self.scroller.remove(&child);
-            }
-            let obj = self.obj();
-            let mut years: Vec<i32> = Vec::new();
-            for item in self.shown().iter() {
-                let (year, _) = year_month(item.date);
-                if years.last() != Some(&year) {
-                    years.push(year);
+        /// Height of each row as laid out
+        fn row_heights(&self, rows: &[Row]) -> Vec<i32> {
+            let tile = match self.tile_px.get() {
+                0 => self.tile_size(),
+                size => size,
+            };
+            rows.iter()
+                .map(|row| match row {
+                    Row::Month { .. } => HEADER_HEIGHT,
+                    Row::Tiles(_) => tile + TILE_GAP,
+                })
+                .collect()
+        }
+
+        /// The months on the scrubber, at the top of their headings
+        fn update_months(&self) {
+            let rows = self.rows.borrow().clone();
+            let mut months = Vec::new();
+            let mut top = 0;
+            for (row, height) in rows.iter().zip(self.row_heights(&rows)) {
+                if let Row::Month { title, year, .. } = row {
+                    months.push(scrubber::Month { year: *year, title: title.clone(), top: top as f64 });
                 }
+                top += height;
             }
-            if years.len() < 2 {
-                return;
-            }
-            for year in years {
-                let button = gtk::Button::with_label(&year.to_string());
-                button.add_css_class("flat");
-                button.add_css_class("caption");
-                button.connect_clicked(glib::clone!(
-                    #[weak]
-                    obj,
-                    move |_| obj.imp().scroll_to_year(year)
-                ));
-                self.scroller.append(&button);
+            self.scrubber.set_months(months, top as f64);
+            self.update_scrubber_view();
+        }
+
+        fn update_scrubber_view(&self) {
+            if let Some(adjustment) = self.list.borrow().as_ref().and_then(|list| list.vadjustment()) {
+                self.scrubber.set_view(adjustment.value(), adjustment.page_size());
             }
         }
 
         fn scroll_to_row(&self, matches: impl Fn(&Row) -> bool) {
-            let (Some(rows), Some(list)) = (self.rows.borrow().clone(), self.list.borrow().clone())
-            else {
+            let Some(list) = self.list.borrow().clone() else {
                 return;
             };
-            for i in 0..rows.n_items() {
-                if let Some(row) = rows.item(i).and_downcast::<glib::BoxedAnyObject>()
-                    && matches(&row.borrow::<Row>())
-                {
-                    list.scroll_to(i, gtk::ListScrollFlags::NONE, None);
-                    return;
-                }
+            let index = self.rows.borrow().iter().position(matches);
+            if let Some(index) = index {
+                list.scroll_to_row(index);
             }
         }
 
@@ -1508,6 +1482,9 @@ mod imp {
                 sources.push(Source::Memories);
             }
             sources.push(Source::Videos);
+            if items.iter().any(library::is_movie) {
+                sources.push(Source::Movies);
+            }
             if let Some(dir) = library::screenshots_dir() {
                 sources.push(Source::Screenshots(dir));
             }
@@ -1578,6 +1555,7 @@ mod imp {
                         library::Kind::MotionPhoto => ("glance-live-symbolic", gettext("Motion Photos")),
                     },
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
+                    Source::Movies => ("glance-movie-symbolic", gettext("Movies")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
                     Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
                     Source::Map => ("glance-map-symbolic", gettext("Map")),
@@ -1669,7 +1647,17 @@ mod imp {
         }
 
         /// Shows `source`, scanning it first when it is a device
+        /// Shows `source`, opened from `parent`, which the back button
+        /// returns to
+        fn show_source_from(&self, source: Source, parent: Source) {
+            self.show_source(source);
+            self.back_to.replace(Some(parent));
+            self.back_button.set_visible(true);
+        }
+
         pub(super) fn show_source(&self, source: Source) {
+            self.back_to.replace(None);
+            self.back_button.set_visible(false);
             self.select_button.set_active(false);
             // Hidden locks again once left
             if source != Source::Hidden {
@@ -2813,6 +2801,10 @@ mod imp {
                 _ => {}
             }
             for (album, inside) in albums {
+                // Albums without photos stay out of sight
+                if inside.is_empty() {
+                    continue;
+                }
                 let cover = covers
                     .get(&album)
                     .and_then(|path| inside.iter().find(|item| &item.path == path))
@@ -2823,7 +2815,7 @@ mod imp {
                 on_click(&card, glib::clone!(
                     #[weak]
                     obj,
-                    move || obj.imp().show_source(Source::Album(target.clone()))
+                    move || obj.imp().show_source_from(Source::Album(target.clone()), Source::Albums)
                 ));
                 let drag = gtk::DragSource::new();
                 drag.set_actions(gdk::DragAction::COPY);
@@ -3078,7 +3070,7 @@ mod imp {
                 on_click(&marker_box, glib::clone!(
                     #[weak]
                     obj,
-                    move || obj.imp().show_source(Source::Area { row, column, cell })
+                    move || obj.imp().show_source_from(Source::Area { row, column, cell }, Source::Map)
                 ));
                 let marker = shumate::Marker::new();
                 marker.set_child(Some(&marker_box));
@@ -3138,7 +3130,7 @@ mod imp {
                 on_click(&card, glib::clone!(
                     #[weak]
                     obj,
-                    move || obj.imp().show_source(Source::Place(name.clone()))
+                    move || obj.imp().show_source_from(Source::Place(name.clone()), Source::Places)
                 ));
                 self.places.append(&card);
             }

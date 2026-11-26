@@ -211,19 +211,35 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
             if !video && !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
                 continue;
             }
+            // Icons and drawings are not photos
+            if matches!(extension.as_str(), "svg" | "ico") {
+                continue;
+            }
             let Ok(metadata) = entry.metadata() else {
                 continue;
             };
+            // Tiny images: icons, emoji, website parts
+            if !video && metadata.len() < MIN_PHOTO_BYTES {
+                continue;
+            }
             let modified = metadata
                 .modified()
                 .ok()
                 .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
                 .map_or(0, |time| time.as_secs() as i64);
             if let Some(item) = known.get(path.as_path()).filter(|item| item.modified == modified) {
-                items.push((*item).clone());
+                if !is_small(item.size) {
+                    items.push((*item).clone());
+                }
                 continue;
             }
-            let (taken, location, size) = if video { (None, None, None) } else { read_exif(&path) };
+            let (taken, location, mut size) = if video { (None, None, None) } else { read_exif(&path) };
+            if extension == "png" {
+                size = png_size(&path);
+            }
+            if is_small(size) {
+                continue;
+            }
             let duration = if video { video_duration(&path) } else { None };
             items.push(Item {
                 date: taken.unwrap_or_else(|| local_seconds(modified)),
@@ -365,6 +381,27 @@ fn video_duration(path: &Path) -> Option<u32> {
     let uri = glib::filename_to_uri(path, None).ok()?;
     let info = DISCOVERER.with(|discoverer| discoverer.as_ref()?.discover_uri(&uri).ok())?;
     info.duration().map(|duration| duration.seconds() as u32)
+}
+
+/// Images smaller than this are icons or parts of websites, not photos
+const MIN_PHOTO_BYTES: u64 = 16 * 1024;
+
+/// Whether an image of `size` is too small to be a photo
+fn is_small(size: Option<(u32, u32)>) -> bool {
+    size.is_some_and(|(width, height)| width.max(height) < 400)
+}
+
+/// Width and height of a PNG, from its header
+fn png_size(path: &Path) -> Option<(u32, u32)> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut head = [0; 24];
+    file.read_exact(&mut head).ok()?;
+    if &head[12..16] != b"IHDR" {
+        return None;
+    }
+    let width = u32::from_be_bytes(head[16..20].try_into().ok()?);
+    let height = u32::from_be_bytes(head[20..24].try_into().ok()?);
+    Some((width, height))
 }
 
 /// `utc` seconds as local time, as EXIF dates are
@@ -612,6 +649,14 @@ pub enum Kind {
     Animated,
     Raw,
     MotionPhoto,
+}
+
+/// Videos this long are films, not clips
+const MOVIE_SECONDS: u32 = 40 * 60;
+
+/// Whether `item` is a film: a long video
+pub fn is_movie(item: &Item) -> bool {
+    item.video && item.duration.is_some_and(|seconds| seconds >= MOVIE_SECONDS)
 }
 
 impl Kind {

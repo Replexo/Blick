@@ -64,6 +64,11 @@ pub async fn dialog() -> adw::AboutDialog {
         gtk::License::MitX11,
         None,
     );
+    dialog.add_credit_section(
+        Some("Timeline Scrubber"),
+        &["Verso by Jakob Hviid https://github.com/jakobhviid/verso"],
+    );
+    dialog.add_legal_section("Verso", Some("Copyright © 2026 Jakob Hviid"), gtk::License::MitX11, None);
     dialog.add_credit_section(Some("Place Names"), &["GeoNames https://www.geonames.org/"]);
     dialog.add_legal_section(
         "GeoNames",
