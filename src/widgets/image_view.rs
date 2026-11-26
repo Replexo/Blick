@@ -68,6 +68,8 @@ mod imp {
         pub(super) opened_file: RefCell<Option<gio::File>>,
         /// Opened from the gallery rather than from the file manager
         pub(super) opened_in_gallery: Cell<bool>,
+        /// Films and episodes from the gallery show without the strip
+        pub(super) strip_hidden: Cell<bool>,
 
         /// Direct child of this Adw::Bin
         #[template_child]
@@ -483,6 +485,7 @@ impl LpImageView {
 
         self.imp().opened_file.replace(files.first().cloned());
         self.imp().opened_in_gallery.set(false);
+        self.imp().strip_hidden.set(false);
         if files.len() == 1 {
             self.set_multiple(false);
             self.load_file(files[0].clone());
@@ -493,8 +496,9 @@ impl LpImageView {
 
     /// Shows `current` from the gallery, moving through `files`, the
     /// gallery's list, instead of its folder; videos start paused
-    pub fn set_images_from_gallery(&self, files: Vec<gio::File>, current: gio::File) {
+    pub fn set_images_from_gallery(&self, files: Vec<gio::File>, current: gio::File, strip: bool) {
         let imp = self.imp();
+        imp.strip_hidden.set(!strip);
         imp.opened_file.replace(Some(current.clone()));
         imp.opened_in_gallery.set(true);
         self.set_multiple(false);
@@ -547,7 +551,7 @@ impl LpImageView {
                 .current_file()
                 .zip(self.opened_file())
                 .is_some_and(|(current, opened)| current.equal(&opened));
-        let show = files.len() > 1 && !opened_video;
+        let show = files.len() > 1 && !opened_video && !imp.strip_hidden.get();
 
         imp.folder_strip.set_files(if show { &files } else { &[] });
         imp.folder_strip.set_current(self.current_file().as_ref());

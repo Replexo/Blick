@@ -43,6 +43,8 @@ const TILE_SIZES: [i32; 4] = [96, 136, 184, 248];
 const TILE_GAP: i32 = 3;
 /// Height of a month's heading in the timeline
 const HEADER_HEIGHT: i32 = 52;
+/// Width of the posters of films and shows, which are two by three
+const POSTER_WIDTH: i32 = 150;
 /// Thumbnails loaded at the same time
 fn parallel_thumbnails() -> usize {
     std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 4))
@@ -61,6 +63,8 @@ enum Source {
     Movies,
     /// Episodes of series, by show and season
     Shows,
+    /// One show's seasons and episodes
+    Show(String),
     /// Behind a passcode
     Hidden,
     /// The trash, to restore from
@@ -114,7 +118,8 @@ fn month_title(year: i32, month: u32) -> String {
 const ITEMS_PREFIX: &str = "blick-items:\n";
 
 /// Called with the path of a clicked photo or video, and the list it is in
-type OpenCallback = Box<dyn Fn(&Path, &[PathBuf])>;
+/// and whether the folder strip shows
+type OpenCallback = Box<dyn Fn(&Path, &[PathBuf], bool)>;
 
 mod imp {
     use super::*;
@@ -170,6 +175,7 @@ mod imp {
         pub(super) shown_cache: RefCell<Option<Rc<Vec<Item>>>>,
         pub(super) scroll_waiters: RefCell<Vec<async_channel::Sender<()>>>,
         pub(super) pinch_base: Cell<f64>,
+        pub(super) sidebar_before_fullscreen: Cell<Option<bool>>,
         pub(super) wheel_total: Cell<f64>,
         pub(super) wake_queued: Cell<bool>,
         pub(super) cards_dirty: Cell<bool>,
@@ -196,6 +202,14 @@ mod imp {
         pub(super) map: RefCell<Option<(shumate::SimpleMap, shumate::MarkerLayer)>>,
         pub(super) map_zoom: Cell<i32>,
         pub(super) places: gtk::FlowBox,
+        /// Films or shows as posters
+        pub(super) posters: gtk::FlowBox,
+        /// A show's seasons and episodes
+        pub(super) seasons: gtk::DropDown,
+        pub(super) episodes: gtk::ListBox,
+        pub(super) season_list: RefCell<Vec<u32>>,
+        /// The episodes listed, in order
+        pub(super) episode_paths: RefCell<Vec<PathBuf>>,
         pub(super) volumes: RefCell<Option<gio::VolumeMonitor>>,
 
         pub(super) open: RefCell<Option<OpenCallback>>,
@@ -673,6 +687,60 @@ mod imp {
             places_scroll.set_child(Some(&self.places));
             self.stack.add_named(&places_scroll, Some("places"));
 
+            // Films and shows: posters of one shape, the name under each
+            self.posters.set_selection_mode(gtk::SelectionMode::None);
+            self.posters.set_homogeneous(true);
+            self.posters.set_valign(gtk::Align::Start);
+            self.posters.set_column_spacing(18);
+            self.posters.set_row_spacing(18);
+            self.posters.set_margin_top(18);
+            self.posters.set_margin_bottom(18);
+            self.posters.set_margin_start(18);
+            self.posters.set_margin_end(18);
+            self.posters.set_max_children_per_line(12);
+            let posters_scroll = gtk::ScrolledWindow::new();
+            posters_scroll.set_child(Some(&self.posters));
+            self.stack.add_named(&posters_scroll, Some("posters"));
+
+            // A show: its seasons in a drop-down, the season's episodes below
+            self.seasons.set_halign(gtk::Align::Start);
+            self.seasons.connect_selected_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().fill_episodes()
+            ));
+            self.episodes.add_css_class("boxed-list");
+            self.episodes.set_selection_mode(gtk::SelectionMode::None);
+            self.episodes.connect_row_activated(glib::clone!(
+                #[weak]
+                obj,
+                move |_, row| {
+                    let imp = obj.imp();
+                    let list = imp.episode_paths.borrow().clone();
+                    if let Some(path) = list.get(row.index() as usize) {
+                        imp.open_video(path, &list);
+                    }
+                }
+            ));
+            let show_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
+            show_box.set_margin_top(18);
+            show_box.set_margin_bottom(18);
+            show_box.set_margin_start(18);
+            show_box.set_margin_end(18);
+            show_box.append(&self.seasons);
+            show_box.append(&self.episodes);
+            let show_clamp = adw::Clamp::new();
+            show_clamp.set_maximum_size(900);
+            show_clamp.set_child(Some(&show_box));
+            let show_scroll = gtk::ScrolledWindow::new();
+            show_scroll.set_child(Some(&show_clamp));
+            show_scroll.vadjustment().connect_value_changed(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().wake_scroll_waiters()
+            ));
+            self.stack.add_named(&show_scroll, Some("show"));
+
             // Long press, then drag over tiles to select them
             let drag_select = gtk::EventControllerLegacy::new();
             drag_select.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -715,7 +783,8 @@ mod imp {
             self.stack.add_named(&years_scroll, Some("years"));
             self.stack.add_named(&months_scroll, Some("months"));
             self.stack.add_named(&all, Some("all"));
-            self.stack.set_transition_type(gtk::StackTransitionType::Crossfade);
+            // Pages switch at once, which feels quickest
+            self.stack.set_transition_type(gtk::StackTransitionType::None);
             self.stack.connect_visible_child_notify(glib::clone!(
                 #[weak]
                 obj,
@@ -998,6 +1067,9 @@ mod imp {
                     }
                     Source::Movies => library::is_movie(item),
                     Source::Shows => library::episode(&item.path).is_some(),
+                    Source::Show(name) => {
+                        library::episode(&item.path).is_some_and(|episode| &episode.show == name)
+                    }
                     Source::Recent => item.modified > recent_since(),
                     Source::Memories => is_memory(item),
                     Source::Kind(kind) => library::is_kind(item, *kind),
@@ -1042,7 +1114,11 @@ mod imp {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             self.new_album_button.set_visible(source == Source::Albums);
             self.import_button.set_visible(matches!(source, Source::Device(_)));
-            if source == Source::Map {
+            if matches!(source, Source::Movies | Source::Shows) {
+                self.fill_posters();
+            } else if matches!(source, Source::Show(_)) {
+                self.fill_show();
+            } else if source == Source::Map {
                 self.fill_map();
             } else if source == Source::Places {
                 self.fill_places();
@@ -1065,6 +1141,9 @@ mod imp {
                 Source::Albums => Some(("albums", gettext("Albums"))),
                 Source::Map => Some(("map", gettext("Map"))),
                 Source::Places => Some(("places", gettext("Places"))),
+                Source::Movies => Some(("posters", gettext("Movies"))),
+                Source::Shows => Some(("posters", gettext("TV Shows"))),
+                Source::Show(ref name) => Some(("show", name.clone())),
                 _ => None,
             };
             self.zoom_box.set_visible(page.is_none() && !selecting);
@@ -1747,7 +1826,7 @@ mod imp {
                     },
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
                     Source::Movies => ("glance-movie-symbolic", gettext("Movies")),
-                    Source::Shows => ("glance-tv-symbolic", gettext("TV Shows")),
+                    Source::Shows | Source::Show(_) => ("glance-tv-symbolic", gettext("TV Shows")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
                     Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
                     Source::Map => ("glance-map-symbolic", gettext("Map")),
@@ -2231,7 +2310,15 @@ mod imp {
             let start = index.saturating_sub(300);
             let end = (index + 300).min(shown.len());
             let list = if shown.is_empty() { vec![path.to_path_buf()] } else { shown[start..end].to_vec() };
-            open(path, &list);
+            open(path, &list, true);
+        }
+
+        /// Opens `path` moving through `list`, without the folder strip, as
+        /// films and episodes show like in a video player
+        fn open_video(&self, path: &Path, list: &[PathBuf]) {
+            if let Some(open) = self.open.borrow().as_ref() {
+                open(path, list, false);
+            }
         }
 
         /// Selects everything shown
@@ -3315,6 +3402,180 @@ mod imp {
             }
         }
 
+        /// Posters of the films, or of the shows with their episodes
+        fn fill_posters(&self) {
+            self.posters.remove_all();
+            let source = self.source.borrow().clone();
+            let shown = self.shown();
+            // Title, a video of it, whether it is a show
+            let mut entries: Vec<(String, PathBuf, Option<u32>, bool)> = Vec::new();
+            if source == Some(Source::Shows) {
+                let mut shows: Vec<(String, &Item)> = Vec::new();
+                for item in shown.iter() {
+                    if let Some(episode) = library::episode(&item.path)
+                        && !shows.iter().any(|(show, _)| *show == episode.show)
+                    {
+                        shows.push((episode.show, item));
+                    }
+                }
+                shows.sort_by_key(|(show, _)| show.to_lowercase());
+                entries.extend(
+                    shows.into_iter().map(|(show, item)| (show, item.path.clone(), item.duration, true)),
+                );
+            } else {
+                let mut movies: Vec<(String, &Item)> =
+                    shown.iter().map(|item| (library::movie_title(&item.path), item)).collect();
+                movies.sort_by_key(|(title, _)| title.to_lowercase());
+                entries.extend(
+                    movies.into_iter().map(|(title, item)| (title, item.path.clone(), item.duration, false)),
+                );
+            }
+
+            let obj = self.obj();
+            let mut queue = Vec::new();
+            for (title, video, duration, show) in entries {
+                let sizer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                sizer.set_size_request(POSTER_WIDTH, POSTER_WIDTH * 3 / 2);
+                sizer.add_css_class("gallery-sizer");
+                let picture = gtk::Picture::new();
+                picture.set_content_fit(gtk::ContentFit::Cover);
+                let frame = gtk::Overlay::new();
+                frame.set_child(Some(&sizer));
+                frame.add_overlay(&picture);
+                frame.set_overflow(gtk::Overflow::Hidden);
+                frame.add_css_class("poster");
+                // Exactly two by three, however wide the grid's cells are
+                frame.set_halign(gtk::Align::Center);
+                frame.set_hexpand(false);
+                let label = gtk::Label::new(Some(&title));
+                label.set_wrap(true);
+                label.set_lines(2);
+                label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                label.set_justify(gtk::Justification::Center);
+                label.set_max_width_chars(14);
+                label.add_css_class("poster-title");
+                let card = gtk::Box::new(gtk::Orientation::Vertical, 8);
+                card.append(&frame);
+                card.append(&label);
+                card.add_css_class("gallery-card");
+                card.set_halign(gtk::Align::Center);
+                card.set_focusable(true);
+                card.set_accessible_role(gtk::AccessibleRole::Button);
+                card.update_property(&[gtk::accessible::Property::Label(&title)]);
+                let path = video.clone();
+                let name = title.clone();
+                on_click(&card, glib::clone!(
+                    #[weak]
+                    obj,
+                    move || {
+                        let imp = obj.imp();
+                        if show {
+                            imp.show_source_from(Source::Show(name.clone()), Source::Shows);
+                        } else {
+                            imp.open_video(&path, std::slice::from_ref(&path));
+                        }
+                    }
+                ));
+                self.posters.append(&card);
+                queue.push((picture.downgrade(), video, duration, show));
+            }
+            // One poster after another, so a big library stays quick
+            glib::spawn_future_local(async move {
+                for (picture, video, duration, show) in queue {
+                    if picture.upgrade().is_none() {
+                        return;
+                    }
+                    let texture = poster(video, duration, show).await;
+                    if let (Some(picture), Some(texture)) = (picture.upgrade(), texture) {
+                        picture.set_paintable(Some(&texture));
+                    }
+                }
+            });
+        }
+
+        /// A show's seasons in the drop-down, keeping the season chosen
+        fn fill_show(&self) {
+            let mut seasons: Vec<u32> = self
+                .shown()
+                .iter()
+                .filter_map(|item| library::episode(&item.path).map(|episode| episode.season))
+                .collect();
+            seasons.sort_unstable();
+            seasons.dedup();
+            let chosen = self.season_list.borrow().get(self.seasons.selected() as usize).copied();
+            let labels: Vec<String> = seasons
+                .iter()
+                .map(|season| gettext_f("Season {}", [season.to_string()]))
+                .collect();
+            let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+            self.season_list.replace(seasons.clone());
+            self.seasons.set_model(Some(&gtk::StringList::new(&labels)));
+            self.seasons.set_visible(seasons.len() > 1);
+            let index = chosen.and_then(|season| seasons.iter().position(|x| *x == season)).unwrap_or(0);
+            self.seasons.set_selected(index as u32);
+            self.fill_episodes();
+        }
+
+        /// The chosen season's episodes, in order, each with a picture,
+        /// its number and name and how long it is
+        fn fill_episodes(&self) {
+            self.episodes.remove_all();
+            let Some(season) = self.season_list.borrow().get(self.seasons.selected() as usize).copied() else {
+                return;
+            };
+            let mut episodes: Vec<(library::Episode, Item)> = self
+                .shown()
+                .iter()
+                .filter_map(|item| Some((library::episode(&item.path)?, item.clone())))
+                .filter(|(episode, _)| episode.season == season)
+                .collect();
+            episodes.sort_by(|a, b| a.0.cmp(&b.0));
+            self.episode_paths
+                .replace(episodes.iter().map(|(_, item)| item.path.clone()).collect());
+            for (episode, item) in episodes {
+                let picture = self.picture(&item.path, 0);
+                if let Some(sizer) = picture.child() {
+                    sizer.set_size_request(160, 90);
+                }
+                picture.set_valign(gtk::Align::Center);
+                picture.add_css_class("episode-picture");
+                let title = if episode.title.is_empty() {
+                    gettext_f("Episode {}", [episode.number.to_string()])
+                } else {
+                    format!("{}. {}", episode.number, episode.title)
+                };
+                let title = gtk::Label::new(Some(&title));
+                title.add_css_class("heading");
+                title.set_halign(gtk::Align::Start);
+                title.set_wrap(true);
+                title.set_xalign(0.);
+                let text = gtk::Box::new(gtk::Orientation::Vertical, 4);
+                text.set_valign(gtk::Align::Center);
+                text.append(&title);
+                if let Some(seconds) = item.duration {
+                    let length = gtk::Label::new(Some(&gettext_f(
+                        "{} min",
+                        [(seconds.div_ceil(60)).to_string()],
+                    )));
+                    length.add_css_class("dimmed");
+                    length.set_halign(gtk::Align::Start);
+                    text.append(&length);
+                }
+                let content = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+                content.set_margin_top(6);
+                content.set_margin_bottom(6);
+                content.set_margin_start(6);
+                content.set_margin_end(6);
+                content.append(&picture);
+                content.append(&text);
+                let row = gtk::ListBoxRow::new();
+                row.set_child(Some(&content));
+                row.set_activatable(true);
+                self.episodes.append(&row);
+            }
+            self.wake_scroll_waiters();
+        }
+
         fn toast(&self, text: &str) {
             if let Some(window) = self.obj().root().and_downcast::<crate::widgets::LpWindow>() {
                 let toast = adw::Toast::new(text);
@@ -3752,6 +4013,17 @@ impl LpGallery {
         self.imp().pages.visible_child_name().as_deref() == Some("viewer")
     }
 
+    /// Full screen shows only the photo or video; the sidebar comes back after
+    pub fn set_fullscreen(&self, fullscreen: bool) {
+        let imp = self.imp();
+        if fullscreen {
+            imp.sidebar_before_fullscreen.set(Some(imp.split.shows_sidebar()));
+            imp.split.set_show_sidebar(false);
+        } else if let Some(shown) = imp.sidebar_before_fullscreen.take() {
+            imp.split.set_show_sidebar(shown);
+        }
+    }
+
     /// Shows or hides the sidebar
     pub fn toggle_sidebar(&self) {
         let split = &self.imp().split;
@@ -3759,7 +4031,7 @@ impl LpGallery {
     }
 
     /// Calls `open` with the path of a clicked photo or video
-    pub fn connect_open(&self, open: impl Fn(&Path, &[PathBuf]) + 'static) {
+    pub fn connect_open(&self, open: impl Fn(&Path, &[PathBuf], bool) + 'static) {
         self.imp().open.replace(Some(Box::new(open)));
     }
 
@@ -3973,6 +4245,51 @@ fn cache_file(dir: &Path, uri: &str) -> PathBuf {
 /// the file, else made and kept in Blick's cache
 pub async fn cached_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
     Thumbnails::shared().get(&path, || true).await
+}
+
+/// The poster of a film or show: a picture file beside it, the cover inside
+/// the video file, or else a frame a tenth of the way in; kept in a cache
+async fn poster(video: PathBuf, duration: Option<u32>, show: bool) -> Option<gdk::Texture> {
+    let file = gio::File::for_path(&video);
+    let key = format!("{}{}", file.uri(), if show { "#show" } else { "" });
+    let cached = cache_file(&glib::user_cache_dir().join("blick").join("posters"), &key);
+    let source = video.clone();
+    let target = cached.clone();
+    let found = gio::spawn_blocking(move || {
+        if let Ok(texture) = gdk::Texture::from_filename(&target) {
+            return Some(texture);
+        }
+        let from_file = library::poster_files(&source, show)
+            .into_iter()
+            .find(|candidate| candidate.is_file())
+            .and_then(|candidate| gdk::Texture::from_filename(candidate).ok());
+        from_file.or_else(|| {
+            library::embedded_cover(&source)
+                .and_then(|bytes| gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)).ok())
+        })
+    })
+    .await
+    .ok()
+    .flatten();
+    let texture = match found {
+        Some(texture) => texture,
+        None => {
+            let at = duration.map_or(60, |seconds| (seconds / 10).max(1));
+            crate::widgets::video_player::video_frame(&file, Some(gst::ClockTime::from_seconds(at as u64)), 480)
+                .await
+                .ok()?
+        }
+    };
+    let saved = texture.clone();
+    gio::spawn_blocking(move || {
+        if let Some(dir) = cached.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if !cached.exists() {
+            let _ = saved.save_to_png(&cached);
+        }
+    });
+    Some(texture)
 }
 
 /// A thumbnail through glycin, which reads every format in a sandbox

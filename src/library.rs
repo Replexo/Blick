@@ -651,6 +651,93 @@ pub enum Kind {
     MotionPhoto,
 }
 
+/// A name from a file name: dots and underscores as spaces, cut before the
+/// year or before tags like 1080p, and without leading or trailing marks
+pub fn clean_title(name: &str) -> String {
+    const TAGS: &[&str] = &[
+        "2160p", "1080p", "720p", "480p", "4k", "uhd", "hdr", "bluray", "blu-ray", "brrip",
+        "bdrip", "webrip", "web-dl", "webdl", "web", "hdtv", "dvdrip", "x264", "x265", "h264",
+        "h265", "hevc", "aac", "ac3", "dts", "remux", "proper", "repack", "extended",
+    ];
+    let spaced = name.replace(['.', '_'], " ");
+    let mut words = Vec::new();
+    for (index, word) in spaced.split_whitespace().enumerate() {
+        let bare = word.trim_matches(|c: char| "()[]{}".contains(c)).to_lowercase();
+        let year = bare.len() == 4
+            && (bare.starts_with("19") || bare.starts_with("20"))
+            && bare.chars().all(|c| c.is_ascii_digit());
+        // A year after the title ends it; a year alone may be the title
+        if (year && index > 0) || TAGS.contains(&bare.as_str()) {
+            break;
+        }
+        words.push(word);
+    }
+    words
+        .join(" ")
+        .trim_matches(|c: char| c == '-' || c == '(' || c == '[' || c.is_whitespace())
+        .to_string()
+}
+
+/// A film's name from its file name, such as "Title" from
+/// "Title.2019.1080p.mkv"
+pub fn movie_title(path: &Path) -> String {
+    let stem = path.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
+    let title = clean_title(&stem);
+    if title.is_empty() { stem } else { title }
+}
+
+/// Picture files that may be the poster of a film, or of a show when `show`
+/// is given: next to the video, as media centres save them, or in the show's
+/// folder
+pub fn poster_files(video: &Path, show: bool) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(dir) = video.parent() {
+        dirs.push(dir.to_path_buf());
+        // "Show/Season 1/…": the show's folder too
+        if show
+            && dir
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().to_lowercase().starts_with("season"))
+            && let Some(parent) = dir.parent()
+        {
+            dirs.insert(0, parent.to_path_buf());
+        }
+    }
+    let stem = video.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
+    let mut files = Vec::new();
+    for dir in dirs {
+        if !show {
+            for name in [format!("{stem}-poster"), stem.clone()] {
+                for extension in ["jpg", "jpeg", "png", "webp"] {
+                    files.push(dir.join(format!("{name}.{extension}")));
+                }
+            }
+        }
+        for name in ["poster", "folder", "cover"] {
+            for extension in ["jpg", "jpeg", "png", "webp"] {
+                files.push(dir.join(format!("{name}.{extension}")));
+            }
+        }
+    }
+    files
+}
+
+/// The cover picture saved inside a video file, as MKV and MP4 files may
+/// carry one
+pub fn embedded_cover(video: &Path) -> Option<Vec<u8>> {
+    let discoverer = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok()?;
+    let uri = glib::filename_to_uri(video, None).ok()?;
+    let info = discoverer.discover_uri(&uri).ok()?;
+    let tags = info.tags()?;
+    let sample = tags
+        .get::<gst::tags::Image>()
+        .or_else(|| tags.get::<gst::tags::PreviewImage>())?;
+    let sample = sample.get();
+    let buffer = sample.buffer()?;
+    let map = buffer.map_readable().ok()?;
+    Some(map.as_slice().to_vec())
+}
+
 /// Videos this long are films, not clips
 const MOVIE_SECONDS: u32 = 40 * 60;
 
@@ -667,6 +754,8 @@ pub struct Episode {
     pub show: String,
     pub season: u32,
     pub number: u32,
+    /// The episode's own name, when the file gives one
+    pub title: String,
 }
 
 /// The episode a video file is, from names like "Show.Name.S01E02.mkv",
@@ -686,12 +775,14 @@ pub fn episode(path: &Path) -> Option<Episode> {
     };
     // S01E02
     let mut found = None;
+    let mut rest = 0;
     for i in 0..bytes.len().saturating_sub(3) {
         if bytes[i] == b's' && bytes[i + 1].is_ascii_digit() && (i == 0 || !bytes[i - 1].is_ascii_alphanumeric()) {
             let (season, end) = digits(i + 1);
             if end < bytes.len() && bytes[end] == b'e' && end + 1 < bytes.len() && bytes[end + 1].is_ascii_digit() {
-                let (number, _) = digits(end + 1);
+                let (number, after) = digits(end + 1);
                 found = Some((i, season, number));
+                rest = after;
                 break;
             }
         }
@@ -706,19 +797,14 @@ pub fn episode(path: &Path) -> Option<Episode> {
                     let (number, end) = digits(i + 1);
                     if end - i - 1 <= 3 {
                         found = Some((start, season, number));
+                        rest = end;
                         break;
                     }
                 }
             }
         }
     }
-    let clean = |name: &str| -> String {
-        name.replace(['.', '_'], " ")
-            .trim()
-            .trim_end_matches(['-', '(', '['])
-            .trim()
-            .to_string()
-    };
+    let clean = |name: &str| -> String { clean_title(name) };
     // "Show/Season 1/02 Title.mkv"
     let season_folder = path.parent().and_then(|dir| {
         let name = dir.file_name()?.to_string_lossy().to_lowercase();
@@ -732,11 +818,13 @@ pub fn episode(path: &Path) -> Option<Episode> {
             if show.is_empty() {
                 show = folder.map(|(show, _)| show)?;
             }
-            Some(Episode { show, season, number })
+            let title = clean(stem.get(rest..).unwrap_or_default());
+            Some(Episode { show, season, number, title })
         }
         (None, Some((show, season))) => {
-            let (number, _) = digits(0);
-            (number > 0).then_some(Episode { show, season, number })
+            let (number, after) = digits(0);
+            let title = clean(stem.get(after..).unwrap_or_default());
+            (number > 0).then_some(Episode { show, season, number, title })
         }
         (None, None) => None,
     }

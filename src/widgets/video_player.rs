@@ -138,6 +138,7 @@ mod imp {
         pub(super) playing: Cell<bool>,
         pub(super) active: Cell<bool>,
         pub(super) started: Cell<bool>,
+        pub(super) last_double_click: Cell<u32>,
         pub(super) played: Cell<bool>,
         pub(super) prerolled: Cell<bool>,
         pub(super) looping: Cell<bool>,
@@ -1266,6 +1267,12 @@ mod imp {
                     gdk::prelude::DeviceExt::source(&device) == gdk::InputSource::Touchscreen
                 });
 
+            // The picture and the layer over it both see the same double
+            // click: act on it once
+            let time = gesture.current_event_time();
+            if n_press == 2 && self.last_double_click.replace(time) == time {
+                return;
+            }
             if n_press == 2 {
                 let width = self.picture.width() as f64;
                 if touch && x < width / 3. {

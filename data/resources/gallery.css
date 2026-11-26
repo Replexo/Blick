@@ -109,3 +109,16 @@
 .gallery .gallery-preview {
   border-radius: 4px;
 }
+
+/* Films and shows: posters of one shape, the name under each */
+.gallery .poster {
+  border-radius: 8px;
+}
+
+.gallery .poster-title {
+  font-weight: bold;
+}
+
+.gallery .episode-picture {
+  border-radius: 6px;
+}

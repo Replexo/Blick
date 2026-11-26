@@ -168,16 +168,22 @@ mod imp {
             self.gallery.connect_open(glib::clone!(
                 #[weak]
                 obj,
-                move |path, list| {
+                move |path, list, strip| {
                     obj.dock_viewer_in_gallery(true);
                     let files = list.iter().map(gio::File::for_path).collect();
                     obj.image_view()
-                        .set_images_from_gallery(files, gio::File::for_path(path));
+                        .set_images_from_gallery(files, gio::File::for_path(path), strip);
                     obj.show_image();
                 }
             ));
 
             let obj = self.obj();
+
+            obj.connect_fullscreened_notify(|window| {
+                if window.viewer_in_gallery() {
+                    window.imp().gallery.set_fullscreen(window.is_fullscreen());
+                }
+            });
 
             // Limit effect of modal dialogs to this window
             // and keeps the others usable
