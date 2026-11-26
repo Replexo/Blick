@@ -248,7 +248,7 @@ impl Action {
                     klass.install_action(&action, None, move |obj, _, _| {
                         obj.window_inspect(|w| {
                             // Back to the gallery, when the photo came from there
-                            if !w.is_fullscreen() && w.shown_gallery() {
+                            if !w.is_fullscreen() && w.viewer_in_gallery() {
                                 w.show_gallery();
                             } else {
                                 w.toggle_fullscreen(false);

@@ -126,9 +126,16 @@ fn save(items: &[Item]) {
 /// Files that did not change since `known` keep their entry, so only new
 /// photos are read.
 pub fn scan(known: &[Item]) -> Vec<Item> {
+    let items = scan_roots(roots(), known);
+    save(&items);
+    items
+}
+
+/// Walks `roots`, such as a camera or memory card, without the cache
+pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
     let known: HashMap<&Path, &Item> = known.iter().map(|item| (item.path.as_path(), item)).collect();
     let mut items = Vec::new();
-    let mut stack = roots();
+    let mut stack = roots;
     while let Some(dir) = stack.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
             continue;
@@ -178,8 +185,35 @@ pub fn scan(known: &[Item]) -> Vec<Item> {
     }
     // Newest first
     items.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.path.cmp(&a.path)));
-    save(&items);
     items
+}
+
+/// The folder screenshots are saved to, in the user's language
+pub fn screenshots_dir() -> Option<PathBuf> {
+    let pictures = glib::user_special_dir(glib::UserDirectory::Pictures)?;
+    // GNOME names it with its own translation of "Screenshots"; other
+    // desktops mostly use the English name
+    let translated = glib::dgettext(Some("gnome-shell"), "Screenshots").to_string();
+    [translated.as_str(), "Screenshots", "Screenshot"]
+        .into_iter()
+        .map(|name| pictures.join(name))
+        .find(|dir| dir.is_dir())
+}
+
+/// Albums: the folders right inside the library folders, empty ones too
+pub fn albums() -> Vec<PathBuf> {
+    let screenshots = screenshots_dir();
+    let mut albums: Vec<PathBuf> = roots()
+        .iter()
+        .filter_map(|root| std::fs::read_dir(root).ok())
+        .flat_map(|entries| entries.flatten())
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
+        .map(|entry| entry.path())
+        .filter(|path| Some(path) != screenshots.as_ref())
+        .collect();
+    albums.sort_by_key(|path| path.file_name().map(|name| name.to_string_lossy().to_lowercase()));
+    albums
 }
 
 /// `utc` seconds as local time, as EXIF dates are

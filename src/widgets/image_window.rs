@@ -77,6 +77,8 @@ mod imp {
         pub(super) fullscreen_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub(super) gallery_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub(super) sidebar_button: TemplateChild<gtk::Button>,
 
         #[template_child]
         pub(super) properties_button: TemplateChild<gtk::ToggleButton>,
@@ -1054,6 +1056,17 @@ impl LpImageWindow {
 
     /// Over a video the header is see-through, has only the fullscreen,
     /// edit and menu buttons, and fades with the player's controls
+    /// The gallery and sidebar buttons, only when opened from the gallery
+    pub fn update_gallery_buttons(&self) {
+        let imp = self.imp();
+        let in_gallery = self
+            .root()
+            .and_downcast::<crate::widgets::LpWindow>()
+            .is_some_and(|w| w.viewer_in_gallery());
+        imp.gallery_button.set_visible(in_gallery);
+        imp.sidebar_button.set_visible(in_gallery);
+    }
+
     fn update_video_header(&self) {
         let imp = self.imp();
         let video = imp.image_view.current_video();
@@ -1083,11 +1096,7 @@ impl LpImageWindow {
 
         let is_video = video.is_some();
         imp.properties_button.set_visible(!is_video);
-        let shown_gallery = self
-            .root()
-            .and_downcast::<crate::widgets::LpWindow>()
-            .is_some_and(|w| w.shown_gallery());
-        imp.gallery_button.set_visible(!is_video || shown_gallery);
+        self.update_gallery_buttons();
         if is_video {
             imp.text_button.set_visible(false);
         }

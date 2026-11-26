@@ -1,17 +1,10 @@
 /* Gallery: library of the Pictures and Videos folders, light and dark */
 
-.gallery button.gallery-tile,
-.gallery button.gallery-card {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.gallery .gallery-tile overlay {
+.gallery .gallery-tile > overlay {
   border-radius: 4px;
 }
 
-.gallery .gallery-card overlay {
+.gallery .gallery-card > overlay {
   border-radius: 12px;
 }
 
@@ -19,15 +12,41 @@
   background-color: alpha(currentColor, 0.08);
 }
 
-.gallery button.gallery-tile:hover picture,
-.gallery button.gallery-card:hover picture {
+.gallery .gallery-tile:hover picture,
+.gallery .gallery-card:hover picture {
   filter: brightness(0.9);
 }
 
-.gallery button.gallery-tile:focus-visible,
-.gallery button.gallery-card:focus-visible {
+.gallery .gallery-tile:focus-visible,
+.gallery .gallery-card:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
+}
+
+/* Selecting: a check circle on every tile, filled on the selected ones */
+.gallery .gallery-check {
+  margin: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  -gtk-icon-size: 12px;
+  color: transparent;
+  border: 2px solid white;
+  background-color: alpha(black, 0.2);
+  opacity: 0;
+}
+
+.gallery.selecting .gallery-check {
+  opacity: 1;
+}
+
+.gallery .gallery-tile.selected .gallery-check {
+  color: white;
+  border-color: white;
+  background-color: var(--accent-bg-color);
+}
+
+.gallery .gallery-tile.selected picture {
+  filter: brightness(0.8);
 }
 
 /* Title over the cover photo, readable on any photo */

@@ -155,7 +155,16 @@
                   <class name="fullscreen-osd" />
                 </style>
                 <child type="start">
+                  <object class="GtkButton" id="sidebar_button">
+                    <property name="visible">False</property>
+                    <property name="action-name">win.toggle-gallery-sidebar</property>
+                    <property name="icon-name">glance-sidebar-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Toggle Sidebar</property>
+                  </object>
+                </child>
+                <child type="start">
                   <object class="GtkButton" id="gallery_button">
+                    <property name="visible">False</property>
                     <property name="action-name">win.show-gallery</property>
                     <property name="icon-name">glance-gallery-symbolic</property>
                     <property name="tooltip-text" translatable="yes">Gallery</property>

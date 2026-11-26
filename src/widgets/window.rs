@@ -86,6 +86,8 @@ mod imp {
         pub(super) sized_for_video: Cell<bool>,
         /// The gallery was shown, so photos and videos lead back to it
         pub(super) shown_gallery: Cell<bool>,
+        /// The viewer shows inside the gallery, beside its sidebar
+        pub(super) viewer_in_gallery: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -99,6 +101,9 @@ mod imp {
             Self::bind_template(klass);
 
             klass.install_action("win.show-gallery", None, |window, _, _| window.show_gallery());
+            klass.install_action("win.toggle-gallery-sidebar", None, |window, _, _| {
+                window.imp().gallery.toggle_sidebar();
+            });
 
             WindowAction::init_actions_and_bindings(klass);
 
@@ -152,7 +157,10 @@ mod imp {
             self.gallery.connect_open(glib::clone!(
                 #[weak]
                 obj,
-                move |path| obj.show_specific_image(gio::File::for_path(path))
+                move |path| {
+                    obj.dock_viewer_in_gallery(true);
+                    obj.show_specific_image(gio::File::for_path(path));
+                }
             ));
 
             let obj = self.obj();
@@ -368,10 +376,36 @@ impl LpWindow {
         about.present(Some(self));
     }
 
+    /// Moves the viewer into the gallery, beside its sidebar, or back to
+    /// a window of its own
+    pub fn dock_viewer_in_gallery(&self, in_gallery: bool) {
+        let imp = self.imp();
+        if imp.viewer_in_gallery.replace(in_gallery) == in_gallery {
+            return;
+        }
+        let image_window = imp.image_window.get();
+        if in_gallery {
+            imp.stack.remove(&image_window);
+            imp.gallery.show_viewer(&image_window);
+        } else {
+            imp.gallery.take_viewer();
+            imp.stack.add(&image_window);
+        }
+        image_window.update_gallery_buttons();
+    }
+
+    pub fn viewer_in_gallery(&self) -> bool {
+        self.imp().viewer_in_gallery.get()
+    }
+
     pub fn show_image(&self) {
-        self.imp()
-            .stack
-            .set_visible_child(&*self.imp().image_window);
+        let imp = self.imp();
+        if imp.viewer_in_gallery.get() {
+            imp.gallery.show_viewer(&*imp.image_window);
+            imp.stack.set_visible_child(&*imp.gallery);
+        } else {
+            imp.stack.set_visible_child(&*imp.image_window);
+        }
         // A closed editor's player and pipelines go away
         let edit_child = self.imp().edit_window_child.clone();
         glib::idle_add_local_once(move || {
@@ -387,14 +421,27 @@ impl LpWindow {
     pub fn show_gallery(&self) {
         let imp = self.imp();
         imp.gallery.load();
+        imp.gallery.show_grid();
         imp.stack.set_visible_child(&*imp.gallery);
         imp.shown_gallery.set(true);
         // Videos opened from the gallery keep the window's size
         imp.sized_for_video.set(true);
-        // Opening with the gallery, the window takes 60% of the screen
+        // Opening with the gallery, the window is as large as Verso's,
+        // or nearly the whole screen when that is smaller
         if !self.is_visible() {
-            let (width, height) = self.fit_to_display(3200, 2000);
-            self.set_default_size(width, height);
+            let display = WidgetExt::display(self);
+            let (width, height) = display
+                .monitors()
+                .item(0)
+                .and_downcast::<gdk::Monitor>()
+                .map_or((1180, 780), |monitor| {
+                    let area = monitor.geometry();
+                    (
+                        1180.min(area.width() * 9 / 10),
+                        780.min(area.height() * 9 / 10),
+                    )
+                });
+            self.set_default_size(width.max(MIN_WIDTH), height.max(MIN_HEIGHT));
         }
         self.set_title(Some(&gettext("Blick")));
         self.set_fullscreened(false);
