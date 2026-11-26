@@ -3,7 +3,7 @@ FROM fedora:43
 RUN dnf install -y \
         git gcc gcc-c++ clang pkgconf-pkg-config meson ninja-build gettext itstool \
         desktop-file-utils libappstream-glib rpm-build rpmdevtools \
-        glib2-devel gtk4-devel libadwaita-devel libgweather4-devel \
+        glib2-devel gtk4-devel libadwaita-devel libshumate-devel libgweather4-devel \
         libseccomp-devel lcms2-devel fontconfig-devel libsoup3-devel \
         tesseract-devel leptonica-devel \
         gstreamer1-devel gstreamer1-plugins-base-devel \

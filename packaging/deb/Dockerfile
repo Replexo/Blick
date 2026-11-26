@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl git build-essential pkg-config clang \
         meson ninja-build gettext itstool desktop-file-utils appstream \
-        libglib2.0-dev-bin libgtk-4-dev libadwaita-1-dev libgweather-4-dev \
+        libglib2.0-dev-bin libgtk-4-dev libadwaita-1-dev libshumate-dev libgweather-4-dev \
         libseccomp-dev liblcms2-dev libfontconfig-dev libsoup-3.0-dev \
         libtesseract-dev libleptonica-dev \
         libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \

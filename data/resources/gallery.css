@@ -81,3 +81,21 @@
   min-height: 20px;
   padding: 0 6px;
 }
+
+/* Map: photo pins with the number of photos taken there */
+.gallery .map-photo {
+  border-radius: 8px;
+  border: 2px solid white;
+  box-shadow: 0 1px 4px alpha(black, 0.4);
+}
+
+.gallery .map-count {
+  margin: -6px -6px 0 0;
+  padding: 0 6px;
+  min-width: 10px;
+  border-radius: 999px;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  font-size: 0.8em;
+  font-weight: bold;
+}

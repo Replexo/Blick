@@ -9,6 +9,7 @@ Obsoletes:      glance-viewer
 Obsoletes:      glance < 1.2
 Requires:       gtk4 >= 4.20
 Requires:       libadwaita >= 1.8
+Requires:       libshumate
 Requires:       glycin-loaders
 Requires:       bubblewrap
 Requires:       tesseract

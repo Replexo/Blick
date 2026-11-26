@@ -27,6 +27,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
+use shumate::prelude::*;
 use adw::subclass::prelude::*;
 use chrono::Datelike;
 
@@ -52,6 +53,10 @@ enum Source {
     Album(PathBuf),
     /// A camera, phone or memory card
     Device(PathBuf),
+    Map,
+    Places,
+    /// Photos taken in one square of `cell` degrees
+    Area { row: i64, column: i64, cell: f64 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -131,6 +136,11 @@ mod imp {
         pub(super) drag_selecting: Cell<bool>,
 
         pub(super) device_items: RefCell<HashMap<PathBuf, Vec<Item>>>,
+
+        /// Made when the map is first shown
+        pub(super) map: RefCell<Option<(shumate::SimpleMap, shumate::MarkerLayer)>>,
+        pub(super) map_zoom: Cell<i32>,
+        pub(super) places: gtk::FlowBox,
         pub(super) volumes: RefCell<Option<gio::VolumeMonitor>>,
 
         pub(super) thumbnails: Rc<Thumbnails>,
@@ -476,6 +486,21 @@ mod imp {
             albums_scroll.set_child(Some(&self.albums));
             self.stack.add_named(&albums_scroll, Some("albums"));
 
+            // Places: one card per area photos were taken in
+            self.places.set_selection_mode(gtk::SelectionMode::None);
+            self.places.set_homogeneous(true);
+            self.places.set_valign(gtk::Align::Start);
+            self.places.set_column_spacing(12);
+            self.places.set_row_spacing(12);
+            self.places.set_margin_top(18);
+            self.places.set_margin_bottom(18);
+            self.places.set_margin_start(18);
+            self.places.set_margin_end(18);
+            self.places.set_max_children_per_line(12);
+            let places_scroll = gtk::ScrolledWindow::new();
+            places_scroll.set_child(Some(&self.places));
+            self.stack.add_named(&places_scroll, Some("places"));
+
             // Long press, then drag over tiles to select them
             let drag_select = gtk::EventControllerLegacy::new();
             drag_select.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -638,6 +663,10 @@ mod imp {
                     Source::Library | Source::Albums | Source::Device(_) => true,
                     Source::Videos => item.video,
                     Source::Screenshots(dir) | Source::Album(dir) => item.path.starts_with(dir),
+                    Source::Map | Source::Places => item.location.is_some(),
+                    Source::Area { row, column, cell } => item
+                        .location
+                        .is_some_and(|location| cell_of(location, *cell) == (*row, *column)),
                 })
                 .filter(|item| query.is_empty() || matches_search(item, &query))
                 .cloned()
@@ -651,7 +680,11 @@ mod imp {
         pub(super) fn refresh(&self) {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             self.new_album_button.set_visible(source == Source::Albums);
-            if source == Source::Albums {
+            if source == Source::Map {
+                self.fill_map();
+            } else if source == Source::Places {
+                self.fill_places();
+            } else if source == Source::Albums {
                 self.fill_albums();
             } else if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
                 self.stack.set_visible_child_name("empty");
@@ -665,19 +698,24 @@ mod imp {
         fn show_view(&self) {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             let selecting = self.select_button.is_active();
-            let albums = source == Source::Albums;
-            self.zoom_box.set_visible(!albums);
-            self.select_button.set_visible(!albums);
+            let page = match source {
+                Source::Albums => Some(("albums", gettext("Albums"))),
+                Source::Map => Some(("map", gettext("Map"))),
+                Source::Places => Some(("places", gettext("Places"))),
+                _ => None,
+            };
+            self.zoom_box.set_visible(page.is_none());
+            self.select_button.set_visible(page.is_none());
             self.title_stack.set_visible_child_name(if selecting {
                 "selection"
-            } else if albums {
+            } else if page.is_some() {
                 "title"
             } else {
                 "switcher"
             });
-            self.page_title.set_label(&gettext("Albums"));
-            if albums {
-                self.stack.set_visible_child_name("albums");
+            if let Some((name, title)) = page {
+                self.page_title.set_label(&title);
+                self.stack.set_visible_child_name(name);
                 return;
             }
             if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
@@ -1029,6 +1067,8 @@ mod imp {
             if let Some(dir) = library::screenshots_dir() {
                 sources.push(Source::Screenshots(dir));
             }
+            sources.push(Source::Map);
+            sources.push(Source::Places);
             sources.push(Source::Albums);
             let first_pinned = sources.len();
             let pinned: Vec<PathBuf> = settings()
@@ -1075,6 +1115,9 @@ mod imp {
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
                     Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
+                    Source::Map => ("glance-map-symbolic", gettext("Map")),
+                    Source::Places => ("glance-places-symbolic", gettext("Places")),
+                    Source::Area { .. } => ("glance-places-symbolic", gettext("Places")),
                     Source::Album(dir) => ("glance-folder-symbolic", file_name(dir)),
                     Source::Device(path) => device_icons
                         .get(path)
@@ -1519,6 +1562,120 @@ mod imp {
             self.fill_sidebar();
         }
 
+        /// The map, made the first time it is shown
+        fn ensure_map(&self) -> (shumate::SimpleMap, shumate::MarkerLayer) {
+            if let Some(map) = self.map.borrow().clone() {
+                return map;
+            }
+            let obj = self.obj();
+            let map = shumate::SimpleMap::new();
+            let registry = shumate::MapSourceRegistry::with_defaults();
+            if let Some(source) = registry.by_id(shumate::MAP_SOURCE_OSM_MAPNIK) {
+                map.set_map_source(Some(&source));
+            }
+            map.set_show_zoom_buttons(true);
+            let viewport = map.viewport().expect("map has a viewport");
+            let layer = shumate::MarkerLayer::new(&viewport);
+            map.add_overlay_layer(&layer);
+            viewport.set_zoom_level(3.);
+            // Nearby photos join up as the map zooms out
+            viewport.connect_zoom_level_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |viewport| {
+                    let imp = obj.imp();
+                    let zoom = viewport.zoom_level().floor() as i32;
+                    if imp.map_zoom.replace(zoom) != zoom {
+                        imp.fill_markers();
+                    }
+                }
+            ));
+            self.stack.add_named(&map, Some("map"));
+            self.map.replace(Some((map.clone(), layer.clone())));
+            (map, layer)
+        }
+
+        fn fill_map(&self) {
+            let (map, _) = self.ensure_map();
+            let items = self.shown();
+            self.fill_markers();
+            // Starts over where most photos were taken
+            if let Some((lat, lon, _)) = clusters(&items, 5.).into_iter().max_by_key(|(_, _, list)| list.len())
+                && let Some(viewport) = map.viewport()
+            {
+                if let Some(map) = map.map() {
+                    map.center_on(lat, lon);
+                }
+                if viewport.zoom_level() < 4. {
+                    viewport.set_zoom_level(5.);
+                }
+            }
+        }
+
+        /// One marker per group of photos, each group a square of about
+        /// 50 pixels at the current zoom
+        fn fill_markers(&self) {
+            let Some((map, layer)) = self.map.borrow().clone() else {
+                return;
+            };
+            let obj = self.obj();
+            layer.remove_all();
+            let zoom = map.viewport().map_or(3., |viewport| viewport.zoom_level());
+            let cell = 360. / 2_f64.powf(zoom.floor()) * 0.2;
+            let items = self.shown();
+            for (lat, lon, list) in clusters(&items, cell) {
+                let picture = self.picture(&list[0].path, 48);
+                picture.add_css_class("map-photo");
+                let marker_box = gtk::Overlay::new();
+                marker_box.set_child(Some(&picture));
+                if list.len() > 1 {
+                    let count = gtk::Label::new(Some(&list.len().to_string()));
+                    count.add_css_class("map-count");
+                    count.set_halign(gtk::Align::End);
+                    count.set_valign(gtk::Align::Start);
+                    marker_box.add_overlay(&count);
+                }
+                let (row, column) = cell_of((lat, lon), cell);
+                on_click(&marker_box, glib::clone!(
+                    #[weak]
+                    obj,
+                    move || obj.imp().show_source(Source::Area { row, column, cell })
+                ));
+                let marker = shumate::Marker::new();
+                marker.set_child(Some(&marker_box));
+                marker.set_location(lat, lon);
+                layer.add_marker(&marker);
+            }
+        }
+
+        /// Cards for the areas photos were taken in, the largest first
+        fn fill_places(&self) {
+            self.places.remove_all();
+            let obj = self.obj();
+            let items = self.shown();
+            // Squares of about 25 km
+            let cell = 0.25;
+            let mut places = clusters(&items, cell);
+            places.sort_by_key(|(_, _, list)| std::cmp::Reverse(list.len()));
+            for (lat, lon, list) in places {
+                let title = format!(
+                    "{:.2}° {}, {:.2}° {}",
+                    lat.abs(),
+                    if lat >= 0. { gettext("N") } else { gettext("S") },
+                    lon.abs(),
+                    if lon >= 0. { gettext("E") } else { gettext("W") },
+                );
+                let card = self.card(Some(list[0]), &title, list.len(), 184);
+                let (row, column) = cell_of((lat, lon), cell);
+                on_click(&card, glib::clone!(
+                    #[weak]
+                    obj,
+                    move || obj.imp().show_source(Source::Area { row, column, cell })
+                ));
+                self.places.append(&card);
+            }
+        }
+
         fn toast(&self, text: &str) {
             if let Some(window) = self.obj().root().and_downcast::<crate::widgets::LpWindow>() {
                 window.show_toast(text, adw::ToastPriority::Normal);
@@ -1529,6 +1686,30 @@ mod imp {
 
 fn settings() -> gio::Settings {
     crate::application::LpApplication::default().settings()
+}
+
+/// The square of `cell` degrees `location` lies in
+fn cell_of((lat, lon): (f64, f64), cell: f64) -> (i64, i64) {
+    ((lat / cell).floor() as i64, (lon / cell).floor() as i64)
+}
+
+/// Items with a location, grouped by squares of `cell` degrees, with the
+/// middle of each group
+fn clusters(items: &[Item], cell: f64) -> Vec<(f64, f64, Vec<&Item>)> {
+    let mut groups: HashMap<(i64, i64), Vec<&Item>> = HashMap::new();
+    for item in items {
+        if let Some(location) = item.location {
+            groups.entry(cell_of(location, cell)).or_default().push(item);
+        }
+    }
+    groups
+        .into_values()
+        .map(|list| {
+            let n = list.len() as f64;
+            let (lat, lon) = list.iter().filter_map(|item| item.location).fold((0., 0.), |(a, b), (lat, lon)| (a + lat, b + lon));
+            (lat / n, lon / n, list)
+        })
+        .collect()
 }
 
 fn file_name(path: &Path) -> String {

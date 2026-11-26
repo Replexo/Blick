@@ -48,6 +48,7 @@ gufo = { version = "0.5.4", features = ["chrono"] }
 gvdb-macros = "0.1.6"
 image = { version = "0.25.10", default-features = false }
 indexmap = "2.0.0"
+shumate = { package = "libshumate", version = "0.8.1" }
 libc = "0.2.158"
 libgweather = "4.8.0"
 moxcms = "0.8.1"
