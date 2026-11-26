@@ -654,9 +654,92 @@ pub enum Kind {
 /// Videos this long are films, not clips
 const MOVIE_SECONDS: u32 = 40 * 60;
 
-/// Whether `item` is a film: a long video
+/// Whether `item` is a film: a long video that is not an episode
 pub fn is_movie(item: &Item) -> bool {
-    item.video && item.duration.is_some_and(|seconds| seconds >= MOVIE_SECONDS)
+    item.video
+        && item.duration.is_some_and(|seconds| seconds >= MOVIE_SECONDS)
+        && episode(&item.path).is_none()
+}
+
+/// An episode of a series: its show, season and number
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Episode {
+    pub show: String,
+    pub season: u32,
+    pub number: u32,
+}
+
+/// The episode a video file is, from names like "Show.Name.S01E02.mkv",
+/// "Show Name 1x02.mp4" or "Show Name/Season 1/02.mkv"
+pub fn episode(path: &Path) -> Option<Episode> {
+    if !VIDEO_EXTENSIONS.contains(
+        &path.extension()?.to_string_lossy().to_lowercase().as_str(),
+    ) {
+        return None;
+    }
+    let stem = path.file_stem()?.to_string_lossy().to_string();
+    let lower = stem.to_lowercase();
+    let bytes = lower.as_bytes();
+    let digits = |from: usize| -> (u32, usize) {
+        let end = (from..bytes.len()).find(|&i| !bytes[i].is_ascii_digit()).unwrap_or(bytes.len());
+        (lower[from..end].parse().unwrap_or(0), end)
+    };
+    // S01E02
+    let mut found = None;
+    for i in 0..bytes.len().saturating_sub(3) {
+        if bytes[i] == b's' && bytes[i + 1].is_ascii_digit() && (i == 0 || !bytes[i - 1].is_ascii_alphanumeric()) {
+            let (season, end) = digits(i + 1);
+            if end < bytes.len() && bytes[end] == b'e' && end + 1 < bytes.len() && bytes[end + 1].is_ascii_digit() {
+                let (number, _) = digits(end + 1);
+                found = Some((i, season, number));
+                break;
+            }
+        }
+    }
+    // 1x02
+    if found.is_none() {
+        for i in 1..bytes.len().saturating_sub(1) {
+            if bytes[i] == b'x' && bytes[i - 1].is_ascii_digit() && bytes[i + 1].is_ascii_digit() {
+                let start = (0..i).rev().find(|&j| !bytes[j].is_ascii_digit()).map_or(0, |j| j + 1);
+                if i - start <= 2 && (start == 0 || !bytes[start - 1].is_ascii_alphanumeric()) {
+                    let (season, _) = digits(start);
+                    let (number, end) = digits(i + 1);
+                    if end - i - 1 <= 3 {
+                        found = Some((start, season, number));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    let clean = |name: &str| -> String {
+        name.replace(['.', '_'], " ")
+            .trim()
+            .trim_end_matches(['-', '(', '['])
+            .trim()
+            .to_string()
+    };
+    // "Show/Season 1/02 Title.mkv"
+    let season_folder = path.parent().and_then(|dir| {
+        let name = dir.file_name()?.to_string_lossy().to_lowercase();
+        let number = name.strip_prefix("season")?.trim().parse::<u32>().ok()?;
+        let show = dir.parent()?.file_name()?.to_string_lossy().to_string();
+        Some((clean(&show), number))
+    });
+    match (found, season_folder) {
+        (Some((start, season, number)), folder) => {
+            let mut show = clean(&stem[..start]);
+            if show.is_empty() {
+                show = folder.map(|(show, _)| show)?;
+            }
+            Some(Episode { show, season, number })
+        }
+        (None, Some((show, season))) => {
+            let (number, _) = digits(0);
+            (number > 0).then_some(Episode { show, season, number })
+        }
+        (None, None) => None,
+    }
 }
 
 impl Kind {
@@ -689,3 +772,24 @@ pub fn is_kind(item: &Item, kind: Kind) -> bool {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(path: &str) -> Option<(String, u32, u32)> {
+        episode(Path::new(path)).map(|e| (e.show, e.season, e.number))
+    }
+
+    #[test]
+    fn episodes_from_names() {
+        assert_eq!(parse("/v/The.Office.S02E05.720p.mkv"), Some(("The Office".into(), 2, 5)));
+        assert_eq!(parse("/v/Dark s1e10 - Alpha.mp4"), Some(("Dark".into(), 1, 10)));
+        assert_eq!(parse("/v/Friends 3x07.avi"), Some(("Friends".into(), 3, 7)));
+        assert_eq!(parse("/v/Lost/Season 2/04 Orientation.mkv"), Some(("Lost".into(), 2, 4)));
+        assert_eq!(parse("/v/Lost/Season 2/S02E05.mkv"), Some(("Lost".into(), 2, 5)));
+        assert_eq!(parse("/v/Holiday 2024.mp4"), None);
+        assert_eq!(parse("/v/1920x1080 clip.mp4"), None);
+        assert_eq!(parse("/v/The.Office.S02E05.jpg"), None);
+    }
+}

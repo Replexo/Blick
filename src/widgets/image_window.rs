@@ -176,6 +176,18 @@ mod imp {
             let obj = self.obj();
 
             Action::add_bindings(&obj);
+            // Its shortcuts work for the whole window, so only while it shows:
+            // hidden behind the gallery, Ctrl+minus is the gallery's
+            obj.connect_map(|obj| {
+                obj.imp()
+                    .shortcut_controller
+                    .set_propagation_phase(gtk::PropagationPhase::Bubble);
+            });
+            obj.connect_unmap(|obj| {
+                obj.imp()
+                    .shortcut_controller
+                    .set_propagation_phase(gtk::PropagationPhase::None);
+            });
 
             self.forward_click_gesture.connect_pressed(glib::clone!(
                 #[weak]

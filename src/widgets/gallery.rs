@@ -59,6 +59,8 @@ enum Source {
     Kind(library::Kind),
     /// Long videos: films
     Movies,
+    /// Episodes of series, by show and season
+    Shows,
     /// Behind a passcode
     Hidden,
     /// The trash, to restore from
@@ -167,6 +169,8 @@ mod imp {
         pub(super) sort_button: RefCell<Option<gtk::MenuButton>>,
         pub(super) shown_cache: RefCell<Option<Rc<Vec<Item>>>>,
         pub(super) scroll_waiters: RefCell<Vec<async_channel::Sender<()>>>,
+        pub(super) pinch_base: Cell<f64>,
+        pub(super) wheel_total: Cell<f64>,
         pub(super) wake_queued: Cell<bool>,
         pub(super) cards_dirty: Cell<bool>,
         /// When each shown item was taken, for the date bubble
@@ -777,6 +781,87 @@ mod imp {
             // Typing searches in the grid, not over an open photo
             self.search_bar.set_key_capture_widget(Some(&content));
 
+            // Larger or smaller thumbnails: a pinch on the touchpad, Ctrl and
+            // the mouse wheel, or Ctrl and plus or minus
+            let pinch = gtk::GestureZoom::new();
+            pinch.connect_begin(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| obj.imp().pinch_base.set(1.)
+            ));
+            pinch.connect_scale_changed(glib::clone!(
+                #[weak]
+                obj,
+                move |_, scale| {
+                    let imp = obj.imp();
+                    let base = imp.pinch_base.get();
+                    if scale > base * 1.25 {
+                        imp.pinch_base.set(scale);
+                        imp.change_zoom(1);
+                    } else if scale < base * 0.8 {
+                        imp.pinch_base.set(scale);
+                        imp.change_zoom(-1);
+                    }
+                }
+            ));
+            content.add_controller(pinch);
+
+            let wheel = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+            wheel.set_propagation_phase(gtk::PropagationPhase::Capture);
+            wheel.connect_scroll(glib::clone!(
+                #[weak]
+                obj,
+                #[upgrade_or]
+                glib::Propagation::Proceed,
+                move |controller, _, dy| {
+                    if !controller.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
+                        return glib::Propagation::Proceed;
+                    }
+                    // Touchpads scroll in small steps: zoom once a step adds up
+                    let imp = obj.imp();
+                    let total = imp.wheel_total.get() + dy;
+                    if total.abs() >= 1. {
+                        imp.wheel_total.set(0.);
+                        imp.change_zoom(if total < 0. { 1 } else { -1 });
+                    } else {
+                        imp.wheel_total.set(total);
+                    }
+                    glib::Propagation::Stop
+                }
+            ));
+            content.add_controller(wheel);
+
+            let keys = gtk::ShortcutController::new();
+            keys.set_scope(gtk::ShortcutScope::Global);
+            for (key, step) in [
+                (gdk::Key::plus, 1),
+                (gdk::Key::equal, 1),
+                (gdk::Key::KP_Add, 1),
+                (gdk::Key::minus, -1),
+                (gdk::Key::KP_Subtract, -1),
+            ] {
+                keys.add_shortcut(gtk::Shortcut::new(
+                    Some(gtk::KeyvalTrigger::new(key, gdk::ModifierType::CONTROL_MASK)),
+                    Some(gtk::CallbackAction::new(glib::clone!(
+                        #[weak]
+                        obj,
+                        #[weak]
+                        content,
+                        #[upgrade_or]
+                        glib::Propagation::Proceed,
+                        move |_, _| {
+                            // Only while the grid shows; an open photo zooms itself
+                            if !content.is_mapped() {
+                                return glib::Propagation::Proceed;
+                            }
+                            obj.imp().change_zoom(step);
+                            glib::Propagation::Stop
+                        }
+                    ))),
+                ));
+            }
+            content.add_controller(keys);
+
             let split = &self.split;
             split.set_sidebar(Some(&sidebar_view));
             self.pages.add_named(&content, Some("grid"));
@@ -908,8 +993,11 @@ mod imp {
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
                     Source::Favorites => favorites.contains(&item.path) && !hidden.contains(&item.path),
                     Source::Library | Source::Albums => true,
-                    Source::Videos => item.video && !library::is_movie(item),
+                    Source::Videos => {
+                        item.video && !library::is_movie(item) && library::episode(&item.path).is_none()
+                    }
                     Source::Movies => library::is_movie(item),
+                    Source::Shows => library::episode(&item.path).is_some(),
                     Source::Recent => item.modified > recent_since(),
                     Source::Memories => is_memory(item),
                     Source::Kind(kind) => library::is_kind(item, *kind),
@@ -1207,13 +1295,68 @@ mod imp {
                 self.set_timeline(new_rows);
                 return;
             }
+            // Series: a heading for each show's season, its episodes in order
+            if self.source.borrow().as_ref() == Some(&Source::Shows) {
+                let mut episodes: Vec<(library::Episode, Item)> = self
+                    .shown()
+                    .iter()
+                    .filter_map(|item| Some((library::episode(&item.path)?, item.clone())))
+                    .collect();
+                episodes.sort_by(|a, b| a.0.cmp(&b.0));
+                let mut start = 0;
+                while start < episodes.len() {
+                    let (show, season) = (episodes[start].0.show.clone(), episodes[start].0.season);
+                    let end = episodes[start..]
+                        .iter()
+                        .position(|(episode, _)| episode.show != show || episode.season != season)
+                        .map_or(episodes.len(), |n| start + n);
+                    new_rows.push(Row::Month {
+                        title: gettext_f("{} · Season {}", [show, season.to_string()]),
+                        count: end - start,
+                        year: season as i32,
+                    });
+                    let items: Vec<Item> = episodes[start..end].iter().map(|(_, item)| item.clone()).collect();
+                    for chunk in items.chunks(columns) {
+                        new_rows.push(Row::Tiles(chunk.to_vec()));
+                    }
+                    start = end;
+                }
+                self.set_timeline(new_rows);
+                return;
+            }
             let shown = self.shown();
             self.dates
                 .replace(shown.iter().map(|item| (item.path.clone(), item.date)).collect());
-            // Sorted by name, size or type: no month headings
-            if matches!(settings().string("gallery-sort").as_str(), "name" | "size" | "type") {
-                for chunk in shown.chunks(columns) {
-                    new_rows.push(Row::Tiles(chunk.to_vec()));
+            // Sorted by size or type: a heading for each size or type; by
+            // name: no headings
+            let order = settings().string("gallery-sort");
+            if matches!(order.as_str(), "name" | "size" | "type") {
+                let group = |item: &Item| -> String {
+                    match order.as_str() {
+                        "size" => size_group(std::fs::metadata(&item.path).map_or(0, |m| m.len())),
+                        "type" => item
+                            .path
+                            .extension()
+                            .map(|x| x.to_string_lossy().to_uppercase())
+                            .map(|x| if x == "JPG" { "JPEG".to_owned() } else { x })
+                            .unwrap_or_default(),
+                        _ => String::new(),
+                    }
+                };
+                let mut start = 0;
+                while start < shown.len() {
+                    let title = group(&shown[start]);
+                    let end = shown[start..]
+                        .iter()
+                        .position(|item| group(item) != title)
+                        .map_or(shown.len(), |n| start + n);
+                    if !title.is_empty() {
+                        new_rows.push(Row::Month { title, count: end - start, year: 0 });
+                    }
+                    for chunk in shown[start..end].chunks(columns) {
+                        new_rows.push(Row::Tiles(chunk.to_vec()));
+                    }
+                    start = end;
                 }
                 self.set_timeline(new_rows);
                 return;
@@ -1470,6 +1613,16 @@ mod imp {
         fn update_months(&self) {
             let rows = self.rows.borrow().clone();
             let mut months = Vec::new();
+            // Years only make sense when the headings are months
+            let by_date = !matches!(settings().string("gallery-sort").as_str(), "name" | "size" | "type")
+                && !matches!(
+                    self.source.borrow().as_ref(),
+                    Some(Source::Shows | Source::Duplicates | Source::Trash)
+                );
+            if !by_date {
+                self.scrubber.set_months(Vec::new(), 0.);
+                return;
+            }
             let mut top = 0;
             for (row, height) in rows.iter().zip(self.row_heights(&rows)) {
                 if let Row::Month { title, year, .. } = row {
@@ -1518,6 +1671,9 @@ mod imp {
             sources.push(Source::Videos);
             if items.iter().any(library::is_movie) {
                 sources.push(Source::Movies);
+            }
+            if items.iter().any(|item| library::episode(&item.path).is_some()) {
+                sources.push(Source::Shows);
             }
             if let Some(dir) = library::screenshots_dir() {
                 sources.push(Source::Screenshots(dir));
@@ -1591,6 +1747,7 @@ mod imp {
                     },
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
                     Source::Movies => ("glance-movie-symbolic", gettext("Movies")),
+                    Source::Shows => ("glance-tv-symbolic", gettext("TV Shows")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
                     Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
                     Source::Map => ("glance-map-symbolic", gettext("Map")),
@@ -3194,6 +3351,17 @@ fn clusters(items: &[Item], cell: f64) -> Vec<(f64, f64, Vec<&Item>)> {
             (lat / n, lon / n, list)
         })
         .collect()
+}
+
+/// The size heading a file of `bytes` goes under
+fn size_group(bytes: u64) -> String {
+    const MB: u64 = 1024 * 1024;
+    match bytes {
+        b if b >= 100 * MB => gettext("Over 100 MB"),
+        b if b >= 10 * MB => gettext("10 to 100 MB"),
+        b if b >= MB => gettext("1 to 10 MB"),
+        _ => gettext("Under 1 MB"),
+    }
 }
 
 /// Thirty days ago, as file modification times count
