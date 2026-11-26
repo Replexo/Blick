@@ -47,9 +47,9 @@ use crate::util::root::ParentWindow;
 use crate::util::{self, Direction, Position};
 use crate::widgets::{LpImage, LpImagePage, LpPrint, LpSlidingView, LpThumbnailStrip};
 
-// The number of pages we want to buffer
-// on either side of the current page.
-const BUFFER: usize = 2;
+// The pages kept ready on either side of the current page: one, as each
+// full size photo takes about 100 MB at 24 megapixels
+const BUFFER: usize = 1;
 
 /// The folder strip hides after this long without use
 const STRIP_HIDE_DELAY: std::time::Duration = std::time::Duration::from_secs(5);

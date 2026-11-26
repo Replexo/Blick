@@ -56,7 +56,7 @@ const LEANS: [f64; 2] = [3., -3.];
 /// Lines sloping more than this, in degrees, are read again with `LEANS`
 const MAX_SLOPE: f64 = 1.;
 /// Most Tesseract instances reading at once
-const MAX_ENGINES: usize = 4;
+const MAX_ENGINES: usize = 2;
 /// Mean confidence of a read that needs no other tries
 const SURE_CONFIDENCE: f32 = 85.;
 /// Half size copies with a shorter side are not read for large text
@@ -213,8 +213,9 @@ struct Engines {
 impl Engines {
     /// Up to `count` engines, or none when Tesseract can't be used
     ///
-    /// Missing engines are set up side by side, as loading the language
-    /// data takes a while.
+    /// Missing engines are set up one after another: each loads about 100 MB
+    /// of language data, and Tesseract's set-up aborts when that runs short
+    /// or several run at once.
     fn get(&mut self, count: usize) -> &mut [Engine] {
         if !self.failed && self.list.is_empty() {
             match Engine::new() {
@@ -222,15 +223,11 @@ impl Engines {
                 None => self.failed = true,
             }
         }
-        if !self.failed && self.list.len() < count {
-            let new: Vec<Option<Engine>> = std::thread::scope(|scope| {
-                let handles = (self.list.len()..count)
-                    .map(|_| scope.spawn(Engine::new))
-                    .collect::<Vec<_>>();
-                handles.into_iter().map(|x| x.join().ok().flatten()).collect()
-            });
-            self.failed = new.iter().any(Option::is_none);
-            self.list.extend(new.into_iter().flatten());
+        while !self.failed && self.list.len() < count {
+            match Engine::new() {
+                Some(engine) => self.list.push(engine),
+                None => self.failed = true,
+            }
         }
         let count = count.min(self.list.len());
         &mut self.list[..count]

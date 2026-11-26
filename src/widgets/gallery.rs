@@ -154,6 +154,8 @@ mod imp {
         pub(super) sort_button: RefCell<Option<gtk::MenuButton>>,
         pub(super) date_bubble: gtk::Label,
         pub(super) shown_cache: RefCell<Option<Rc<Vec<Item>>>>,
+        pub(super) scroll_waiters: RefCell<Vec<async_channel::Sender<()>>>,
+        pub(super) wake_queued: Cell<bool>,
         pub(super) cards_dirty: Cell<bool>,
         pub(super) bubble_timeout: RefCell<Option<glib::SourceId>>,
         /// When each shown item was taken, for the date bubble
@@ -181,7 +183,6 @@ mod imp {
         pub(super) places: gtk::FlowBox,
         pub(super) volumes: RefCell<Option<gio::VolumeMonitor>>,
 
-        pub(super) thumbnails: Rc<Thumbnails>,
         pub(super) open: RefCell<Option<OpenCallback>>,
     }
 
@@ -530,6 +531,13 @@ mod imp {
             years_scroll.set_child(Some(&self.years));
             let months_scroll = gtk::ScrolledWindow::new();
             months_scroll.set_child(Some(&self.months));
+            for scroll in [&years_scroll, &months_scroll] {
+                scroll.vadjustment().connect_value_changed(glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_| obj.imp().wake_scroll_waiters()
+                ));
+            }
 
             // All photos: month titles and rows of tiles
             let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
@@ -586,7 +594,10 @@ mod imp {
             all_scroll.vadjustment().connect_value_changed(glib::clone!(
                 #[weak]
                 obj,
-                move |_| obj.imp().show_date_bubble()
+                move |_| {
+                    obj.imp().show_date_bubble();
+                    obj.imp().wake_scroll_waiters();
+                }
             ));
             let all = gtk::Box::new(gtk::Orientation::Horizontal, 0);
             all.append(&bubble_overlay);
@@ -676,6 +687,11 @@ mod imp {
             self.stack.add_named(&months_scroll, Some("months"));
             self.stack.add_named(&all, Some("all"));
             self.stack.set_transition_type(gtk::StackTransitionType::Crossfade);
+            self.stack.connect_visible_child_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().wake_scroll_waiters()
+            ));
 
             let selection_box = gtk::CenterBox::new();
             selection_box.add_css_class("toolbar");
@@ -792,6 +808,7 @@ mod imp {
 
         /// Columns and tile size for the list's width
         fn relayout(&self) {
+            self.wake_scroll_waiters();
             let list = self.list.borrow().clone();
             let Some(list) = list.filter(|list| list.width() > 0) else {
                 return;
@@ -1068,22 +1085,69 @@ mod imp {
             frame.set_overflow(gtk::Overflow::Hidden);
             let path = path.to_path_buf();
             picture.set_widget_name(&path.to_string_lossy());
-            let thumbnails = self.thumbnails.clone();
-            glib::spawn_future_local(glib::clone!(
+            let thumbnails = Thumbnails::shared();
+            let obj = self.obj().downgrade();
+            let weak = picture.downgrade();
+            glib::spawn_future_local(async move {
+                // The list makes rows well past the screen, so a tile waits
+                // until it is on screen or nearly, and gives up once removed
+                'wait: loop {
+                    let Some(picture) = weak.upgrade() else {
+                        return;
+                    };
+                    if picture.root().is_none() {
+                        return;
+                    }
+                    if !near_screen(&picture) {
+                        let Some(obj) = obj.upgrade() else {
+                            return;
+                        };
+                        let (sender, receiver) = async_channel::bounded(1);
+                        obj.imp().scroll_waiters.borrow_mut().push(sender);
+                        drop((picture, obj));
+                        let _ = receiver.recv().await;
+                        continue 'wait;
+                    }
+                    drop(picture);
+                    let check = weak.clone();
+                    let alive = move || check.upgrade().is_some_and(|p| near_screen(&p));
+                    match thumbnails.fetch(&path, alive).await {
+                        // Scrolled away before its turn: wait again
+                        Fetch::Skipped => continue 'wait,
+                        Fetch::Done(texture) => {
+                            if let Some(texture) = texture
+                                && let Some(picture) = weak.upgrade()
+                                && *picture.widget_name() == *path.to_string_lossy()
+                            {
+                                picture.set_paintable(Some(&texture));
+                            }
+                            return;
+                        }
+                    }
+                }
+            });
+            frame
+        }
+
+        /// Tiles waiting to come on screen look again, after scrolling, a
+        /// new layout or another page
+        pub(super) fn wake_scroll_waiters(&self) {
+            if self.wake_queued.replace(true) {
+                return;
+            }
+            let obj = self.obj();
+            glib::idle_add_local_once(glib::clone!(
                 #[weak]
-                picture,
-                async move {
-                    let weak = picture.downgrade();
-                    // Tiles scrolled away before their turn are skipped
-                    let alive = move || weak.upgrade().is_some_and(|p| p.root().is_some());
-                    if let Some(texture) = thumbnails.get(&path, alive).await
-                        && *picture.widget_name() == *path.to_string_lossy()
-                    {
-                        picture.set_paintable(Some(&texture));
+                obj,
+                move || {
+                    let imp = obj.imp();
+                    imp.wake_queued.set(false);
+                    let waiters: Vec<_> = imp.scroll_waiters.borrow_mut().drain(..).collect();
+                    for waiter in waiters {
+                        let _ = waiter.try_send(());
                     }
                 }
             ));
-            frame
         }
 
         /// Month titles and rows of tiles for the all-photos list
@@ -1153,6 +1217,8 @@ mod imp {
         }
 
         fn fill_row(&self, container: &gtk::Box, row: &Row) {
+            // Looked at once laid out
+            self.wake_scroll_waiters();
             while let Some(child) = container.first_child() {
                 container.remove(&child);
             }
@@ -2323,7 +2389,7 @@ mod imp {
                         };
                         let temp = path.with_extension("blick-rotate");
                         if std::fs::write(&temp, bytes).is_ok() && std::fs::rename(&temp, path).is_ok() {
-                            obj.imp().thumbnails.forget(path);
+                            Thumbnails::shared().forget(path);
                             done += 1;
                         }
                     }
@@ -3152,6 +3218,23 @@ fn is_memory(item: &Item) -> bool {
         .is_some_and(|date| date.year() < year && date.month() == month && date.day() == day)
 }
 
+/// Whether `widget` is on screen in its scrolled view, or within a screen
+/// of it, so the next thumbnails come before they are scrolled to
+fn near_screen(widget: &impl IsA<gtk::Widget>) -> bool {
+    if !widget.is_mapped() {
+        return false;
+    }
+    let Some(scroll) = widget.ancestor(gtk::ScrolledWindow::static_type()) else {
+        return true;
+    };
+    // Not laid out yet: unknown, so not near
+    let Some(bounds) = widget.compute_bounds(&scroll).filter(|b| b.width() > 0.) else {
+        return false;
+    };
+    let height = scroll.height() as f32;
+    bounds.y() + bounds.height() > -height && bounds.y() < 2. * height
+}
+
 fn file_name(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().to_string())
@@ -3575,24 +3658,50 @@ impl LpGallery {
 /// Blick's own cache
 #[derive(Debug, Default)]
 pub struct Thumbnails {
-    memory: RefCell<HashMap<PathBuf, gdk::Texture>>,
+    /// Most recently used last
+    memory: RefCell<indexmap::IndexMap<PathBuf, gdk::Texture>>,
     /// Thumbnails being loaded, with whoever waits for them as well
     pending: RefCell<HashMap<PathBuf, Vec<async_channel::Sender<Option<gdk::Texture>>>>>,
     running: Cell<usize>,
     waiting: RefCell<Vec<async_channel::Sender<()>>>,
 }
 
+/// Thumbnails kept in memory: about 100 MB at 256 pixels
+const MEMORY_LIMIT: usize = 400;
+
 impl Thumbnails {
+    /// The one loader the gallery and the folder strip share, so they load
+    /// a few at a time together and keep one set in memory
+    pub fn shared() -> Rc<Self> {
+        thread_local! {
+            static SHARED: Rc<Thumbnails> = Rc::default();
+        }
+        SHARED.with(Rc::clone)
+    }
+
     /// Drops the thumbnail of `path`, after it changed
     fn forget(&self, path: &Path) {
-        self.memory.borrow_mut().remove(path);
+        self.memory.borrow_mut().shift_remove(path);
+    }
+
+    /// The thumbnail of `path`, waited for in turn
+    async fn get(&self, path: &Path, alive: impl Fn() -> bool) -> Option<gdk::Texture> {
+        match self.fetch(path, alive).await {
+            Fetch::Done(texture) => texture,
+            Fetch::Skipped => None,
+        }
     }
 
     /// The thumbnail of `path`; skipped when `alive` says it is no longer
     /// needed by the time it is its turn
-    async fn get(&self, path: &Path, alive: impl Fn() -> bool) -> Option<gdk::Texture> {
-        if let Some(texture) = self.memory.borrow().get(path) {
-            return Some(texture.clone());
+    async fn fetch(&self, path: &Path, alive: impl Fn() -> bool) -> Fetch {
+        {
+            let mut memory = self.memory.borrow_mut();
+            if let Some(index) = memory.get_index_of(path) {
+                let last = memory.len() - 1;
+                memory.move_index(index, last);
+                return Fetch::Done(memory.get_index(last).map(|(_, texture)| texture.clone()));
+            }
         }
         // Already loading for another tile
         let receiver = self.pending.borrow_mut().get_mut(path).map(|waiters| {
@@ -3601,7 +3710,7 @@ impl Thumbnails {
             receiver
         });
         if let Some(receiver) = receiver {
-            return receiver.recv().await.ok().flatten();
+            return Fetch::Done(receiver.recv().await.ok().flatten());
         }
         self.pending.borrow_mut().insert(path.to_path_buf(), Vec::new());
 
@@ -3621,7 +3730,7 @@ impl Thumbnails {
             self.running.set(self.running.get() + 1);
             let texture = load(path.to_path_buf()).await;
             self.running.set(self.running.get() - 1);
-            texture
+            Some(texture)
         } else {
             None
         };
@@ -3633,17 +3742,29 @@ impl Thumbnails {
         }
 
         let waiters = self.pending.borrow_mut().remove(path).unwrap_or_default();
+        let Some(texture) = texture else {
+            return Fetch::Skipped;
+        };
         for waiter in waiters {
             let _ = waiter.try_send(texture.clone());
         }
-        let texture = texture?;
+        let Some(texture) = texture else {
+            return Fetch::Done(None);
+        };
         let mut memory = self.memory.borrow_mut();
-        if memory.len() > 3000 {
-            memory.clear();
+        // The least recently used go first
+        while memory.len() >= MEMORY_LIMIT {
+            memory.shift_remove_index(0);
         }
         memory.insert(path.to_path_buf(), texture.clone());
-        Some(texture)
+        Fetch::Done(Some(texture))
     }
+}
+
+/// A thumbnail, or none as it was no longer wanted when its turn came
+enum Fetch {
+    Done(Option<gdk::Texture>),
+    Skipped,
 }
 
 /// Gives the tiles shown in `widget` the size `size`
@@ -3669,7 +3790,43 @@ fn cache_file(dir: &Path, uri: &str) -> PathBuf {
 /// A thumbnail of `path` of 256 pixels, from a cache when it is newer than
 /// the file, else made and kept in Blick's cache
 pub async fn cached_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
-    load(path).await
+    Thumbnails::shared().get(&path, || true).await
+}
+
+/// A thumbnail through glycin, which reads every format in a sandbox
+async fn glycin_thumbnail(file: gio::File) -> Option<gdk::Texture> {
+    let mut image = glycin::Loader::new(file).load().await.ok()?;
+    image
+        .specific_frame(glycin::FrameRequest::new().scale(256, 256))
+        .await
+        .ok()
+        .map(|frame| frame.texture())
+}
+
+/// A thumbnail of a JPEG or PNG photo made in this process: JPEGs are read
+/// at a fraction of their size, so this is many times faster than a full
+/// read, and needs a fraction of the memory
+async fn quick_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
+    let (bytes, width, height, stride, alpha) = gio::spawn_blocking(move || {
+        let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&path, 256, 256, true).ok()?;
+        let pixbuf = pixbuf.apply_embedded_orientation().unwrap_or(pixbuf);
+        Some((
+            pixbuf.read_pixel_bytes(),
+            pixbuf.width(),
+            pixbuf.height(),
+            pixbuf.rowstride() as usize,
+            pixbuf.has_alpha(),
+        ))
+    })
+    .await
+    .ok()
+    .flatten()?;
+    let format = if alpha {
+        gdk::MemoryFormat::R8g8b8a8
+    } else {
+        gdk::MemoryFormat::R8g8b8
+    };
+    Some(gdk::MemoryTexture::new(width, height, format, &bytes, stride).upcast())
 }
 
 /// A thumbnail of `path`, from a cache when it is newer than the file
@@ -3683,8 +3840,9 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
         cache_file(&cache.join("thumbnails").join("normal"), &uri),
         own.clone(),
     ];
+    let source = path.clone();
     let found = gio::spawn_blocking(move || {
-        let modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+        let modified = std::fs::metadata(&source).and_then(|m| m.modified()).ok();
         candidates.into_iter().find_map(|candidate| {
             let cached = std::fs::metadata(&candidate).and_then(|m| m.modified()).ok()?;
             if modified.is_some_and(|modified| cached < modified) {
@@ -3700,15 +3858,19 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
         return found;
     }
 
+    let extension = path
+        .extension()
+        .map(|x| x.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
     let texture = if crate::widgets::image_page::is_video(&file) {
         crate::widgets::video_player::video_frame(&file, None, 256).await.ok()?
+    } else if matches!(extension.as_str(), "jpg" | "jpeg" | "png") {
+        match quick_thumbnail(path.clone()).await {
+            Some(texture) => texture,
+            None => glycin_thumbnail(file).await?,
+        }
     } else {
-        let mut image = glycin::Loader::new(file).load().await.ok()?;
-        image
-            .specific_frame(glycin::FrameRequest::new().scale(256, 256))
-            .await
-            .ok()?
-            .texture()
+        glycin_thumbnail(file).await?
     };
     let saved = texture.clone();
     gio::spawn_blocking(move || {
