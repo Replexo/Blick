@@ -27,6 +27,7 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use crate::deps::*;
+use gio::prelude::*;
 
 const IMAGE_EXTENSIONS: &[&str] = &[
     "jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "gif", "tif", "tiff", "bmp", "jxl",
@@ -42,8 +43,11 @@ pub struct Item {
     pub video: bool,
     /// Latitude and longitude
     pub location: Option<(f64, f64)>,
-    /// File modification time, to see if the cached entry is still right
-    modified: i64,
+    /// File modification time, to see if the cached entry is still right,
+    /// and for Recently Added
+    pub modified: i64,
+    /// Width and height, of JPEG photos
+    pub size: Option<(u32, u32)>,
 }
 
 /// The folders the library is made of
@@ -51,6 +55,16 @@ pub fn roots() -> Vec<PathBuf> {
     // Other folders, separated by colons, instead of Pictures and Videos
     if let Some(dirs) = std::env::var_os("BLICK_LIBRARY_DIRS") {
         return std::env::split_paths(&dirs).collect();
+    }
+    // The folders chosen in Preferences
+    let chosen: Vec<PathBuf> = gio::Settings::new(crate::config::APP_ID)
+        .strv("library-folders")
+        .iter()
+        .map(|dir| PathBuf::from(dir.as_str()))
+        .filter(|dir| dir.is_dir())
+        .collect();
+    if !chosen.is_empty() {
+        return chosen;
     }
     let mut roots = Vec::new();
     for dir in [glib::UserDirectory::Pictures, glib::UserDirectory::Videos] {
@@ -65,7 +79,8 @@ pub fn roots() -> Vec<PathBuf> {
 }
 
 fn cache_path() -> PathBuf {
-    glib::user_cache_dir().join("blick").join("library.tsv")
+    // Version 2 keeps the size too
+    glib::user_cache_dir().join("blick").join("library-2.tsv")
 }
 
 /// The cached library, from the last scan
@@ -82,11 +97,15 @@ pub fn cached() -> Vec<Item> {
             let modified = parts.next()?.parse().ok()?;
             let date = parts.next()?.parse().ok()?;
             let video = parts.next()? == "1";
+            let size = match (parts.next(), parts.next()) {
+                (Some(width), Some(height)) => width.parse().ok().zip(height.parse().ok()),
+                _ => None,
+            };
             let location = match (parts.next(), parts.next()) {
                 (Some(lat), Some(lon)) => lat.parse().ok().zip(lon.parse().ok()),
                 _ => None,
             };
-            Some(Item { path, date, video, location, modified })
+            Some(Item { path, date, video, location, modified, size })
         })
         .collect()
 }
@@ -105,12 +124,13 @@ fn save(items: &[Item]) {
         let Some(path) = item.path.to_str() else {
             continue;
         };
+        let (width, height) = item.size.unwrap_or((0, 0));
         let location = item
             .location
             .map_or(String::new(), |(lat, lon)| format!("\t{lat}\t{lon}"));
         let _ = writeln!(
             out,
-            "{path}\t{}\t{}\t{}{location}",
+            "{path}\t{}\t{}\t{}\t{width}\t{height}{location}",
             item.modified,
             item.date,
             u8::from(item.video)
@@ -173,13 +193,14 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 items.push((*item).clone());
                 continue;
             }
-            let (taken, location) = if video { (None, None) } else { read_exif(&path) };
+            let (taken, location, size) = if video { (None, None, None) } else { read_exif(&path) };
             items.push(Item {
                 date: taken.unwrap_or_else(|| local_seconds(modified)),
                 path,
                 video,
                 location,
                 modified,
+                size,
             });
         }
     }
@@ -188,19 +209,28 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
     items
 }
 
-fn favorites_path() -> PathBuf {
-    glib::user_data_dir().join("blick").join("favorites")
+fn marked_path(name: &str) -> PathBuf {
+    glib::user_data_dir().join("blick").join(name)
 }
 
 /// Favourite photos and videos, one path per line
 pub fn favorites() -> std::collections::HashSet<PathBuf> {
-    std::fs::read_to_string(favorites_path())
+    marked("favorites")
+}
+
+pub fn save_favorites(favorites: &std::collections::HashSet<PathBuf>) {
+    save_marked("favorites", favorites);
+}
+
+/// Paths kept in the list `name`: favorites, archive or hidden
+pub fn marked(name: &str) -> std::collections::HashSet<PathBuf> {
+    std::fs::read_to_string(marked_path(name))
         .map(|text| text.lines().filter(|line| !line.is_empty()).map(PathBuf::from).collect())
         .unwrap_or_default()
 }
 
-pub fn save_favorites(favorites: &std::collections::HashSet<PathBuf>) {
-    let path = favorites_path();
+pub fn save_marked(name: &str, favorites: &std::collections::HashSet<PathBuf>) {
+    let path = marked_path(name);
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -250,14 +280,18 @@ fn local_seconds(utc: i64) -> i64 {
         .unwrap_or(utc)
 }
 
-/// When a JPEG photo was taken and where, from its EXIF data
-fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>) {
-    let Some(exif) = jpeg_exif(path) else {
-        return (None, None);
+/// When a JPEG photo was taken, where, and its size
+#[allow(clippy::type_complexity)]
+fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>, Option<(u32, u32)>) {
+    let Some((exif, size)) = jpeg_exif(path) else {
+        return (None, None, None);
+    };
+    let Some(exif) = exif else {
+        return (None, None, size);
     };
     let mut metadata = gufo::Metadata::new();
     if metadata.add_raw_exif(exif).is_err() {
-        return (None, None);
+        return (None, None, size);
     }
     let taken = metadata.date_time_original().map(|date| match date {
         gufo::common::datetime::DateTime::Naive(naive) => naive.and_utc().timestamp(),
@@ -267,34 +301,156 @@ fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>) {
         .gps_location()
         .map(|location| (location.lat.0, location.lon.0))
         .filter(|(lat, lon)| lat.is_finite() && lon.is_finite() && (*lat != 0. || *lon != 0.));
-    (taken, location)
+    (taken, location, size)
 }
 
-/// The EXIF block of a JPEG file, read from its first segments
-fn jpeg_exif(path: &Path) -> Option<Vec<u8>> {
+/// The EXIF block of a JPEG file and its size, read from its first segments
+#[allow(clippy::type_complexity)]
+fn jpeg_exif(path: &Path) -> Option<(Option<Vec<u8>>, Option<(u32, u32)>)> {
     let mut file = std::fs::File::open(path).ok()?;
-    let mut head = vec![0; 128 * 1024];
+    let mut head = vec![0; 256 * 1024];
     let read = file.read(&mut head).ok()?;
     head.truncate(read);
     if head.get(..2)? != [0xff, 0xd8] {
         return None;
     }
+    let mut exif = None;
     let mut pos = 2;
     while pos + 4 <= head.len() {
         if head[pos] != 0xff {
-            return None;
+            break;
         }
         let marker = head[pos + 1];
-        // Start of the picture data, there is no EXIF after this
-        if marker == 0xda {
-            return None;
-        }
         let length = u16::from_be_bytes([head[pos + 2], head[pos + 3]]) as usize;
-        let data = head.get(pos + 4..pos + 2 + length)?;
-        if marker == 0xe1 && data.starts_with(b"Exif\0\0") {
-            return Some(data[6..].to_vec());
+        let Some(data) = head.get(pos + 4..pos + 2 + length) else {
+            break;
+        };
+        if marker == 0xe1 && data.starts_with(b"Exif\0\0") && exif.is_none() {
+            exif = Some(data[6..].to_vec());
+        }
+        // Start of frame: the size, and the picture data follows
+        if matches!(marker, 0xc0..=0xc3 | 0xc5..=0xc7 | 0xc9..=0xcb | 0xcd..=0xcf) && data.len() >= 5 {
+            let height = u16::from_be_bytes([data[1], data[2]]) as u32;
+            let width = u16::from_be_bytes([data[3], data[4]]) as u32;
+            return Some((exif, Some((width, height))));
+        }
+        if marker == 0xda {
+            break;
         }
         pos += 2 + length;
     }
-    None
+    Some((exif, None))
+}
+
+/// Whether `path` is a photo or video Blick shows
+pub fn is_media(path: &Path) -> bool {
+    let extension = path
+        .extension()
+        .map(|x| x.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    IMAGE_EXTENSIONS.contains(&extension.as_str()) || VIDEO_EXTENSIONS.contains(&extension.as_str())
+}
+
+/// A photo or video in the trash, and where it was before
+#[derive(Debug, Clone)]
+pub struct Trashed {
+    pub item: Item,
+    pub original: PathBuf,
+    pub info: PathBuf,
+}
+
+/// Photos and videos in the home trash, newest deleted first
+pub fn trashed() -> Vec<Trashed> {
+    let trash = glib::user_data_dir().join("Trash");
+    let Ok(entries) = std::fs::read_dir(trash.join("info")) else {
+        return Vec::new();
+    };
+    let mut list: Vec<Trashed> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let info = entry.path();
+            let name = info.file_stem()?.to_os_string();
+            let file = trash.join("files").join(&name);
+            if !is_media(&file) || !file.is_file() {
+                return None;
+            }
+            let text = std::fs::read_to_string(&info).ok()?;
+            let original = text.lines().find_map(|line| line.strip_prefix("Path="))?;
+            let original = PathBuf::from(glib::Uri::unescape_string(original, None::<&str>)?.as_str());
+            let deleted = text
+                .lines()
+                .find_map(|line| line.strip_prefix("DeletionDate="))
+                .and_then(|date| chrono::NaiveDateTime::parse_from_str(date, "%Y-%m-%dT%H:%M:%S").ok())
+                .map_or(0, |date| date.and_utc().timestamp());
+            let video = VIDEO_EXTENSIONS.contains(
+                &file.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default().as_str(),
+            );
+            Some(Trashed {
+                item: Item { path: file, date: deleted, video, location: None, modified: deleted, size: None },
+                original,
+                info,
+            })
+        })
+        .collect();
+    list.sort_by_key(|trashed| std::cmp::Reverse(trashed.item.date));
+    list
+}
+
+/// The kinds of media the sidebar lists
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Panorama,
+    Animated,
+    Raw,
+    ScreenRecording,
+    MotionPhoto,
+}
+
+impl Kind {
+    pub const ALL: [Kind; 5] = [
+        Kind::Panorama,
+        Kind::Animated,
+        Kind::Raw,
+        Kind::ScreenRecording,
+        Kind::MotionPhoto,
+    ];
+}
+
+/// Whether `item` is of `kind`, from its name, folder and size
+pub fn is_kind(item: &Item, kind: Kind) -> bool {
+    let name = item
+        .path
+        .file_name()
+        .map(|name| name.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    let extension = item
+        .path
+        .extension()
+        .map(|x| x.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    match kind {
+        Kind::Panorama => item
+            .size
+            .is_some_and(|(width, height)| height > 0 && width as f64 / height as f64 >= 2.),
+        Kind::Animated => extension == "gif",
+        Kind::Raw => extension == "dng",
+        Kind::ScreenRecording => {
+            item.video && screencasts_dir().is_some_and(|dir| item.path.starts_with(dir))
+        }
+        // Google and Samsung name them so
+        Kind::MotionPhoto => {
+            !item.video
+                && (name.starts_with("mvimg_") || name.contains(".mp.") || name.ends_with("_mp.jpg"))
+        }
+    }
+}
+
+/// The folder screen recordings are saved to, in the user's language
+pub fn screencasts_dir() -> Option<PathBuf> {
+    let videos = glib::user_special_dir(glib::UserDirectory::Videos)?;
+    let translated = glib::dgettext(Some("gnome-shell"), "Screencasts").to_string();
+    [translated.as_str(), "Screencasts", "Screen Recordings"]
+        .into_iter()
+        .map(|name| videos.join(name))
+        .find(|dir| dir.is_dir())
 }

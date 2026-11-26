@@ -18,6 +18,14 @@
       <default>false</default>
       <summary>Blick made itself the default for images and videos on its first start</summary>
     </key>
+    <key name="library-folders" type="as">
+      <default>[]</default>
+      <summary>Folders the gallery shows; empty for Pictures and Videos</summary>
+    </key>
+    <key name="hidden-passcode" type="s">
+      <default>""</default>
+      <summary>Salted hash of the passcode of the gallery's Hidden album</summary>
+    </key>
     <key name="pinned-albums" type="as">
       <default>[]</default>
       <summary>Album folders pinned to the gallery's sidebar</summary>

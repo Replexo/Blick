@@ -20,6 +20,7 @@
 use adw::prelude::*;
 
 use crate::application::LpApplication;
+use crate::deps::*;
 use crate::util::gettext::*;
 
 pub fn present(parent: Option<&gtk::Window>) {
@@ -58,6 +59,52 @@ pub fn present(parent: Option<&gtk::Window>) {
     appearance.add(&style);
     page.add(&appearance);
 
+    // Library folders for the gallery
+    let library = adw::PreferencesGroup::new();
+    library.set_title(&gettext("Gallery Folders"));
+    library.set_description(Some(&gettext(
+        "The gallery shows the photos and videos in these folders and the folders inside them",
+    )));
+    let add = gtk::Button::from_icon_name("glance-add-symbolic");
+    add.add_css_class("flat");
+    add.set_tooltip_text(Some(&gettext("Add Folder")));
+    library.set_header_suffix(Some(&add));
+    let rows: std::rc::Rc<std::cell::RefCell<Vec<adw::ActionRow>>> = Default::default();
+    fill_folders(&library, &rows);
+    add.connect_clicked(glib::clone!(
+        #[weak]
+        library,
+        #[strong]
+        rows,
+        move |button| {
+            let chooser = gtk::FileDialog::new();
+            chooser.set_title(&gettext("Add Folder"));
+            let window = button.root().and_downcast::<gtk::Window>();
+            chooser.select_folder(
+                window.as_ref(),
+                gio::Cancellable::NONE,
+                glib::clone!(
+                    #[weak]
+                    library,
+                    #[strong]
+                    rows,
+                    move |result| {
+                        let Some(path) = result.ok().and_then(|folder| folder.path()) else {
+                            return;
+                        };
+                        let mut folders = crate::library::roots();
+                        if !folders.contains(&path) {
+                            folders.push(path);
+                        }
+                        set_folders(&folders);
+                        fill_folders(&library, &rows);
+                    }
+                ),
+            );
+        }
+    ));
+    page.add(&library);
+
     // Videos
     let videos = adw::PreferencesGroup::new();
     videos.set_title(&gettext("Videos"));
@@ -73,4 +120,47 @@ pub fn present(parent: Option<&gtk::Window>) {
 
     dialog.add(&page);
     dialog.present(parent);
+}
+
+fn set_folders(folders: &[std::path::PathBuf]) {
+    let list: Vec<String> = folders.iter().map(|dir| dir.to_string_lossy().to_string()).collect();
+    let _ = LpApplication::default().settings().set_strv("library-folders", list);
+}
+
+/// One row per gallery folder, each with a button to remove it
+fn fill_folders(
+    group: &adw::PreferencesGroup,
+    rows: &std::rc::Rc<std::cell::RefCell<Vec<adw::ActionRow>>>,
+) {
+    for row in rows.borrow_mut().drain(..) {
+        group.remove(&row);
+    }
+    let folders = crate::library::roots();
+    for folder in &folders {
+        let row = adw::ActionRow::new();
+        row.set_title(&folder.file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or_default());
+        row.set_subtitle(&folder.to_string_lossy());
+        if folders.len() > 1 {
+            let remove = gtk::Button::from_icon_name("glance-close-symbolic");
+            remove.add_css_class("flat");
+            remove.set_valign(gtk::Align::Center);
+            remove.set_tooltip_text(Some(&gettext("Remove Folder")));
+            let folder = folder.clone();
+            remove.connect_clicked(glib::clone!(
+                #[weak]
+                group,
+                #[strong]
+                rows,
+                move |_| {
+                    let folders: Vec<_> =
+                        crate::library::roots().into_iter().filter(|x| *x != folder).collect();
+                    set_folders(&folders);
+                    fill_folders(&group, &rows);
+                }
+            ));
+            row.add_suffix(&remove);
+        }
+        group.add(&row);
+        rows.borrow_mut().push(row);
+    }
 }
