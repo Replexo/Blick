@@ -150,6 +150,26 @@ impl LpFileModel {
         Self::from_files(vec![file]).await
     }
 
+    /// A model of `files` in the order given, without looking up their
+    /// names for sorting, which takes long for many files
+    pub fn from_files_in_order(files: Vec<gio::File>) -> Self {
+        let model = Self::default();
+        let stored_files: IndexMap<GString, Entry> = files
+            .into_iter()
+            .map(|file| {
+                (
+                    file.uri(),
+                    Entry {
+                        sort: VecDeque::new(),
+                        file,
+                    },
+                )
+            })
+            .collect();
+        *model.imp().files.borrow_mut() = stored_files;
+        model
+    }
+
     pub async fn from_files(files: Vec<gio::File>) -> Self {
         let model = Self::default();
         let mut collation_key_cache = Default::default();

@@ -53,8 +53,6 @@ enum Source {
     /// Photos taken on this day in earlier years
     Memories,
     Kind(library::Kind),
-    /// Out of the timeline without being deleted
-    Archive,
     /// Behind a passcode
     Hidden,
     /// The trash, to restore from
@@ -123,6 +121,7 @@ mod imp {
         /// Tile size, so a row fills the width
         pub(super) tile_px: Cell<i32>,
         pub(super) scanning: Cell<bool>,
+        pub(super) rescan_pending: Cell<bool>,
 
         pub(super) split: adw::OverlaySplitView,
         /// The grid, or a photo or video opened from it
@@ -154,6 +153,8 @@ mod imp {
         pub(super) actions: RefCell<Option<gio::SimpleActionGroup>>,
         pub(super) sort_button: RefCell<Option<gtk::MenuButton>>,
         pub(super) date_bubble: gtk::Label,
+        pub(super) shown_cache: RefCell<Option<Rc<Vec<Item>>>>,
+        pub(super) cards_dirty: Cell<bool>,
         pub(super) bubble_timeout: RefCell<Option<glib::SourceId>>,
         /// When each shown item was taken, for the date bubble
         pub(super) dates: RefCell<HashMap<PathBuf, i64>>,
@@ -444,7 +445,6 @@ mod imp {
                 .build();
             self.search_bar.set_child(Some(&self.search));
             self.search_bar.connect_entry(&self.search);
-            self.search_bar.set_key_capture_widget(Some(&*obj));
             self.search.set_hexpand(true);
             self.search.set_max_width_chars(40);
             self.search.set_placeholder_text(Some(&gettext("Search names, albums and dates")));
@@ -733,6 +733,8 @@ mod imp {
             content.add_top_bar(&self.search_bar);
             content.set_content(Some(&self.stack));
             content.add_bottom_bar(&self.selection_bar);
+            // Typing searches in the grid, not over an open photo
+            self.search_bar.set_key_capture_widget(Some(&content));
 
             let split = &self.split;
             split.set_sidebar(Some(&sidebar_view));
@@ -766,27 +768,45 @@ mod imp {
             breakpoint_bin.set_child(Some(split));
             obj.set_child(Some(&breakpoint_bin));
 
-            // The rows follow the width
-            obj.add_tick_callback(|obj, _| {
-                let imp = obj.imp();
-                let list = imp.list.borrow().clone();
-                if let Some(list) = list
-                    && list.width() > 0
-                {
-                    let width = list.width();
-                    let columns = imp.columns_for(width);
-                    let size = imp.tile_px_for(width, columns);
-                    if columns != imp.columns.get() {
-                        imp.columns.set(columns);
-                        imp.tile_px.set(size);
-                        imp.fill_rows();
-                    } else if size != imp.tile_px.get() {
-                        imp.tile_px.set(size);
-                        resize_tiles(list.upcast_ref(), size);
-                    }
+            // The rows follow the width, when it changes
+            // (after the layout pass, not in the middle of it)
+            all_scroll.hadjustment().connect_page_size_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    glib::idle_add_local_once(glib::clone!(
+                        #[weak]
+                        obj,
+                        move || obj.imp().relayout()
+                    ));
                 }
-                glib::ControlFlow::Continue
+            ));
+            obj.connect_map(|obj| {
+                glib::idle_add_local_once(glib::clone!(
+                    #[weak]
+                    obj,
+                    move || obj.imp().relayout()
+                ));
             });
+        }
+
+        /// Columns and tile size for the list's width
+        fn relayout(&self) {
+            let list = self.list.borrow().clone();
+            let Some(list) = list.filter(|list| list.width() > 0) else {
+                return;
+            };
+            let width = list.width();
+            let columns = self.columns_for(width);
+            let size = self.tile_px_for(width, columns);
+            if columns != self.columns.get() {
+                self.columns.set(columns);
+                self.tile_px.set(size);
+                self.fill_rows();
+            } else if size != self.tile_px.get() {
+                self.tile_px.set(size);
+                resize_tiles(list.upcast_ref(), size);
+            }
         }
 
         fn tile_size(&self) -> i32 {
@@ -806,14 +826,25 @@ mod imp {
             ((inner + TILE_GAP) / (self.tile_size() + TILE_GAP)).max(1) as usize
         }
 
-        fn change_zoom(&self, step: i32) {
+        pub(super) fn change_zoom(&self, step: i32) {
             let zoom = (self.zoom.get() as i32 + step).clamp(0, TILE_SIZES.len() as i32 - 1);
             self.zoom.set(zoom as usize);
             self.columns.set(0);
+            self.relayout();
         }
 
-        /// The items of the chosen sidebar entry, searched and sorted
-        fn shown(&self) -> Vec<Item> {
+        /// The items of the chosen sidebar entry, searched and sorted, kept
+        /// until the next refresh
+        pub(super) fn shown(&self) -> Rc<Vec<Item>> {
+            if let Some(shown) = self.shown_cache.borrow().clone() {
+                return shown;
+            }
+            let shown = Rc::new(self.compute_shown());
+            self.shown_cache.replace(Some(shown.clone()));
+            shown
+        }
+
+        fn compute_shown(&self) -> Vec<Item> {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             let items = match &source {
                 Source::Device(root) => {
@@ -825,17 +856,13 @@ mod imp {
             };
             let query = self.search.text().to_lowercase();
             let favorites = self.favorites.borrow();
-            let archived = self.archived.borrow();
             let hidden = self.hidden.borrow();
             let mut shown: Vec<Item> = items
                 .iter()
                 .filter(|item| match &source {
                     Source::Device(_) | Source::Trash | Source::Duplicates => true,
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
-                    Source::Archive => archived.contains(&item.path) && !hidden.contains(&item.path),
                     Source::Favorites => favorites.contains(&item.path) && !hidden.contains(&item.path),
-                    // Hidden and archived items stay out of everything else
-                    _ if hidden.contains(&item.path) || archived.contains(&item.path) => false,
                     Source::Library | Source::Albums => true,
                     Source::Videos => item.video,
                     Source::Recent => item.modified > recent_since(),
@@ -877,6 +904,8 @@ mod imp {
         }
 
         pub(super) fn refresh(&self) {
+            self.shown_cache.replace(None);
+            self.cards_dirty.set(true);
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             self.new_album_button.set_visible(source == Source::Albums);
             self.import_button.set_visible(matches!(source, Source::Device(_)));
@@ -890,7 +919,6 @@ mod imp {
                 self.stack.set_visible_child_name("empty");
                 return;
             }
-            self.fill_cards();
             self.fill_rows();
             self.show_view();
         }
@@ -929,6 +957,9 @@ mod imp {
             if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
                 return;
             }
+            if self.view.get() != Some(View::All) {
+                self.ensure_cards();
+            }
             let name = match self.view.get().unwrap_or(View::All) {
                 View::Years => "years",
                 View::Months => "months",
@@ -946,7 +977,7 @@ mod imp {
             let shown = self.shown();
             let mut years: Vec<(i32, Vec<&Item>)> = Vec::new();
             let mut months: Vec<((i32, u32), Vec<&Item>)> = Vec::new();
-            for item in &shown {
+            for item in shown.iter() {
                 let (year, month) = year_month(item.date);
                 match years.last_mut() {
                     Some((last, list)) if *last == year => list.push(item),
@@ -1356,7 +1387,7 @@ mod imp {
             }
             let obj = self.obj();
             let mut years: Vec<i32> = Vec::new();
-            for item in self.shown() {
+            for item in self.shown().iter() {
                 let (year, _) = year_month(item.date);
                 if years.last() != Some(&year) {
                     years.push(year);
@@ -1425,9 +1456,6 @@ mod imp {
                 }
             }
             let first_utility = sources.len();
-            if !self.archived.borrow().is_empty() {
-                sources.push(Source::Archive);
-            }
             sources.push(Source::Duplicates);
             sources.push(Source::Trash);
             let first_pinned = sources.len();
@@ -1461,12 +1489,11 @@ mod imp {
                 }
             }
 
-            let selected = self
-                .source
-                .borrow()
-                .clone()
-                .filter(|source| sources.contains(source))
-                .unwrap_or(Source::Library);
+            // The page shown stays, also one without a row of its own such as
+            // an album or a place; only a device that went away goes back
+            let current = self.source.borrow().clone().unwrap_or(Source::Library);
+            let device_gone = matches!(current, Source::Device(_)) && !sources.contains(&current);
+            let selected = if device_gone { Source::Library } else { current };
             self.sidebar.remove_all();
             let mut select = None;
             for (index, source) in sources.iter().enumerate() {
@@ -1474,7 +1501,6 @@ mod imp {
                     Source::Library => ("glance-library-symbolic", gettext("Library")),
                     Source::Favorites => ("glance-heart-symbolic", gettext("Favorites")),
                     Source::Recent => ("glance-clock-symbolic", gettext("Recently Added")),
-                    Source::Archive => ("glance-archive-symbolic", gettext("Archive")),
                     Source::Duplicates => ("glance-duplicates-symbolic", gettext("Duplicates")),
                     Source::Hidden => ("glance-hidden-symbolic", gettext("Hidden")),
                     Source::Trash => ("glance-trash-symbolic", gettext("Recently Deleted")),
@@ -1549,6 +1575,12 @@ mod imp {
                     let popover = gtk::PopoverMenu::from_model(Some(&menu));
                     popover.set_parent(&row);
                     popover.set_has_arrow(false);
+                    // Goes with the row, when the sidebar is filled again
+                    row.connect_destroy(glib::clone!(
+                        #[weak]
+                        popover,
+                        move |_| popover.unparent()
+                    ));
                     let click = gtk::GestureClick::new();
                     click.set_button(gdk::BUTTON_SECONDARY);
                     click.connect_pressed(move |_, _, x, y| {
@@ -1565,6 +1597,9 @@ mod imp {
             self.sources.replace(sources);
             self.source.replace(Some(selected));
             self.sidebar.select_row(select.as_ref());
+            if device_gone {
+                self.refresh();
+            }
         }
 
         /// Shows `source`, scanning it first when it is a device
@@ -1632,6 +1667,13 @@ mod imp {
             self.refresh();
         }
 
+        /// The year and month cards, when those views show, once per refresh
+        fn ensure_cards(&self) {
+            if self.cards_dirty.replace(false) {
+                self.fill_cards();
+            }
+        }
+
         fn install_actions(&self) {
             let obj = self.obj();
             let actions = gio::SimpleActionGroup::new();
@@ -1675,10 +1717,20 @@ mod imp {
                     let selected: Vec<PathBuf> = imp.selection.borrow().iter().cloned().collect();
                     // All favourites already: unmark them, else mark all
                     let all = selected.iter().all(|path| imp.favorites.borrow().contains(path));
-                    for path in &selected {
-                        obj.set_favorite(path, !all);
+                    // All at once, saved and shown once
+                    {
+                        let mut favorites = imp.favorites.borrow_mut();
+                        for path in selected {
+                            if all {
+                                favorites.remove(&path);
+                            } else {
+                                favorites.insert(path);
+                            }
+                        }
+                        library::save_favorites(&favorites);
                     }
                     imp.leave_selection();
+                    imp.refresh();
                 }
             ));
             actions.add_action(&favorite);
@@ -1939,8 +1991,8 @@ mod imp {
 
         /// Opens `path` with the list shown around it, so the viewer moves
         /// through the album or page instead of the folder
-        fn open_item(&self, open: &OpenCallback, path: &Path) {
-            let shown: Vec<PathBuf> = self.shown().into_iter().map(|item| item.path).collect();
+        pub(super) fn open_item(&self, open: &OpenCallback, path: &Path) {
+            let shown: Vec<PathBuf> = self.shown().iter().map(|item| item.path.clone()).collect();
             let index = shown.iter().position(|x| x == path).unwrap_or(0);
             // Enough around it to move through, without loading thousands
             let start = index.saturating_sub(300);
@@ -1950,12 +2002,12 @@ mod imp {
         }
 
         /// Selects everything shown
-        fn select_all(&self) {
+        pub(super) fn select_all(&self) {
             if !self.select_button.is_active() {
                 self.select_button.set_active(true);
             }
             let shown = self.shown();
-            self.selection.borrow_mut().extend(shown.into_iter().map(|item| item.path));
+            self.selection.borrow_mut().extend(shown.iter().map(|item| item.path.clone()));
             if let Some(list) = self.list.borrow().as_ref() {
                 for_each_tile(list.upcast_ref(), &mut |tile| tile.add_css_class("selected"));
             }
@@ -2068,12 +2120,17 @@ mod imp {
                 obj,
                 async move {
                     let target = album.clone();
-                    let moved = gio::spawn_blocking(move || {
-                        paths.iter().filter(|path| move_into(path, &target).is_ok()).count()
+                    let moves: Vec<(PathBuf, PathBuf)> = gio::spawn_blocking(move || {
+                        paths
+                            .into_iter()
+                            .filter_map(|path| move_into(&path, &target).ok().map(|new| (path, new)))
+                            .collect()
                     })
                     .await
-                    .unwrap_or(0);
+                    .unwrap_or_default();
+                    let moved = moves.len();
                     let imp = obj.imp();
+                    imp.follow_moves(&moves);
                     imp.leave_selection();
                     imp.toast(
                         &ngettext("Moved {} item to {}", "Moved {} items to {}", moved as u32)
@@ -2083,6 +2140,38 @@ mod imp {
                     obj.rescan();
                 }
             ));
+        }
+
+        /// Favourites, the other lists and album covers follow moved files
+        fn follow_moves(&self, moves: &[(PathBuf, PathBuf)]) {
+            for (list, name) in [
+                (&self.favorites, "favorites"),
+                (&self.archived, "archive"),
+                (&self.hidden, "hidden"),
+            ] {
+                let mut list = list.borrow_mut();
+                let mut changed = false;
+                for (old, new) in moves {
+                    if old != new && list.remove(old) {
+                        list.insert(new.clone());
+                        changed = true;
+                    }
+                }
+                if changed {
+                    library::save_marked(name, &list);
+                }
+            }
+            let mut covers = library::covers();
+            let mut changed = false;
+            for photo in covers.values_mut() {
+                if let Some((_, new)) = moves.iter().find(|(old, _)| old == photo) {
+                    *photo = new.clone();
+                    changed = true;
+                }
+            }
+            if changed {
+                library::save_covers(&covers);
+            }
         }
 
         /// Adds the selection to the list `name`, archive or hidden, or
@@ -2693,7 +2782,17 @@ mod imp {
                     }
                 ));
                 card.add_controller(drop);
-                // Rename or delete from its menu
+                // Rename or delete from its menu, only for albums made in
+                // Pictures, never for folders like Documents or Downloads
+                let own = album.parent().is_some_and(|parent| {
+                    library::album_parent().as_deref() == Some(parent)
+                        || (!library::roots().contains(&glib::home_dir())
+                            && library::roots().iter().any(|root| root == parent))
+                });
+                if !own {
+                    self.albums.append(&card);
+                    continue;
+                }
                 let menu = gio::Menu::new();
                 let name = album.to_string_lossy().to_variant();
                 menu.append(
@@ -2753,7 +2852,17 @@ mod imp {
                             imp.toast(&gettext("Could not rename the album"));
                             return;
                         }
-                        // Pins and covers follow the new name
+                        // Favourites, covers and pins follow the new name
+                        let moves: Vec<(PathBuf, PathBuf)> = imp
+                            .items
+                            .borrow()
+                            .iter()
+                            .filter_map(|item| {
+                                let rest = item.path.strip_prefix(&album).ok()?;
+                                Some((item.path.clone(), target.join(rest)))
+                            })
+                            .collect();
+                        imp.follow_moves(&moves);
                         let old = album.to_string_lossy().to_string();
                         if settings().strv("pinned-albums").iter().any(|x| x.as_str() == old) {
                             imp.pin(&old, false);
@@ -2951,7 +3060,7 @@ mod imp {
                 return;
             }
             let mut places: HashMap<String, Vec<&Item>> = HashMap::new();
-            for item in &items {
+            for item in items.iter() {
                 if let Some(name) = self.place_names.borrow().get(&item.path) {
                     places.entry(name.clone()).or_default().push(item);
                 }
@@ -3012,16 +3121,35 @@ fn recent_since() -> i64 {
     glib::real_time() / 1_000_000 - 30 * 24 * 60 * 60
 }
 
+/// Year, month and day
+type Day = (i32, u32, u32);
+
+/// Today's year, month and day, looked up at most once a minute
+fn today() -> Option<(i32, u32, u32)> {
+    thread_local! {
+        static TODAY: Cell<Option<(i64, Day)>> = const { Cell::new(None) };
+    }
+    let now = glib::monotonic_time() / 1_000_000;
+    TODAY.with(|today| {
+        if let Some((at, date)) = today.get()
+            && now - at < 60
+        {
+            return Some(date);
+        }
+        let local = glib::DateTime::now_local().ok()?;
+        let date = (local.year(), local.month() as u32, local.day_of_month() as u32);
+        today.set(Some((now, date)));
+        Some(date)
+    })
+}
+
 /// Whether `item` was taken on today's date in an earlier year
 fn is_memory(item: &Item) -> bool {
-    let Ok(now) = glib::DateTime::now_local() else {
+    let Some((year, month, day)) = today() else {
         return false;
     };
-    chrono::DateTime::from_timestamp(item.date, 0).is_some_and(|date| {
-        date.year() < now.year()
-            && date.month() == now.month() as u32
-            && date.day() == now.day_of_month() as u32
-    })
+    chrono::DateTime::from_timestamp(item.date, 0)
+        .is_some_and(|date| date.year() < year && date.month() == month && date.day() == day)
 }
 
 fn file_name(path: &Path) -> String {
@@ -3220,8 +3348,12 @@ fn copy_into(path: &Path, album: &Path) -> std::io::Result<()> {
     std::fs::copy(path, free_target(path, album)).map(|_| ())
 }
 
-/// Moves `path` into the folder `album`, keeping its name unless taken
-fn move_into(path: &Path, album: &Path) -> std::io::Result<()> {
+/// Moves `path` into the folder `album`, keeping its name unless taken, and
+/// returns where it went; a file already in the album stays
+fn move_into(path: &Path, album: &Path) -> std::io::Result<PathBuf> {
+    if path.parent() == Some(album) {
+        return Ok(path.to_path_buf());
+    }
     let name = path.file_name().unwrap_or_default();
     let mut target = album.join(name);
     let mut n = 2;
@@ -3239,7 +3371,7 @@ fn move_into(path: &Path, album: &Path) -> std::io::Result<()> {
         std::fs::copy(path, &target)?;
         std::fs::remove_file(path)?;
     }
-    Ok(())
+    Ok(target)
 }
 
 /// Calls `f` when `widget`, a card, is clicked or activated
@@ -3387,14 +3519,21 @@ impl LpGallery {
 
     /// Scans again after files were moved or deleted
     pub fn rescan(&self) {
-        self.imp().device_items.borrow_mut().clear();
+        let imp = self.imp();
+        imp.device_items.borrow_mut().clear();
+        // A device page reads the device again
+        if let Some(source @ Source::Device(_)) = imp.source.borrow().clone() {
+            imp.show_source(source);
+        }
         self.load();
     }
 
     /// Shows the cached library at once, then scans for changes
     pub fn load(&self) {
         let imp = self.imp();
+        // Asked again while scanning: once more when this scan is done
         if imp.scanning.replace(true) {
+            imp.rescan_pending.set(true);
             return;
         }
         // Shown again: refreshed only if something changed
@@ -3417,6 +3556,9 @@ impl LpGallery {
                     .unwrap_or_default();
                 let imp = obj.imp();
                 imp.scanning.set(false);
+                if imp.rescan_pending.replace(false) {
+                    obj.load();
+                }
                 if *imp.items.borrow().as_ref() != scanned {
                     imp.items.replace(Rc::new(scanned));
                     imp.fill_sidebar();
@@ -3522,6 +3664,12 @@ fn cache_file(dir: &Path, uri: &str) -> PathBuf {
         .map(|x| x.to_string())
         .unwrap_or_default();
     dir.join(format!("{hash}.png"))
+}
+
+/// A thumbnail of `path` of 256 pixels, from a cache when it is newer than
+/// the file, else made and kept in Blick's cache
+pub async fn cached_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
+    load(path).await
 }
 
 /// A thumbnail of `path`, from a cache when it is newer than the file

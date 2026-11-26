@@ -277,23 +277,6 @@ mod imp {
             let controls_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
             controls_box.set_halign(gtk::Align::Center);
             controls_box.set_valign(gtk::Align::Center);
-            // Centred on the window, not on the video's part of it
-            controls_box.add_tick_callback(|controls, _| {
-                if let (Some(root), Some(parent)) = (controls.root(), controls.parent())
-                    && let Some(origin) =
-                        parent.compute_point(&root, &graphene::Point::new(0., 0.))
-                {
-                    let window_middle = root.height() as f32 / 2.;
-                    let middle = origin.y() + parent.height() as f32 / 2.;
-                    let offset = ((window_middle - middle) * 2.).round() as i32;
-                    let (top, bottom) = if offset > 0 { (offset, 0) } else { (0, -offset) };
-                    if controls.margin_top() != top || controls.margin_bottom() != bottom {
-                        controls.set_margin_top(top);
-                        controls.set_margin_bottom(bottom);
-                    }
-                }
-                glib::ControlFlow::Continue
-            });
             controls_box.append(&backwards);
             controls_box.append(&self.play_button);
             controls_box.append(&forwards);
@@ -505,6 +488,24 @@ mod imp {
             let layer = gtk::Overlay::new();
             layer.set_child(Some(&toolbar));
             layer.add_overlay(&controls_box);
+            // Centred on the window, not on the video's part of it, worked
+            // out only when the layout changes
+            layer.connect_get_child_position(|layer, child| {
+                if !child.halign().eq(&gtk::Align::Center) || !child.valign().eq(&gtk::Align::Center) {
+                    return None;
+                }
+                let (_, width, _, _) = child.measure(gtk::Orientation::Horizontal, -1);
+                let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, width);
+                let mut y = (layer.height() - height) / 2;
+                if let Some(root) = layer.root()
+                    && let Some(origin) = layer.compute_point(&root, &graphene::Point::new(0., 0.))
+                {
+                    let window_middle = root.height() as f32 / 2.;
+                    y = (window_middle - origin.y()) as i32 - height / 2;
+                }
+                let y = y.clamp(0, (layer.height() - height).max(0));
+                Some(gdk::Rectangle::new((layer.width() - width) / 2, y, width, height))
+            });
             layer.insert_action_group("video", Some(&self.actions));
 
             let clamp = adw::Clamp::new();

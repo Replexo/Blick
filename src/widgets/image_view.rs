@@ -503,7 +503,7 @@ impl LpImageView {
             self,
             async move {
                 let sliding_view = obj.sliding_view().editor();
-                let model = LpFileModel::from_files(files).await;
+                let model = LpFileModel::from_files_in_order(files);
                 obj.set_model(model);
                 let page = obj.new_image_page(&current);
                 sliding_view.clear_lazy();
@@ -512,6 +512,16 @@ impl LpImageView {
                 obj.update_folder_strip();
             }
         ));
+    }
+
+    /// Keeps the gallery's way of showing files after a reload
+    pub fn keep_in_gallery(&self) {
+        self.imp().opened_in_gallery.set(true);
+        self.update_folder_strip();
+    }
+
+    pub fn opened_in_gallery(&self) -> bool {
+        self.imp().opened_in_gallery.get()
     }
 
     pub fn opened_file(&self) -> Option<gio::File> {

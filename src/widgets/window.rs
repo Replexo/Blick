@@ -488,6 +488,10 @@ impl LpWindow {
 
     pub fn show_image(&self) {
         let imp = self.imp();
+        // Opened from the file manager or Open…: a window of its own again
+        if imp.viewer_in_gallery.get() && !self.image_view().opened_in_gallery() {
+            self.dock_viewer_in_gallery(false);
+        }
         if imp.viewer_in_gallery.get() {
             imp.gallery.show_viewer(&*imp.image_window);
             imp.stack.set_visible_child(&*imp.gallery);
@@ -541,7 +545,12 @@ impl LpWindow {
 
     pub fn show_specific_image(&self, file: gio::File) {
         tracing::debug!("Showing specific image: {}", file.uri());
+        // Back from editing a photo of the gallery, it stays in the gallery
+        let in_gallery = self.image_view().opened_in_gallery();
         self.image_view().set_images_from_files(vec![file]);
+        if in_gallery && self.viewer_in_gallery() {
+            self.image_view().keep_in_gallery();
+        }
         self.show_image();
     }
 

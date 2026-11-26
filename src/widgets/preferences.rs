@@ -92,7 +92,10 @@ pub fn present(parent: Option<&gtk::Window>) {
                         let Some(path) = result.ok().and_then(|folder| folder.path()) else {
                             return;
                         };
-                        let mut folders = crate::library::roots();
+                        // The first folder chosen replaces the whole home folder
+                        let chosen = LpApplication::default().settings().strv("library-folders");
+                        let mut folders =
+                            if chosen.is_empty() { Vec::new() } else { crate::library::roots() };
                         if !folders.contains(&path) {
                             folders.push(path);
                         }

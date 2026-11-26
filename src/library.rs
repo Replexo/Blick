@@ -58,18 +58,29 @@ pub fn roots() -> Vec<PathBuf> {
     if let Some(dirs) = std::env::var_os("BLICK_LIBRARY_DIRS") {
         return std::env::split_paths(&dirs).collect();
     }
-    // The folders chosen in Preferences
+    // The folders chosen in Preferences, even when a drive is not there,
+    // so the gallery does not fall back to the whole home folder
     let chosen: Vec<PathBuf> = gio::Settings::new(crate::config::APP_ID)
         .strv("library-folders")
         .iter()
         .map(|dir| PathBuf::from(dir.as_str()))
-        .filter(|dir| dir.is_dir())
         .collect();
     if !chosen.is_empty() {
-        return chosen;
+        return outermost(chosen);
     }
     // Everything in the home folder that is not hidden
     vec![glib::home_dir()]
+}
+
+/// `dirs` without the ones inside another, which would be scanned twice
+fn outermost(dirs: Vec<PathBuf>) -> Vec<PathBuf> {
+    let mut kept: Vec<PathBuf> = Vec::new();
+    for dir in &dirs {
+        if !dirs.iter().any(|other| other != dir && dir.starts_with(other)) && !kept.contains(dir) {
+            kept.push(dir.clone());
+        }
+    }
+    kept
 }
 
 /// Folders the scan leaves out: code projects and build output, which hold
@@ -152,8 +163,12 @@ fn save(items: &[Item]) {
 /// Files that did not change since `known` keep their entry, so only new
 /// photos are read.
 pub fn scan(known: &[Item]) -> Vec<Item> {
+    let start = std::time::Instant::now();
     let items = scan_roots(roots(), known);
-    save(&items);
+    tracing::debug!("Library scanned: {} items in {:?}", items.len(), start.elapsed());
+    if items != known {
+        save(&items);
+    }
     items
 }
 
@@ -161,8 +176,13 @@ pub fn scan(known: &[Item]) -> Vec<Item> {
 pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
     let known: HashMap<&Path, &Item> = known.iter().map(|item| (item.path.as_path(), item)).collect();
     let mut items = Vec::new();
+    // Folders seen, so a symbolic link back up does not loop
+    let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
     let mut stack = roots;
     while let Some(dir) = stack.pop() {
+        if !seen.insert(std::fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone())) {
+            continue;
+        }
         let Ok(entries) = std::fs::read_dir(&dir) else {
             continue;
         };
@@ -175,7 +195,9 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
             let Ok(file_type) = entry.file_type() else {
                 continue;
             };
-            if file_type.is_dir() {
+            // A link to a folder, such as Pictures on another disk
+            let is_dir = file_type.is_dir() || (file_type.is_symlink() && path.is_dir());
+            if is_dir {
                 if !skipped_folder(&path, &name.to_string_lossy()) {
                     stack.push(path);
                 }
@@ -335,9 +357,13 @@ pub fn albums() -> Vec<PathBuf> {
 
 /// Length of the video at `path`, in seconds
 fn video_duration(path: &Path) -> Option<u32> {
-    let discoverer = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok()?;
+    // One for the whole scan, as making it starts GStreamer's registry
+    thread_local! {
+        static DISCOVERER: Option<gst_pbutils::Discoverer> =
+            gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok();
+    }
     let uri = glib::filename_to_uri(path, None).ok()?;
-    let info = discoverer.discover_uri(&uri).ok()?;
+    let info = DISCOVERER.with(|discoverer| discoverer.as_ref()?.discover_uri(&uri).ok())?;
     info.duration().map(|duration| duration.seconds() as u32)
 }
 

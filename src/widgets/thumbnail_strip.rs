@@ -395,6 +395,13 @@ mod imp {
 use crate::util;
 
 async fn load_thumbnail(file: gio::File, size: u32) -> anyhow::Result<gdk::Texture> {
+    // The gallery's thumbnails, from the cache when there is one
+    if size <= 256
+        && let Some(path) = file.path()
+        && let Some(texture) = crate::widgets::gallery::cached_thumbnail(path).await
+    {
+        return Ok(texture);
+    }
     if crate::widgets::image_page::is_video(&file) {
         return crate::widgets::video_player::video_frame(&file, None, size).await;
     }

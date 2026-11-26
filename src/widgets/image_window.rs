@@ -81,6 +81,7 @@ mod imp {
         pub(super) sidebar_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub(super) favorite_button: TemplateChild<gtk::Button>,
+        pub(super) rooted: Cell<bool>,
 
         #[template_child]
         pub(super) properties_button: TemplateChild<gtk::ToggleButton>,
@@ -167,6 +168,10 @@ mod imp {
     impl WidgetImpl for LpImageWindow {
         fn root(&self) {
             self.parent_root();
+            // Set up once; moving into the gallery and back roots it again
+            if self.rooted.replace(true) {
+                return;
+            }
 
             let obj = self.obj();
 
