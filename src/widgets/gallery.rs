@@ -129,6 +129,7 @@ mod imp {
 
         /// Selection, started with a long press or the select button
         pub(super) select_button: gtk::ToggleButton,
+        pub(super) search_button: gtk::ToggleButton,
         pub(super) select_all_button: gtk::Button,
         pub(super) actions: RefCell<Option<gio::SimpleActionGroup>>,
         pub(super) selection: RefCell<HashSet<PathBuf>>,
@@ -253,6 +254,7 @@ mod imp {
             sidebar_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
             sidebar_scroll.set_child(Some(&self.sidebar));
             let sidebar_header = adw::HeaderBar::new();
+            sidebar_header.pack_start(&self.search_button);
             sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Blick", "")));
             let sidebar_view = adw::ToolbarView::new();
             sidebar_view.add_top_bar(&sidebar_header);
@@ -327,7 +329,10 @@ mod imp {
             let sort_section = gio::Menu::new();
             sort_section.append(Some(&gettext("_Newest First")), Some("gallery.sort::newest"));
             sort_section.append(Some(&gettext("_Oldest First")), Some("gallery.sort::oldest"));
-            menu.prepend_section(None, &sort_section);
+            let sort_button = gtk::MenuButton::new();
+            sort_button.set_icon_name("glance-sort-symbolic");
+            sort_button.set_tooltip_text(Some(&gettext("Sort")));
+            sort_button.set_menu_model(Some(&sort_section));
             self.install_actions();
             // Escape ends selecting
             let escape = gtk::EventControllerKey::new();
@@ -347,9 +352,19 @@ mod imp {
             ));
             obj.add_controller(escape);
 
-            let search_button = gtk::ToggleButton::new();
+            let search_button = &self.search_button;
             search_button.set_icon_name("glance-search-symbolic");
             search_button.set_tooltip_text(Some(&gettext("Search")));
+            // Searching shows the grid, also from an open photo
+            search_button.connect_toggled(glib::clone!(
+                #[weak]
+                obj,
+                move |button| {
+                    if button.is_active() {
+                        obj.show_grid();
+                    }
+                }
+            ));
             search_button
                 .bind_property("active", &self.search_bar, "search-mode-enabled")
                 .sync_create()
@@ -367,17 +382,18 @@ mod imp {
                 move |_| obj.imp().refresh()
             ));
 
-            // "Select", then "Cancel" while selecting, as on phones
-            self.select_button.set_label(&gettext("Select"));
+            // A check in a circle, as on phones
+            self.select_button.set_icon_name("glance-check-circle-symbolic");
+            self.select_button.set_tooltip_text(Some(&gettext("Select")));
             self.select_button.connect_toggled(glib::clone!(
                 #[weak]
                 obj,
                 move |button| {
-                    button.set_label(&if button.is_active() {
+                    button.set_tooltip_text(Some(&if button.is_active() {
                         gettext("Cancel")
                     } else {
                         gettext("Select")
-                    });
+                    }));
                     if button.is_active() {
                         obj.imp().enter_selection();
                     } else {
@@ -410,7 +426,11 @@ mod imp {
             header.set_title_widget(Some(&self.title_stack));
             header.pack_end(&menu_button);
             header.pack_end(&self.select_button);
-            header.pack_end(&search_button);
+            header.pack_end(&sort_button);
+            self.select_button
+                .bind_property("visible", &sort_button, "visible")
+                .sync_create()
+                .build();
             header.pack_end(&self.new_album_button);
 
             // Years and months as cards
@@ -569,10 +589,6 @@ mod imp {
                 content.set_use_underline(true);
                 content
             };
-            let copy = gtk::Button::new();
-            copy.set_child(Some(&labelled("glance-copy-symbolic", &gettext("_Copy"))));
-            copy.set_action_name(Some("gallery.copy"));
-            copy.add_css_class("flat");
             let move_to = gtk::MenuButton::new();
             move_to.set_child(Some(&labelled("glance-albums-symbolic", &gettext("_Add to Album"))));
             move_to.set_direction(gtk::ArrowType::Up);
@@ -587,8 +603,7 @@ mod imp {
             trash.set_action_name(Some("gallery.trash"));
             trash.add_css_class("flat");
             trash.add_css_class("error");
-            selection_box.set_start_widget(Some(&copy));
-            selection_box.set_center_widget(Some(&move_to));
+            selection_box.set_start_widget(Some(&move_to));
             selection_box.set_end_widget(Some(&trash));
             self.selection_bar.set_child(Some(&selection_box));
             self.selection_bar.set_transition_type(gtk::RevealerTransitionType::SlideUp);
