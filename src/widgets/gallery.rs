@@ -129,6 +129,8 @@ mod imp {
 
         /// Selection, started with a long press or the select button
         pub(super) select_button: gtk::ToggleButton,
+        pub(super) select_all_button: gtk::Button,
+        pub(super) actions: RefCell<Option<gio::SimpleActionGroup>>,
         pub(super) selection: RefCell<HashSet<PathBuf>>,
         pub(super) selection_bar: gtk::Revealer,
         pub(super) selection_title: gtk::Label,
@@ -189,6 +191,9 @@ mod imp {
                     if let Some(source) = source {
                         obj.show_grid();
                         imp.show_source(source);
+                        // GTK selected the row before the source changed,
+                        // and the selection handler put it back
+                        imp.sidebar.select_row(Some(row));
                     }
                 }
             ));
@@ -362,12 +367,17 @@ mod imp {
                 move |_| obj.imp().refresh()
             ));
 
-            self.select_button.set_icon_name("glance-select-symbolic");
-            self.select_button.set_tooltip_text(Some(&gettext("Select")));
+            // "Select", then "Cancel" while selecting, as on phones
+            self.select_button.set_label(&gettext("Select"));
             self.select_button.connect_toggled(glib::clone!(
                 #[weak]
                 obj,
                 move |button| {
+                    button.set_label(&if button.is_active() {
+                        gettext("Cancel")
+                    } else {
+                        gettext("Select")
+                    });
                     if button.is_active() {
                         obj.imp().enter_selection();
                     } else {
@@ -389,9 +399,14 @@ mod imp {
             self.title_stack.add_named(&self.selection_title, Some("selection"));
             self.title_stack.set_hhomogeneous(false);
 
+            self.select_all_button.set_label(&gettext("Select All"));
+            self.select_all_button.set_action_name(Some("gallery.select-all"));
+            self.select_all_button.set_visible(false);
+
             let header = adw::HeaderBar::new();
             header.pack_start(&sidebar_toggle);
             header.pack_start(&self.zoom_box);
+            header.pack_start(&self.select_all_button);
             header.set_title_widget(Some(&self.title_stack));
             header.pack_end(&menu_button);
             header.pack_end(&self.select_button);
@@ -530,6 +545,14 @@ mod imp {
             ));
             list.add_controller(drag_select);
 
+            let no_location = adw::StatusPage::new();
+            no_location.set_icon_name(Some("glance-map-symbolic"));
+            no_location.set_title(&gettext("No Photos With a Location"));
+            no_location.set_description(Some(&gettext(
+                "Photos taken with location turned on show here",
+            )));
+            self.stack.add_named(&no_location, Some("no-location"));
+
             self.stack.add_named(&loading, Some("loading"));
             self.stack.add_named(&empty, Some("empty"));
             self.stack.add_named(&years_scroll, Some("years"));
@@ -539,26 +562,33 @@ mod imp {
 
             let selection_box = gtk::CenterBox::new();
             selection_box.add_css_class("toolbar");
-            let copy = gtk::Button::from_icon_name("glance-copy-symbolic");
-            copy.set_tooltip_text(Some(&gettext("Copy")));
+            let labelled = |icon: &str, label: &str| {
+                let content = adw::ButtonContent::new();
+                content.set_icon_name(icon);
+                content.set_label(label);
+                content.set_use_underline(true);
+                content
+            };
+            let copy = gtk::Button::new();
+            copy.set_child(Some(&labelled("glance-copy-symbolic", &gettext("_Copy"))));
             copy.set_action_name(Some("gallery.copy"));
+            copy.add_css_class("flat");
             let move_to = gtk::MenuButton::new();
-            move_to.set_icon_name("glance-albums-symbolic");
-            move_to.set_tooltip_text(Some(&gettext("Move to Album")));
+            move_to.set_child(Some(&labelled("glance-albums-symbolic", &gettext("_Add to Album"))));
             move_to.set_direction(gtk::ArrowType::Up);
+            move_to.add_css_class("flat");
             move_to.set_create_popup_func(glib::clone!(
                 #[weak]
                 obj,
                 move |button| button.set_menu_model(Some(&obj.imp().move_menu()))
             ));
-            let trash = gtk::Button::from_icon_name("glance-trash-symbolic");
-            trash.set_tooltip_text(Some(&gettext("Move to Trash")));
+            let trash = gtk::Button::new();
+            trash.set_child(Some(&labelled("glance-trash-symbolic", &gettext("_Delete"))));
             trash.set_action_name(Some("gallery.trash"));
-            trash.add_css_class("destructive-action");
-            let actions = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-            actions.append(&copy);
-            actions.append(&move_to);
-            selection_box.set_start_widget(Some(&actions));
+            trash.add_css_class("flat");
+            trash.add_css_class("error");
+            selection_box.set_start_widget(Some(&copy));
+            selection_box.set_center_widget(Some(&move_to));
             selection_box.set_end_widget(Some(&trash));
             self.selection_bar.set_child(Some(&selection_box));
             self.selection_bar.set_transition_type(gtk::RevealerTransitionType::SlideUp);
@@ -704,7 +734,8 @@ mod imp {
                 Source::Places => Some(("places", gettext("Places"))),
                 _ => None,
             };
-            self.zoom_box.set_visible(page.is_none());
+            self.zoom_box.set_visible(page.is_none() && !selecting);
+            self.select_all_button.set_visible(page.is_none() && selecting);
             self.select_button.set_visible(page.is_none());
             self.title_stack.set_visible_child_name(if selecting {
                 "selection"
@@ -715,7 +746,9 @@ mod imp {
             });
             if let Some((name, title)) = page {
                 self.page_title.set_label(&title);
-                self.stack.set_visible_child_name(name);
+                // Without any photo taken with location on, say so
+                let empty = matches!(source, Source::Map | Source::Places) && self.shown().is_empty();
+                self.stack.set_visible_child_name(if empty { "no-location" } else { name });
                 return;
             }
             if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
@@ -1232,6 +1265,14 @@ mod imp {
                 ),
             );
 
+            let select_all = gio::SimpleAction::new("select-all", None);
+            select_all.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| obj.imp().select_all()
+            ));
+            actions.add_action(&select_all);
+
             let copy = gio::SimpleAction::new("copy", None);
             copy.connect_activate(glib::clone!(
                 #[weak]
@@ -1306,6 +1347,7 @@ mod imp {
             actions.add_action(&activate);
 
             obj.insert_action_group("gallery", Some(&actions));
+            self.actions.replace(Some(actions));
         }
 
         pub(super) fn enter_selection(&self) {
@@ -1339,8 +1381,28 @@ mod imp {
             self.update_selection_title();
         }
 
+        /// Selects everything shown
+        fn select_all(&self) {
+            if !self.select_button.is_active() {
+                self.select_button.set_active(true);
+            }
+            let shown = self.shown();
+            self.selection.borrow_mut().extend(shown.into_iter().map(|item| item.path));
+            if let Some(list) = self.list.borrow().as_ref() {
+                for_each_tile(list.upcast_ref(), &mut |tile| tile.add_css_class("selected"));
+            }
+            self.update_selection_title();
+        }
+
         fn update_selection_title(&self) {
             let count = self.selection.borrow().len();
+            if let Some(actions) = self.actions.borrow().as_ref() {
+                for name in ["copy", "trash"] {
+                    if let Some(action) = actions.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                        action.set_enabled(count > 0);
+                    }
+                }
+            }
             self.selection_title.set_label(&if count == 0 {
                 gettext("Select Items")
             } else {
@@ -1678,7 +1740,9 @@ mod imp {
 
         fn toast(&self, text: &str) {
             if let Some(window) = self.obj().root().and_downcast::<crate::widgets::LpWindow>() {
-                window.show_toast(text, adw::ToastPriority::Normal);
+                let toast = adw::Toast::new(text);
+                toast.set_timeout(3);
+                window.add_toast(toast);
             }
         }
     }
