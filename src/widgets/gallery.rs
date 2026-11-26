@@ -135,6 +135,9 @@ mod imp {
         pub(super) viewer: adw::Bin,
         pub(super) sidebar: gtk::ListBox,
         pub(super) sources: RefCell<Vec<Source>>,
+        /// Group headings of the sidebar, by row: a line, and a title for
+        /// some groups
+        pub(super) sidebar_headers: RefCell<HashMap<usize, Option<String>>>,
         pub(super) switcher: adw::ToggleGroup,
         pub(super) stack: gtk::Stack,
         pub(super) years: gtk::FlowBox,
@@ -309,6 +312,36 @@ mod imp {
                 );
             }
             self.volumes.replace(Some(volumes));
+
+            // The list only shows headings its header function sets
+            self.sidebar.set_header_func(glib::clone!(
+                #[weak]
+                obj,
+                move |row, _| {
+                    let title = obj.imp().sidebar_headers.borrow().get(&(row.index() as usize)).cloned();
+                    let Some(title) = title else {
+                        row.set_header(None::<&gtk::Widget>);
+                        return;
+                    };
+                    let header = gtk::Box::new(gtk::Orientation::Vertical, 6);
+                    let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
+                    separator.set_margin_top(6);
+                    separator.set_margin_bottom(if title.is_some() { 0 } else { 6 });
+                    separator.set_margin_start(12);
+                    separator.set_margin_end(12);
+                    header.append(&separator);
+                    if let Some(title) = title {
+                        let label = gtk::Label::new(Some(&title));
+                        label.add_css_class("heading");
+                        label.add_css_class("dimmed");
+                        label.set_halign(gtk::Align::Start);
+                        label.set_margin_start(12);
+                        label.set_margin_bottom(3);
+                        header.append(&label);
+                    }
+                    row.set_header(Some(&header));
+                }
+            ));
 
             let sidebar_scroll = gtk::ScrolledWindow::new();
             sidebar_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
@@ -1481,6 +1514,7 @@ mod imp {
             if items.iter().any(is_memory) {
                 sources.push(Source::Memories);
             }
+            let first_video = sources.len();
             sources.push(Source::Videos);
             if items.iter().any(library::is_movie) {
                 sources.push(Source::Movies);
@@ -1538,6 +1572,7 @@ mod imp {
             let device_gone = matches!(current, Source::Device(_)) && !sources.contains(&current);
             let selected = if device_gone { Source::Library } else { current };
             self.sidebar.remove_all();
+            let mut headers = HashMap::new();
             let mut select = None;
             for (index, source) in sources.iter().enumerate() {
                 let (icon, label) = match source {
@@ -1575,7 +1610,7 @@ mod imp {
                 let row = gtk::ListBoxRow::new();
                 row.set_child(Some(&row_box));
                 // A line between groups, with the group's name under it
-                let header = if index == first_place {
+                let header = if index == first_video || index == first_place {
                     Some(None)
                 } else if index == first_kind && first_kind < first_utility {
                     Some(Some(gettext("Media Types")))
@@ -1589,22 +1624,7 @@ mod imp {
                     None
                 };
                 if let Some(title) = header {
-                    let header = gtk::Box::new(gtk::Orientation::Vertical, 6);
-                    let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
-                    separator.set_margin_top(6);
-                    separator.set_margin_bottom(6);
-                    separator.set_margin_start(12);
-                    separator.set_margin_end(12);
-                    header.append(&separator);
-                    if let Some(title) = title {
-                        let label = gtk::Label::new(Some(&title));
-                        label.add_css_class("heading");
-                        label.add_css_class("dimmed");
-                        label.set_halign(gtk::Align::Start);
-                        label.set_margin_start(12);
-                        header.append(&label);
-                    }
-                    row.set_header(Some(&header));
+                    headers.insert(index, title);
                 }
                 // Pinned albums are unpinned from their menu
                 if let Source::Album(dir) = source {
@@ -1639,6 +1659,8 @@ mod imp {
                 }
             }
             self.sources.replace(sources);
+            self.sidebar_headers.replace(headers);
+            self.sidebar.invalidate_headers();
             self.source.replace(Some(selected));
             self.sidebar.select_row(select.as_ref());
             if device_gone {
