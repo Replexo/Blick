@@ -20,7 +20,7 @@
     </key>
     <key name="library-folders" type="as">
       <default>[]</default>
-      <summary>Folders the gallery shows; empty for Pictures and Videos</summary>
+      <summary>Folders the gallery shows; empty for the whole home folder</summary>
     </key>
     <key name="hidden-passcode" type="s">
       <default>""</default>
@@ -43,9 +43,12 @@
       <choices>
         <choice value="newest"/>
         <choice value="oldest"/>
+        <choice value="name"/>
+        <choice value="size"/>
+        <choice value="type"/>
       </choices>
       <default>"newest"</default>
-      <summary>Order of the gallery, newest or oldest first</summary>
+      <summary>Order of the gallery: newest or oldest first, by name, size or type</summary>
     </key>
     <key name="update-reminder" type="x">
       <default>0</default>

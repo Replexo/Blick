@@ -48,7 +48,14 @@ pub async fn dialog() -> adw::AboutDialog {
         &[
             "MingCute Icons https://www.mingcute.com/",
             "coolicons by Kryston Schwarze https://github.com/krystonschwarze/coolicons",
+            "Framework7 Icons https://framework7.io/icons/",
         ],
+    );
+    dialog.add_legal_section(
+        "Framework7 Icons",
+        Some("Copyright © Vladimir Kharlampidi"),
+        gtk::License::MitX11,
+        None,
     );
     dialog.add_legal_section("MingCute Icons", None, gtk::License::Apache20, None);
     dialog.add_legal_section(

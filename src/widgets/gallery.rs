@@ -15,7 +15,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The gallery: photos and videos of the Pictures and Videos folders
+//! The gallery: photos and videos in the home folder
 //!
 //! A sidebar picks the library, videos, screenshots or one folder. The
 //! library shows as years, months or all photos, newest first, grouped by
@@ -379,6 +379,9 @@ mod imp {
             let sort_section = gio::Menu::new();
             sort_section.append(Some(&gettext("_Newest First")), Some("gallery.sort::newest"));
             sort_section.append(Some(&gettext("_Oldest First")), Some("gallery.sort::oldest"));
+            sort_section.append(Some(&gettext("_Name (A–Z)")), Some("gallery.sort::name"));
+            sort_section.append(Some(&gettext("_Size (Largest First)")), Some("gallery.sort::size"));
+            sort_section.append(Some(&gettext("_Type")), Some("gallery.sort::type"));
             let sort_button = gtk::MenuButton::new();
             sort_button.set_icon_name("glance-sort-symbolic");
             sort_button.set_tooltip_text(Some(&gettext("Sort")));
@@ -593,7 +596,7 @@ mod imp {
             empty.set_icon_name(Some("glance-library-symbolic"));
             empty.set_title(&gettext("No Photos"));
             empty.set_description(Some(&gettext(
-                "Photos and videos in your Pictures and Videos folders show here",
+                "Photos and videos in your home folder show here",
             )));
             let loading = adw::Spinner::new();
             loading.set_size_request(32, 32);
@@ -703,20 +706,7 @@ mod imp {
             favorite.add_css_class("flat");
             selection_box.set_start_widget(Some(&move_to));
             selection_box.set_center_widget(Some(&favorite));
-            let more = gtk::MenuButton::new();
-            more.set_icon_name("glance-more-symbolic");
-            more.set_tooltip_text(Some(&gettext("More")));
-            more.set_direction(gtk::ArrowType::Up);
-            more.add_css_class("flat");
-            more.set_create_popup_func(glib::clone!(
-                #[weak]
-                obj,
-                move |button| button.set_menu_model(Some(&obj.imp().more_menu()))
-            ));
-            let end = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-            end.append(&more);
-            end.append(&trash);
-            selection_box.set_end_widget(Some(&end));
+            selection_box.set_end_widget(Some(&trash));
 
             // In Recently Deleted: put back, or delete for good
             let trash_box = gtk::CenterBox::new();
@@ -863,10 +853,25 @@ mod imp {
                 .collect();
             if source == Source::Recent {
                 shown.sort_by_key(|item| std::cmp::Reverse(item.modified));
-            } else if !matches!(source, Source::Trash | Source::Duplicates)
-                && settings().string("gallery-sort") == "oldest"
-            {
-                shown.reverse();
+            } else if !matches!(source, Source::Trash | Source::Duplicates) {
+                match settings().string("gallery-sort").as_str() {
+                    "oldest" => shown.reverse(),
+                    "name" => shown.sort_by_cached_key(|item| {
+                        glib::FilenameCollationKey::from(file_name(&item.path))
+                    }),
+                    "size" => shown.sort_by_cached_key(|item| {
+                        std::cmp::Reverse(std::fs::metadata(&item.path).map_or(0, |m| m.len()))
+                    }),
+                    "type" => shown.sort_by_cached_key(|item| {
+                        let extension = item
+                            .path
+                            .extension()
+                            .map(|x| x.to_string_lossy().to_lowercase())
+                            .unwrap_or_default();
+                        (item.video, extension, std::cmp::Reverse(item.date))
+                    }),
+                    _ => {}
+                }
             }
             shown
         }
@@ -1086,6 +1091,15 @@ mod imp {
             let shown = self.shown();
             self.dates
                 .replace(shown.iter().map(|item| (item.path.clone(), item.date)).collect());
+            // Sorted by name, size or type: no month headings
+            if matches!(settings().string("gallery-sort").as_str(), "name" | "size" | "type") {
+                for chunk in shown.chunks(columns) {
+                    new_rows.push(glib::BoxedAnyObject::new(Row::Tiles(chunk.to_vec())));
+                }
+                rows.splice(0, rows.n_items(), &new_rows);
+                self.fill_scroller();
+                return;
+            }
             let mut start = 0;
             while start < shown.len() {
                 let (year, month) = year_month(shown[start].date);
@@ -1392,7 +1406,7 @@ mod imp {
         /// pinned albums and the devices
         pub(super) fn fill_sidebar(&self) {
             let items = self.items.borrow().clone();
-            let mut sources = vec![Source::Library, Source::Favorites, Source::Recent];
+            let mut sources = vec![Source::Library, Source::Favorites];
             if items.iter().any(is_memory) {
                 sources.push(Source::Memories);
             }
@@ -1400,6 +1414,7 @@ mod imp {
             if let Some(dir) = library::screenshots_dir() {
                 sources.push(Source::Screenshots(dir));
             }
+            let first_place = sources.len();
             sources.push(Source::Map);
             sources.push(Source::Places);
             sources.push(Source::Albums);
@@ -1414,7 +1429,6 @@ mod imp {
                 sources.push(Source::Archive);
             }
             sources.push(Source::Duplicates);
-            sources.push(Source::Hidden);
             sources.push(Source::Trash);
             let first_pinned = sources.len();
             let pinned: Vec<PathBuf> = settings()
@@ -1469,9 +1483,6 @@ mod imp {
                         library::Kind::Panorama => ("glance-panorama-symbolic", gettext("Panoramas")),
                         library::Kind::Animated => ("glance-gif-symbolic", gettext("Animated")),
                         library::Kind::Raw => ("glance-raw-symbolic", gettext("RAW")),
-                        library::Kind::ScreenRecording => {
-                            ("glance-screen-recording-symbolic", gettext("Screen Recordings"))
-                        }
                         library::Kind::MotionPhoto => ("glance-live-symbolic", gettext("Motion Photos")),
                     },
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
@@ -1493,24 +1504,36 @@ mod imp {
                 row_box.append(&text);
                 let row = gtk::ListBoxRow::new();
                 row.set_child(Some(&row_box));
-                let header = if index == first_kind && first_kind < first_utility {
-                    Some(gettext("Media Types"))
+                // A line between groups, with the group's name under it
+                let header = if index == first_place {
+                    Some(None)
+                } else if index == first_kind && first_kind < first_utility {
+                    Some(Some(gettext("Media Types")))
                 } else if index == first_utility {
-                    Some(gettext("Utilities"))
+                    Some(Some(gettext("Utilities")))
                 } else if index == first_pinned && first_pinned < first_device {
-                    Some(gettext("Pinned"))
+                    Some(Some(gettext("Pinned")))
                 } else if index == first_device {
-                    Some(gettext("Devices"))
+                    Some(Some(gettext("Devices")))
                 } else {
                     None
                 };
-                if let Some(header) = header {
-                    let header = gtk::Label::new(Some(&header));
-                    header.add_css_class("heading");
-                    header.add_css_class("dimmed");
-                    header.set_halign(gtk::Align::Start);
-                    header.set_margin_top(12);
-                    header.set_margin_start(12);
+                if let Some(title) = header {
+                    let header = gtk::Box::new(gtk::Orientation::Vertical, 6);
+                    let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
+                    separator.set_margin_top(6);
+                    separator.set_margin_bottom(6);
+                    separator.set_margin_start(12);
+                    separator.set_margin_end(12);
+                    header.append(&separator);
+                    if let Some(title) = title {
+                        let label = gtk::Label::new(Some(&title));
+                        label.add_css_class("heading");
+                        label.add_css_class("dimmed");
+                        label.set_halign(gtk::Align::Start);
+                        label.set_margin_start(12);
+                        header.append(&label);
+                    }
                     row.set_header(Some(&header));
                 }
                 // Pinned albums are unpinned from their menu
@@ -2062,46 +2085,6 @@ mod imp {
             ));
         }
 
-        /// More things to do with the selection
-        fn more_menu(&self) -> gio::Menu {
-            let source = self.source.borrow().clone().unwrap_or(Source::Library);
-            let menu = gio::Menu::new();
-            let albums = gio::Menu::new();
-            for album in library::albums() {
-                albums.append(
-                    Some(&file_name(&album)),
-                    Some(&gio::Action::print_detailed_name(
-                        "gallery.copy-to",
-                        Some(&album.to_string_lossy().to_variant()),
-                    )),
-                );
-            }
-            let section = gio::Menu::new();
-            section.append_submenu(Some(&gettext("Copy to _Album")), &albums);
-            section.append(Some(&gettext("_Copy")), Some("gallery.copy"));
-            menu.append_section(None, &section);
-            let section = gio::Menu::new();
-            section.append(
-                Some(&if source == Source::Archive { gettext("_Unarchive") } else { gettext("_Archive") }),
-                Some("gallery.archive"),
-            );
-            section.append(
-                Some(&if source == Source::Hidden { gettext("_Unhide") } else { gettext("_Hide") }),
-                Some("gallery.hide"),
-            );
-            menu.append_section(None, &section);
-            let section = gio::Menu::new();
-            if matches!(source, Source::Album(_)) {
-                section.append(Some(&gettext("Use as Album C_over")), Some("gallery.set-cover"));
-            }
-            section.append(Some(&gettext("_Rename…")), Some("gallery.rename"));
-            section.append(Some(&gettext("Rotate _Left")), Some("gallery.rotate::left"));
-            section.append(Some(&gettext("Rotate _Right")), Some("gallery.rotate::right"));
-            section.append(Some(&gettext("_Export…")), Some("gallery.export"));
-            menu.append_section(None, &section);
-            menu
-        }
-
         /// Adds the selection to the list `name`, archive or hidden, or
         /// takes it out when all of it is in already
         fn toggle_marked(&self, name: &str) {
@@ -2628,7 +2611,7 @@ mod imp {
                     #[weak]
                     entry,
                     move |_, _| {
-                        let Some(root) = library::roots().into_iter().next() else {
+                        let Some(root) = library::album_parent() else {
                             return;
                         };
                         let album = root.join(entry.text().trim());

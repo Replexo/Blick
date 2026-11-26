@@ -15,7 +15,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The photos and videos in the Pictures and Videos folders, for the gallery
+//! The photos and videos in the home folder, for the gallery
 //!
 //! Each item gets the date it was taken, from the photo's EXIF data or else
 //! the file's modification time, and its GPS position when the photo has one.
@@ -68,16 +68,17 @@ pub fn roots() -> Vec<PathBuf> {
     if !chosen.is_empty() {
         return chosen;
     }
-    let mut roots = Vec::new();
-    for dir in [glib::UserDirectory::Pictures, glib::UserDirectory::Videos] {
-        if let Some(path) = glib::user_special_dir(dir)
-            && path != glib::home_dir()
-            && !roots.contains(&path)
-        {
-            roots.push(path);
-        }
-    }
-    roots
+    // Everything in the home folder that is not hidden
+    vec![glib::home_dir()]
+}
+
+/// Folders the scan leaves out: code projects and build output, which hold
+/// icons rather than photos
+fn skipped_folder(path: &Path, name: &str) -> bool {
+    matches!(name, "node_modules" | "target" | "__pycache__" | "venv")
+        || name.starts_with("builddir")
+        || path.join(".git").exists()
+        || path.join(".nomedia").exists()
 }
 
 fn cache_path() -> PathBuf {
@@ -175,7 +176,9 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 continue;
             };
             if file_type.is_dir() {
-                stack.push(path);
+                if !skipped_folder(&path, &name.to_string_lossy()) {
+                    stack.push(path);
+                }
                 continue;
             }
             let extension = path
@@ -264,10 +267,56 @@ pub fn screenshots_dir() -> Option<PathBuf> {
         .find(|dir| dir.is_dir())
 }
 
-/// Albums: the folders right inside the library folders, empty ones too
+/// Whether `dir` or a folder in it has a photo or video, looking only a
+/// few levels deep
+fn holds_media(dir: &Path) -> bool {
+    fn look(dir: &Path, depth: u32) -> bool {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return false;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with('.') {
+                continue;
+            }
+            let path = entry.path();
+            if path.is_dir() {
+                if depth > 0 && !skipped_folder(&path, &name) && look(&path, depth - 1) {
+                    return true;
+                }
+            } else if is_media(&path) {
+                return true;
+            }
+        }
+        false
+    }
+    look(dir, 2)
+}
+
+/// Where new albums go: Pictures, when the home folder is the library
+pub fn album_parent() -> Option<PathBuf> {
+    let roots = roots();
+    let home = glib::home_dir();
+    if roots.contains(&home) {
+        return glib::user_special_dir(glib::UserDirectory::Pictures).filter(|dir| dir.is_dir());
+    }
+    roots.into_iter().next()
+}
+
+/// Albums: the folders right inside the library folders, empty ones too;
+/// with the home folder as the library, the folders inside Pictures and
+/// the home folders that hold photos or videos
 pub fn albums() -> Vec<PathBuf> {
     let screenshots = screenshots_dir();
-    let mut albums: Vec<PathBuf> = roots()
+    let home = glib::home_dir();
+    let mut parents: Vec<PathBuf> = roots();
+    if parents.contains(&home)
+        && let Some(pictures) = glib::user_special_dir(glib::UserDirectory::Pictures)
+    {
+        parents.push(pictures);
+    }
+    let mut albums: Vec<PathBuf> = parents
         .iter()
         .filter_map(|root| std::fs::read_dir(root).ok())
         .flat_map(|entries| entries.flatten())
@@ -275,7 +324,11 @@ pub fn albums() -> Vec<PathBuf> {
         .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
         .map(|entry| entry.path())
         .filter(|path| Some(path) != screenshots.as_ref())
+        // Home folders count only when they hold photos or videos
+        .filter(|path| path.parent() != Some(home.as_path()) || holds_media(path))
+        .filter(|path| !roots().contains(path))
         .collect();
+    albums.dedup();
     albums.sort_by_key(|path| path.file_name().map(|name| name.to_string_lossy().to_lowercase()));
     albums
 }
@@ -532,18 +585,11 @@ pub enum Kind {
     Panorama,
     Animated,
     Raw,
-    ScreenRecording,
     MotionPhoto,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 5] = [
-        Kind::Panorama,
-        Kind::Animated,
-        Kind::Raw,
-        Kind::ScreenRecording,
-        Kind::MotionPhoto,
-    ];
+    pub const ALL: [Kind; 4] = [Kind::Panorama, Kind::Animated, Kind::Raw, Kind::MotionPhoto];
 }
 
 /// Whether `item` is of `kind`, from its name, folder and size
@@ -564,9 +610,6 @@ pub fn is_kind(item: &Item, kind: Kind) -> bool {
             .is_some_and(|(width, height)| height > 0 && width as f64 / height as f64 >= 2.),
         Kind::Animated => extension == "gif",
         Kind::Raw => extension == "dng",
-        Kind::ScreenRecording => {
-            item.video && screencasts_dir().is_some_and(|dir| item.path.starts_with(dir))
-        }
         // Google and Samsung name them so
         Kind::MotionPhoto => {
             !item.video
@@ -575,12 +618,3 @@ pub fn is_kind(item: &Item, kind: Kind) -> bool {
     }
 }
 
-/// The folder screen recordings are saved to, in the user's language
-pub fn screencasts_dir() -> Option<PathBuf> {
-    let videos = glib::user_special_dir(glib::UserDirectory::Videos)?;
-    let translated = glib::dgettext(Some("gnome-shell"), "Screencasts").to_string();
-    [translated.as_str(), "Screencasts", "Screen Recordings"]
-        .into_iter()
-        .map(|name| videos.join(name))
-        .find(|dir| dir.is_dir())
-}
