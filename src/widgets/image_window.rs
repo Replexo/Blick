@@ -79,6 +79,8 @@ mod imp {
         pub(super) gallery_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub(super) sidebar_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub(super) favorite_button: TemplateChild<gtk::Button>,
 
         #[template_child]
         pub(super) properties_button: TemplateChild<gtk::ToggleButton>,
@@ -1065,6 +1067,19 @@ impl LpImageWindow {
             .is_some_and(|w| w.viewer_in_gallery());
         imp.gallery_button.set_visible(in_gallery);
         imp.sidebar_button.set_visible(in_gallery);
+        // A heart to mark the photo as a favourite, filled when it is one
+        let favorite = in_gallery
+            && self
+                .root()
+                .and_downcast::<crate::widgets::LpWindow>()
+                .zip(imp.image_view.current_file().and_then(|file| file.path()))
+                .is_some_and(|(window, path)| window.gallery().is_favorite(&path));
+        imp.favorite_button.set_visible(in_gallery);
+        imp.favorite_button.set_icon_name(if favorite {
+            "glance-heart-filled-symbolic"
+        } else {
+            "glance-heart-symbolic"
+        });
     }
 
     fn update_video_header(&self) {

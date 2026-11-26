@@ -47,6 +47,7 @@ fn parallel_thumbnails() -> usize {
 #[derive(Debug, Clone, PartialEq)]
 enum Source {
     Library,
+    Favorites,
     Videos,
     Screenshots(PathBuf),
     Albums,
@@ -139,6 +140,7 @@ mod imp {
         pub(super) drag_selecting: Cell<bool>,
 
         pub(super) device_items: RefCell<HashMap<PathBuf, Vec<Item>>>,
+        pub(super) favorites: RefCell<HashSet<PathBuf>>,
 
         /// Made when the map is first shown
         pub(super) map: RefCell<Option<(shumate::SimpleMap, shumate::MarkerLayer)>>,
@@ -167,6 +169,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             self.zoom.set(1);
+            self.favorites.replace(library::favorites());
             self.build();
         }
     }
@@ -603,7 +606,12 @@ mod imp {
             trash.set_action_name(Some("gallery.trash"));
             trash.add_css_class("flat");
             trash.add_css_class("error");
+            let favorite = gtk::Button::new();
+            favorite.set_child(Some(&labelled("glance-heart-symbolic", &gettext("_Favorite"))));
+            favorite.set_action_name(Some("gallery.favorite"));
+            favorite.add_css_class("flat");
             selection_box.set_start_widget(Some(&move_to));
+            selection_box.set_center_widget(Some(&favorite));
             selection_box.set_end_widget(Some(&trash));
             self.selection_bar.set_child(Some(&selection_box));
             self.selection_bar.set_transition_type(gtk::RevealerTransitionType::SlideUp);
@@ -707,6 +715,7 @@ mod imp {
                 .filter(|item| match &source {
                     Source::Library | Source::Albums | Source::Device(_) => true,
                     Source::Videos => item.video,
+                    Source::Favorites => self.favorites.borrow().contains(&item.path),
                     Source::Screenshots(dir) | Source::Album(dir) => item.path.starts_with(dir),
                     Source::Map | Source::Places => item.location.is_some(),
                     Source::Area { row, column, cell } => item
@@ -896,7 +905,7 @@ mod imp {
         }
 
         /// Month titles and rows of tiles for the all-photos list
-        fn fill_rows(&self) {
+        pub(super) fn fill_rows(&self) {
             let Some(rows) = self.rows.borrow().clone() else {
                 return;
             };
@@ -971,6 +980,14 @@ mod imp {
                 badge.set_halign(gtk::Align::Start);
                 badge.set_valign(gtk::Align::End);
                 tile.add_overlay(&badge);
+            }
+            if self.favorites.borrow().contains(&item.path) {
+                let heart = gtk::Image::from_icon_name("glance-heart-filled-symbolic");
+                heart.add_css_class("gallery-heart");
+                heart.set_halign(gtk::Align::End);
+                heart.set_valign(gtk::Align::End);
+                heart.set_can_target(false);
+                tile.add_overlay(&heart);
             }
             let check = gtk::Image::from_icon_name("check-plain-symbolic");
             check.add_css_class("gallery-check");
@@ -1111,7 +1128,7 @@ mod imp {
         /// Sidebar entries: library, videos, screenshots, albums, the
         /// pinned albums and the devices
         pub(super) fn fill_sidebar(&self) {
-            let mut sources = vec![Source::Library, Source::Videos];
+            let mut sources = vec![Source::Library, Source::Favorites, Source::Videos];
             if let Some(dir) = library::screenshots_dir() {
                 sources.push(Source::Screenshots(dir));
             }
@@ -1160,6 +1177,7 @@ mod imp {
             for (index, source) in sources.iter().enumerate() {
                 let (icon, label) = match source {
                     Source::Library => ("glance-library-symbolic", gettext("Library")),
+                    Source::Favorites => ("glance-heart-symbolic", gettext("Favorites")),
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
                     Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
@@ -1288,6 +1306,23 @@ mod imp {
             ));
             actions.add_action(&select_all);
 
+            let favorite = gio::SimpleAction::new("favorite", None);
+            favorite.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| {
+                    let imp = obj.imp();
+                    let selected: Vec<PathBuf> = imp.selection.borrow().iter().cloned().collect();
+                    // All favourites already: unmark them, else mark all
+                    let all = selected.iter().all(|path| imp.favorites.borrow().contains(path));
+                    for path in &selected {
+                        obj.set_favorite(path, !all);
+                    }
+                    imp.leave_selection();
+                }
+            ));
+            actions.add_action(&favorite);
+
             let copy = gio::SimpleAction::new("copy", None);
             copy.connect_activate(glib::clone!(
                 #[weak]
@@ -1412,7 +1447,7 @@ mod imp {
         fn update_selection_title(&self) {
             let count = self.selection.borrow().len();
             if let Some(actions) = self.actions.borrow().as_ref() {
-                for name in ["copy", "trash"] {
+                for name in ["copy", "trash", "favorite"] {
                     if let Some(action) = actions.lookup_action(name).and_downcast::<gio::SimpleAction>() {
                         action.set_enabled(count > 0);
                     }
@@ -1911,6 +1946,25 @@ impl LpGallery {
     /// Calls `open` with the path of a clicked photo or video
     pub fn connect_open(&self, open: impl Fn(&Path) + 'static) {
         self.imp().open.replace(Some(Box::new(open)));
+    }
+
+    pub fn is_favorite(&self, path: &Path) -> bool {
+        self.imp().favorites.borrow().contains(path)
+    }
+
+    /// Marks `path` as a favourite or not, and shows it
+    pub fn set_favorite(&self, path: &Path, favorite: bool) {
+        let imp = self.imp();
+        if favorite {
+            imp.favorites.borrow_mut().insert(path.to_path_buf());
+        } else {
+            imp.favorites.borrow_mut().remove(path);
+        }
+        library::save_favorites(&imp.favorites.borrow());
+        imp.fill_rows();
+        if imp.source.borrow().as_ref() == Some(&Source::Favorites) {
+            imp.refresh();
+        }
     }
 
     /// Scans again after files were moved or deleted

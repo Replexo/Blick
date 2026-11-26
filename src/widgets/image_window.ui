@@ -228,6 +228,14 @@
                     <property name="tooltip-text" translatable="yes">Select Text in Image</property>
                   </object>
                 </child>
+                <child type="end">
+                  <object class="GtkButton" id="favorite_button">
+                    <property name="visible">False</property>
+                    <property name="action-name">win.toggle-favorite</property>
+                    <property name="icon-name">glance-heart-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Favorite</property>
+                  </object>
+                </child>
                 <child>
                   <object class="GtkEventControllerMotion" id="headerbar_events" />
                 </child>

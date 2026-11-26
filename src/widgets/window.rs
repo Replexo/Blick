@@ -101,6 +101,13 @@ mod imp {
             Self::bind_template(klass);
 
             klass.install_action("win.show-gallery", None, |window, _, _| window.show_gallery());
+            klass.install_action("win.toggle-favorite", None, |window, _, _| {
+                if let Some(path) = window.image_view().current_file().and_then(|file| file.path()) {
+                    let gallery = window.imp().gallery.get();
+                    gallery.set_favorite(&path, !gallery.is_favorite(&path));
+                    window.image_window().update_gallery_buttons();
+                }
+            });
             klass.install_action("win.toggle-gallery-sidebar", None, |window, _, _| {
                 window.imp().gallery.toggle_sidebar();
             });
@@ -394,6 +401,10 @@ impl LpWindow {
             imp.stack.add(&image_window);
         }
         image_window.update_gallery_buttons();
+    }
+
+    pub fn gallery(&self) -> crate::widgets::gallery::LpGallery {
+        self.imp().gallery.get()
     }
 
     pub fn viewer_in_gallery(&self) -> bool {

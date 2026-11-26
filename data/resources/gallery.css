@@ -39,6 +39,18 @@
   opacity: 1;
 }
 
+/* Favourites: a small heart, under the check while selecting */
+.gallery .gallery-heart {
+  margin: 6px;
+  color: white;
+  -gtk-icon-size: 14px;
+  filter: drop-shadow(0 0 2px alpha(black, 0.6));
+}
+
+.gallery.selecting .gallery-heart {
+  opacity: 0;
+}
+
 .gallery .gallery-tile.selected .gallery-check {
   color: white;
   border-color: white;

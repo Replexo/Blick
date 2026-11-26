@@ -188,6 +188,33 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
     items
 }
 
+fn favorites_path() -> PathBuf {
+    glib::user_data_dir().join("blick").join("favorites")
+}
+
+/// Favourite photos and videos, one path per line
+pub fn favorites() -> std::collections::HashSet<PathBuf> {
+    std::fs::read_to_string(favorites_path())
+        .map(|text| text.lines().filter(|line| !line.is_empty()).map(PathBuf::from).collect())
+        .unwrap_or_default()
+}
+
+pub fn save_favorites(favorites: &std::collections::HashSet<PathBuf>) {
+    let path = favorites_path();
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let text: String = favorites
+        .iter()
+        .filter_map(|path| path.to_str())
+        .map(|path| format!("{path}\n"))
+        .collect();
+    let temp = path.with_extension("new");
+    if std::fs::write(&temp, text).is_ok() {
+        let _ = std::fs::rename(temp, path);
+    }
+}
+
 /// The folder screenshots are saved to, in the user's language
 pub fn screenshots_dir() -> Option<PathBuf> {
     let pictures = glib::user_special_dir(glib::UserDirectory::Pictures)?;
