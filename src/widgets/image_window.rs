@@ -1075,6 +1075,10 @@ impl LpImageWindow {
                 .zip(imp.image_view.current_file().and_then(|file| file.path()))
                 .is_some_and(|(window, path)| window.gallery().is_favorite(&path));
         imp.favorite_button.set_visible(in_gallery);
+        // Later, as this also runs while the window is still being built
+        if let Some(window) = self.root().and_downcast::<crate::widgets::LpWindow>() {
+            glib::idle_add_local_once(move || window.update_media_actions());
+        }
         imp.favorite_button.set_icon_name(if favorite {
             "glance-heart-filled-symbolic"
         } else {

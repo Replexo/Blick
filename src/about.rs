@@ -57,6 +57,13 @@ pub async fn dialog() -> adw::AboutDialog {
         gtk::License::MitX11,
         None,
     );
+    dialog.add_credit_section(Some("Place Names"), &["GeoNames https://www.geonames.org/"]);
+    dialog.add_legal_section(
+        "GeoNames",
+        Some("Place names from GeoNames, licensed under CC BY 4.0"),
+        gtk::License::Custom,
+        Some("<a href=\"https://creativecommons.org/licenses/by/4.0/\">Creative Commons Attribution 4.0</a>"),
+    );
     dialog.add_credit_section(
         Some("Based on Loupe by"),
         &[

@@ -44,6 +44,16 @@
         <attribute name="label" translatable="yes">_Print…</attribute>
         <attribute name="action">win.print</attribute>
       </item>
+      <item>
+        <attribute name="label" translatable="yes">Play _Motion Photo</attribute>
+        <attribute name="action">win.play-motion</attribute>
+        <attribute name="hidden-when">action-disabled</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Save _Frame</attribute>
+        <attribute name="action">win.save-frame</attribute>
+        <attribute name="hidden-when">action-disabled</attribute>
+      </item>
     </section>
     <section>
       <attribute name="label" translatable="yes">Rotate</attribute>

@@ -111,3 +111,17 @@
   font-size: 0.8em;
   font-weight: bold;
 }
+
+/* The month at the top of the grid, while scrolling */
+.gallery .date-bubble {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: alpha(black, 0.65);
+  color: white;
+  font-weight: bold;
+  transition: opacity 200ms;
+}
+
+.gallery .gallery-preview {
+  border-radius: 4px;
+}

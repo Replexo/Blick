@@ -71,6 +71,8 @@ enum Source {
     Places,
     /// Photos taken in one square of `cell` degrees
     Area { row: i64, column: i64, cell: f64 },
+    /// Photos taken in and around one town
+    Place(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -101,6 +103,9 @@ fn month_title(year: i32, month: u32) -> String {
         .map(|title| title.to_string())
         .unwrap_or_else(|| format!("{month}/{year}"))
 }
+
+/// Start of the text dragged with selected photos
+const ITEMS_PREFIX: &str = "blick-items:\n";
 
 /// Called with the path of a clicked photo or video
 type OpenCallback = Box<dyn Fn(&Path)>;
@@ -138,6 +143,7 @@ mod imp {
         pub(super) page_title: gtk::Label,
         pub(super) zoom_box: gtk::Box,
         pub(super) new_album_button: gtk::Button,
+        pub(super) import_button: gtk::Button,
         pub(super) search_bar: gtk::SearchBar,
         pub(super) search: gtk::SearchEntry,
 
@@ -146,6 +152,11 @@ mod imp {
         pub(super) search_button: gtk::ToggleButton,
         pub(super) select_all_button: gtk::Button,
         pub(super) actions: RefCell<Option<gio::SimpleActionGroup>>,
+        pub(super) sort_button: RefCell<Option<gtk::MenuButton>>,
+        pub(super) date_bubble: gtk::Label,
+        pub(super) bubble_timeout: RefCell<Option<glib::SourceId>>,
+        /// When each shown item was taken, for the date bubble
+        pub(super) dates: RefCell<HashMap<PathBuf, i64>>,
         pub(super) selection: RefCell<HashSet<PathBuf>>,
         pub(super) selection_bar: gtk::Revealer,
         pub(super) selection_title: gtk::Label,
@@ -159,6 +170,8 @@ mod imp {
         pub(super) hidden_unlocked: Cell<bool>,
         pub(super) trash: RefCell<Vec<library::Trashed>>,
         pub(super) duplicates: RefCell<Vec<Vec<Item>>>,
+        /// Town each photo with a location was taken in
+        pub(super) place_names: RefCell<HashMap<PathBuf, String>>,
         pub(super) bar_stack: gtk::Stack,
 
         /// Made when the map is first shown
@@ -244,11 +257,24 @@ mod imp {
                 obj,
                 #[upgrade_or]
                 false,
-                move |_, value, _, _| {
-                    let Ok(path) = value.get::<String>() else {
+                move |_, value, _, y| {
+                    let Ok(text) = value.get::<String>() else {
                         return false;
                     };
-                    obj.imp().pin(&path, true);
+                    let imp = obj.imp();
+                    // Photos dropped on an album go into it
+                    if text.starts_with(ITEMS_PREFIX) {
+                        let source = imp
+                            .sidebar
+                            .row_at_y(y as i32)
+                            .and_then(|row| imp.sources.borrow().get(row.index() as usize).cloned());
+                        if let Some(Source::Album(album)) = source {
+                            imp.move_selection(album);
+                            return true;
+                        }
+                        return false;
+                    }
+                    imp.pin(&text, true);
                     true
                 }
             ));
@@ -356,7 +382,26 @@ mod imp {
             let sort_button = gtk::MenuButton::new();
             sort_button.set_icon_name("glance-sort-symbolic");
             sort_button.set_tooltip_text(Some(&gettext("Sort")));
-            sort_button.set_menu_model(Some(&sort_section));
+            sort_button.set_create_popup_func(glib::clone!(
+                #[weak]
+                obj,
+                #[strong]
+                sort_section,
+                move |button| {
+                    // Albums sort their own way
+                    let albums = obj.imp().source.borrow().as_ref() == Some(&Source::Albums);
+                    if albums {
+                        let menu = gio::Menu::new();
+                        menu.append(Some(&gettext("_Name")), Some("gallery.album-sort::name"));
+                        menu.append(Some(&gettext("_Newest Photo")), Some("gallery.album-sort::newest"));
+                        menu.append(Some(&gettext("_Most Items")), Some("gallery.album-sort::count"));
+                        button.set_menu_model(Some(&menu));
+                    } else {
+                        button.set_menu_model(Some(&sort_section));
+                    }
+                }
+            ));
+            self.sort_button.replace(Some(sort_button.clone()));
             self.install_actions();
             // Escape ends selecting
             let escape = gtk::EventControllerKey::new();
@@ -430,6 +475,16 @@ mod imp {
             self.new_album_button.set_tooltip_text(Some(&gettext("New Album")));
             self.new_album_button.set_action_name(Some("gallery.new-album"));
             self.new_album_button.set_visible(false);
+            self.import_button.set_child(Some(&{
+                let content = adw::ButtonContent::new();
+                content.set_icon_name("glance-import-symbolic");
+                content.set_label(&gettext("_Import"));
+                content.set_use_underline(true);
+                content
+            }));
+            self.import_button.set_action_name(Some("gallery.import"));
+            self.import_button.add_css_class("suggested-action");
+            self.import_button.set_visible(false);
 
             self.zoom_box.append(&zoom);
             self.selection_title.add_css_class("heading");
@@ -451,11 +506,9 @@ mod imp {
             header.pack_end(&menu_button);
             header.pack_end(&self.select_button);
             header.pack_end(&sort_button);
-            self.select_button
-                .bind_property("visible", &sort_button, "visible")
-                .sync_create()
-                .build();
+
             header.pack_end(&self.new_album_button);
+            header.pack_end(&self.import_button);
 
             // Years and months as cards
             for flow in [&self.years, &self.months] {
@@ -515,8 +568,25 @@ mod imp {
             self.scroller.set_halign(gtk::Align::End);
             self.scroller.set_valign(gtk::Align::Center);
             all_scroll.set_hexpand(true);
+            // The month at the top, while scrolling
+            self.date_bubble.add_css_class("date-bubble");
+            self.date_bubble.set_halign(gtk::Align::End);
+            self.date_bubble.set_valign(gtk::Align::Start);
+            self.date_bubble.set_margin_top(12);
+            self.date_bubble.set_margin_end(18);
+            self.date_bubble.set_can_target(false);
+            self.date_bubble.set_opacity(0.);
+            let bubble_overlay = gtk::Overlay::new();
+            bubble_overlay.set_child(Some(&all_scroll));
+            bubble_overlay.add_overlay(&self.date_bubble);
+            bubble_overlay.set_hexpand(true);
+            all_scroll.vadjustment().connect_value_changed(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().show_date_bubble()
+            ));
             let all = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            all.append(&all_scroll);
+            all.append(&bubble_overlay);
             all.append(&self.scroller);
 
             let empty = adw::StatusPage::new();
@@ -786,6 +856,7 @@ mod imp {
                     Source::Area { row, column, cell } => item
                         .location
                         .is_some_and(|location| cell_of(location, *cell) == (*row, *column)),
+                    Source::Place(name) => self.place_names.borrow().get(&item.path) == Some(name),
                 })
                 .filter(|item| query.is_empty() || matches_search(item, &query))
                 .cloned()
@@ -803,6 +874,7 @@ mod imp {
         pub(super) fn refresh(&self) {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             self.new_album_button.set_visible(source == Source::Albums);
+            self.import_button.set_visible(matches!(source, Source::Device(_)));
             if source == Source::Map {
                 self.fill_map();
             } else if source == Source::Places {
@@ -832,6 +904,9 @@ mod imp {
             self.zoom_box.set_visible(page.is_none() && !selecting);
             self.select_all_button.set_visible(page.is_none() && selecting);
             self.select_button.set_visible(page.is_none());
+            if let Some(sort) = self.sort_button.borrow().as_ref() {
+                sort.set_visible(page.is_none() || source == Source::Albums);
+            }
             self.title_stack.set_visible_child_name(if selecting {
                 "selection"
             } else if page.is_some() {
@@ -1009,6 +1084,8 @@ mod imp {
                 return;
             }
             let shown = self.shown();
+            self.dates
+                .replace(shown.iter().map(|item| (item.path.clone(), item.date)).collect());
             let mut start = 0;
             while start < shown.len() {
                 let (year, month) = year_month(shown[start].date);
@@ -1072,11 +1149,33 @@ mod imp {
             }
             tile.set_child(Some(&picture));
             if item.video {
-                let badge = gtk::Image::from_icon_name("glance-play-symbolic");
+                let badge = gtk::Box::new(gtk::Orientation::Horizontal, 3);
+                badge.append(&gtk::Image::from_icon_name("glance-play-symbolic"));
+                if let Some(seconds) = item.duration {
+                    let length = gtk::Label::new(Some(&format!("{}:{:02}", seconds / 60, seconds % 60)));
+                    length.add_css_class("numeric");
+                    badge.append(&length);
+                }
                 badge.add_css_class("gallery-badge");
                 badge.set_halign(gtk::Align::Start);
                 badge.set_valign(gtk::Align::End);
+                badge.set_can_target(false);
                 tile.add_overlay(&badge);
+
+                // A short silent preview while the pointer rests on it
+                let hover = gtk::EventControllerMotion::new();
+                let path = item.path.clone();
+                hover.connect_enter(glib::clone!(
+                    #[weak]
+                    tile,
+                    move |_, _, _| start_preview(&tile, &path)
+                ));
+                hover.connect_leave(glib::clone!(
+                    #[weak]
+                    tile,
+                    move |_| stop_preview(&tile)
+                ));
+                tile.add_controller(hover);
             }
             if self.favorites.borrow().contains(&item.path) {
                 let heart = gtk::Image::from_icon_name("glance-heart-filled-symbolic");
@@ -1149,6 +1248,34 @@ mod imp {
             ));
             tile.add_controller(long_press);
 
+            // Selected tiles are dragged onto an album
+            let drag = gtk::DragSource::new();
+            drag.set_actions(gdk::DragAction::COPY);
+            drag.connect_prepare(glib::clone!(
+                #[weak]
+                obj,
+                #[weak]
+                tile,
+                #[upgrade_or]
+                None,
+                move |_, _, _| {
+                    let imp = obj.imp();
+                    if imp.drag_selecting.get() || !tile.has_css_class("selected") {
+                        return None;
+                    }
+                    let paths: Vec<String> = imp
+                        .selection
+                        .borrow()
+                        .iter()
+                        .map(|path| path.to_string_lossy().to_string())
+                        .collect();
+                    Some(gdk::ContentProvider::for_value(
+                        &format!("{ITEMS_PREFIX}{}", paths.join("\n")).to_value(),
+                    ))
+                }
+            ));
+            tile.add_controller(drag);
+
             let keys = gtk::EventControllerKey::new();
             keys.connect_key_pressed(glib::clone!(
                 #[weak]
@@ -1167,6 +1294,45 @@ mod imp {
             ));
             tile.add_controller(keys);
             tile
+        }
+
+        /// Shows the month of the top row for a moment
+        fn show_date_bubble(&self) {
+            let Some(list) = self.list.borrow().clone() else {
+                return;
+            };
+            let mut widget = list.pick(list.width() as f64 / 2., 24., gtk::PickFlags::DEFAULT);
+            let mut date = None;
+            while let Some(current) = widget {
+                if current.has_css_class("gallery-tile") {
+                    date = self.dates.borrow().get(Path::new(current.widget_name().as_str())).copied();
+                    break;
+                }
+                widget = current.parent();
+            }
+            let Some(date) = date else {
+                return;
+            };
+            let (year, month) = year_month(date);
+            self.date_bubble.set_label(&month_title(year, month));
+            self.date_bubble.set_opacity(1.);
+            if let Some(source) = self.bubble_timeout.take() {
+                source.remove();
+            }
+            let obj = self.obj();
+            let source = glib::timeout_add_local_once(
+                std::time::Duration::from_millis(1200),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move || {
+                        let imp = obj.imp();
+                        imp.bubble_timeout.take();
+                        imp.date_bubble.set_opacity(0.);
+                    }
+                ),
+            );
+            self.bubble_timeout.replace(Some(source));
         }
 
         /// One button per year, to jump there
@@ -1313,7 +1479,7 @@ mod imp {
                     Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
                     Source::Map => ("glance-map-symbolic", gettext("Map")),
                     Source::Places => ("glance-places-symbolic", gettext("Places")),
-                    Source::Area { .. } => ("glance-places-symbolic", gettext("Places")),
+                    Source::Area { .. } | Source::Place(_) => ("glance-places-symbolic", gettext("Places")),
                     Source::Album(dir) => ("glance-folder-symbolic", file_name(dir)),
                     Source::Device(path) => device_icons
                         .get(path)
@@ -1516,6 +1682,102 @@ mod imp {
             ));
             actions.add_action(&copy_to);
 
+            let album_sort = gio::SimpleAction::new_stateful(
+                "album-sort",
+                Some(glib::VariantTy::STRING),
+                &settings().string("album-sort").to_variant(),
+            );
+            album_sort.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |action, target| {
+                    if let Some(order) = target.and_then(|x| x.get::<String>()) {
+                        let _ = settings().set_string("album-sort", &order);
+                        action.set_state(&order.to_variant());
+                        obj.imp().fill_albums();
+                    }
+                }
+            ));
+            actions.add_action(&album_sort);
+
+            let rename_album = gio::SimpleAction::new("rename-album", Some(glib::VariantTy::STRING));
+            rename_album.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, target| {
+                    if let Some(album) = target.and_then(|x| x.get::<String>()) {
+                        obj.imp().rename_album(PathBuf::from(album));
+                    }
+                }
+            ));
+            actions.add_action(&rename_album);
+
+            let delete_album = gio::SimpleAction::new("delete-album", Some(glib::VariantTy::STRING));
+            delete_album.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, target| {
+                    if let Some(album) = target.and_then(|x| x.get::<String>()) {
+                        obj.imp().delete_album(PathBuf::from(album));
+                    }
+                }
+            ));
+            actions.add_action(&delete_album);
+
+            let set_cover = gio::SimpleAction::new("set-cover", None);
+            set_cover.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| {
+                    let imp = obj.imp();
+                    let source = imp.source.borrow().clone();
+                    let photo = imp.selection.borrow().iter().next().cloned();
+                    if let (Some(Source::Album(album)), Some(photo)) = (source, photo) {
+                        let mut covers = library::covers();
+                        covers.insert(album, photo);
+                        library::save_covers(&covers);
+                        imp.leave_selection();
+                        imp.toast(&gettext("Album cover changed"));
+                    }
+                }
+            ));
+            actions.add_action(&set_cover);
+
+            let rotate = gio::SimpleAction::new("rotate", Some(glib::VariantTy::STRING));
+            rotate.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, target| {
+                    let right = target.and_then(|x| x.get::<String>()).as_deref() == Some("right");
+                    obj.imp().rotate_selection(right);
+                }
+            ));
+            actions.add_action(&rotate);
+
+            let rename = gio::SimpleAction::new("rename", None);
+            rename.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| obj.imp().rename_selection()
+            ));
+            actions.add_action(&rename);
+
+            let export = gio::SimpleAction::new("export", None);
+            export.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| obj.imp().export_selection()
+            ));
+            actions.add_action(&export);
+
+            let import = gio::SimpleAction::new("import", None);
+            import.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| obj.imp().import_device()
+            ));
+            actions.add_action(&import);
+
             let restore = gio::SimpleAction::new("restore", None);
             restore.connect_activate(glib::clone!(
                 #[weak]
@@ -1668,7 +1930,18 @@ mod imp {
         fn update_selection_title(&self) {
             let count = self.selection.borrow().len();
             if let Some(actions) = self.actions.borrow().as_ref() {
-                for name in ["copy", "trash", "favorite", "archive", "hide", "restore", "delete-forever"] {
+                for name in [
+                    "copy",
+                    "trash",
+                    "favorite",
+                    "archive",
+                    "hide",
+                    "restore",
+                    "delete-forever",
+                    "rotate",
+                    "rename",
+                    "export",
+                ] {
                     if let Some(action) = actions.lookup_action(name).and_downcast::<gio::SimpleAction>() {
                         action.set_enabled(count > 0);
                     }
@@ -1806,6 +2079,9 @@ mod imp {
             );
             menu.append_section(None, &section);
             let section = gio::Menu::new();
+            if matches!(source, Source::Album(_)) {
+                section.append(Some(&gettext("Use as Album C_over")), Some("gallery.set-cover"));
+            }
             section.append(Some(&gettext("_Rename…")), Some("gallery.rename"));
             section.append(Some(&gettext("Rotate _Left")), Some("gallery.rotate::left"));
             section.append(Some(&gettext("Rotate _Right")), Some("gallery.rotate::right"));
@@ -1918,6 +2194,307 @@ mod imp {
                         }
                         imp.leave_selection();
                         imp.show_source(Source::Trash);
+                    }
+                ),
+            );
+            dialog.present(Some(&*obj));
+        }
+
+        fn selected_photos(&self) -> Vec<PathBuf> {
+            let items = self.items.borrow().clone();
+            let selected = self.selection.borrow();
+            items
+                .iter()
+                .filter(|item| !item.video && selected.contains(&item.path))
+                .map(|item| item.path.clone())
+                .collect()
+        }
+
+        /// Turns the selected photos a quarter turn, keeping their format
+        fn rotate_selection(&self, right: bool) {
+            let paths = self.selected_photos();
+            let obj = self.obj();
+            glib::spawn_future_local(glib::clone!(
+                #[weak]
+                obj,
+                async move {
+                    let rotation = if right {
+                        gufo::common::orientation::Rotation::_270
+                    } else {
+                        gufo::common::orientation::Rotation::_90
+                    };
+                    let mut done = 0;
+                    for path in &paths {
+                        let operations = glycin::Operations::new(vec![glycin::Operation::Rotate(rotation)]);
+                        let Ok(bytes) = crate::editing::render::render(
+                            gio::File::for_path(path),
+                            Some(operations),
+                            Default::default(),
+                            None,
+                            &gio::Cancellable::new(),
+                        )
+                        .await
+                        else {
+                            continue;
+                        };
+                        let temp = path.with_extension("blick-rotate");
+                        if std::fs::write(&temp, bytes).is_ok() && std::fs::rename(&temp, path).is_ok() {
+                            obj.imp().thumbnails.forget(path);
+                            done += 1;
+                        }
+                    }
+                    let imp = obj.imp();
+                    imp.leave_selection();
+                    imp.toast(&ngettext("Rotated {} photo", "Rotated {} photos", done)
+                        .replace("{}", &done.to_string()));
+                    imp.fill_rows();
+                    obj.rescan();
+                }
+            ));
+        }
+
+        /// Renames the selection to one name, numbered in date order
+        fn rename_selection(&self) {
+            let obj = self.obj();
+            let items = self.items.borrow().clone();
+            let selected = self.selection.borrow().clone();
+            let mut paths: Vec<(i64, PathBuf)> = items
+                .iter()
+                .filter(|item| selected.contains(&item.path))
+                .map(|item| (item.date, item.path.clone()))
+                .collect();
+            paths.sort();
+            let entry = gtk::Entry::new();
+            entry.set_activates_default(true);
+            if let [(_, path)] = paths.as_slice() {
+                entry.set_text(&path.file_stem().unwrap_or_default().to_string_lossy());
+            } else {
+                entry.set_placeholder_text(Some(&gettext("Name, numbered from 1")));
+            }
+            let dialog = adw::AlertDialog::new(
+                Some(&ngettext("Rename {} Item", "Rename {} Items", paths.len() as u32)
+                    .replace("{}", &paths.len().to_string())),
+                None,
+            );
+            dialog.add_response("cancel", &gettext("_Cancel"));
+            dialog.add_response("rename", &gettext("_Rename"));
+            dialog.set_response_appearance("rename", adw::ResponseAppearance::Suggested);
+            dialog.set_default_response(Some("rename"));
+            dialog.set_close_response("cancel");
+            dialog.set_extra_child(Some(&entry));
+            dialog.connect_response(
+                Some("rename"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    #[weak]
+                    entry,
+                    move |_, _| {
+                        let name = entry.text().trim().to_string();
+                        if name.is_empty() || name.contains('/') {
+                            return;
+                        }
+                        let imp = obj.imp();
+                        let single = paths.len() == 1;
+                        for (n, (_, path)) in paths.iter().enumerate() {
+                            let extension = path
+                                .extension()
+                                .map(|x| format!(".{}", x.to_string_lossy()))
+                                .unwrap_or_default();
+                            let new_name = if single {
+                                format!("{name}{extension}")
+                            } else {
+                                format!("{name} {}{extension}", n + 1)
+                            };
+                            let Some(dir) = path.parent() else {
+                                continue;
+                            };
+                            let target = free_target(Path::new(&new_name), dir);
+                            if std::fs::rename(path, &target).is_ok() {
+                                // Favourites and the rest follow the new name
+                                for (list, name) in [
+                                    (&imp.favorites, "favorites"),
+                                    (&imp.archived, "archive"),
+                                    (&imp.hidden, "hidden"),
+                                ] {
+                                    let mut list = list.borrow_mut();
+                                    if list.remove(path) {
+                                        list.insert(target.clone());
+                                        library::save_marked(name, &list);
+                                    }
+                                }
+                            }
+                        }
+                        imp.leave_selection();
+                        obj.rescan();
+                    }
+                ),
+            );
+            dialog.present(Some(&*obj));
+        }
+
+        /// Saves copies of the selected photos, smaller if wanted, to a folder
+        fn export_selection(&self) {
+            let paths = self.selected_photos();
+            if paths.is_empty() {
+                return;
+            }
+            let obj = self.obj();
+            let sizes = gtk::DropDown::from_strings(&[
+                &gettext("Original Size"),
+                &gettext("Large (2560 pixels)"),
+                &gettext("Medium (1280 pixels)"),
+                &gettext("Small (640 pixels)"),
+            ]);
+            let dialog = adw::AlertDialog::new(
+                Some(&ngettext("Export {} Photo", "Export {} Photos", paths.len() as u32)
+                    .replace("{}", &paths.len().to_string())),
+                Some(&gettext("Copies are saved to a folder you choose")),
+            );
+            dialog.set_extra_child(Some(&sizes));
+            dialog.add_response("cancel", &gettext("_Cancel"));
+            dialog.add_response("export", &gettext("_Choose Folder…"));
+            dialog.set_response_appearance("export", adw::ResponseAppearance::Suggested);
+            dialog.set_default_response(Some("export"));
+            dialog.set_close_response("cancel");
+            dialog.connect_response(
+                Some("export"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    #[weak]
+                    sizes,
+                    move |_, _| {
+                        let longest = [None, Some(2560.), Some(1280.), Some(640.)]
+                            .get(sizes.selected() as usize)
+                            .copied()
+                            .flatten();
+                        let chooser = gtk::FileDialog::new();
+                        let window = obj.root().and_downcast::<gtk::Window>();
+                        let paths = paths.clone();
+                        chooser.select_folder(
+                            window.as_ref(),
+                            gio::Cancellable::NONE,
+                            glib::clone!(
+                                #[weak]
+                                obj,
+                                move |result| {
+                                    let Some(folder) = result.ok().and_then(|x| x.path()) else {
+                                        return;
+                                    };
+                                    glib::spawn_future_local(glib::clone!(
+                                        #[weak]
+                                        obj,
+                                        async move {
+                                            let done = export(&paths, &folder, longest).await;
+                                            let imp = obj.imp();
+                                            imp.leave_selection();
+                                            imp.toast(
+                                                &ngettext("Exported {} photo", "Exported {} photos", done)
+                                                    .replace("{}", &done.to_string()),
+                                            );
+                                        }
+                                    ));
+                                }
+                            ),
+                        );
+                    }
+                ),
+            );
+            dialog.present(Some(&*obj));
+        }
+
+        /// Copies what is new on the camera, phone or card into the library
+        fn import_device(&self) {
+            let Some(Source::Device(root)) = self.source.borrow().clone() else {
+                return;
+            };
+            let known: HashSet<(String, u64)> = self
+                .items
+                .borrow()
+                .iter()
+                .filter_map(|item| {
+                    let size = std::fs::metadata(&item.path).ok()?.len();
+                    Some((file_name(&item.path), size))
+                })
+                .collect();
+            let new: Vec<PathBuf> = self
+                .device_items
+                .borrow()
+                .get(&root)
+                .map(|items| {
+                    items
+                        .iter()
+                        .filter(|item| {
+                            let size = std::fs::metadata(&item.path).map_or(0, |m| m.len());
+                            !known.contains(&(file_name(&item.path), size))
+                        })
+                        .map(|item| item.path.clone())
+                        .collect()
+                })
+                .unwrap_or_default();
+            if new.is_empty() {
+                self.toast(&gettext("Everything on this device is imported already"));
+                return;
+            }
+            let Some(library_root) = library::roots().into_iter().next() else {
+                return;
+            };
+            let obj = self.obj();
+            let remove = gtk::CheckButton::with_label(&gettext("Delete from the device after importing"));
+            let dialog = adw::AlertDialog::new(
+                Some(&ngettext("Import {} New Item?", "Import {} New Items?", new.len() as u32)
+                    .replace("{}", &new.len().to_string())),
+                Some(&gettext("They are copied into a new folder in your library")),
+            );
+            dialog.set_extra_child(Some(&remove));
+            dialog.add_response("cancel", &gettext("_Cancel"));
+            dialog.add_response("import", &gettext("_Import"));
+            dialog.set_response_appearance("import", adw::ResponseAppearance::Suggested);
+            dialog.set_default_response(Some("import"));
+            dialog.set_close_response("cancel");
+            dialog.connect_response(
+                Some("import"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    #[weak]
+                    remove,
+                    move |_, _| {
+                        let remove = remove.is_active();
+                        let today = glib::DateTime::now_local()
+                            .ok()
+                            .and_then(|now| now.format("%Y-%m-%d").ok())
+                            .map(|x| x.to_string())
+                            .unwrap_or_default();
+                        let target = library_root.join(gettext("Imported")).join(today);
+                        let new = new.clone();
+                        obj.imp().toast(&gettext("Importing…"));
+                        glib::spawn_future_local(glib::clone!(
+                            #[weak]
+                            obj,
+                            async move {
+                                let done = gio::spawn_blocking(move || {
+                                    let _ = std::fs::create_dir_all(&target);
+                                    new.iter()
+                                        .filter(|path| {
+                                            let copied = copy_into(path, &target).is_ok();
+                                            if copied && remove {
+                                                let _ = std::fs::remove_file(path);
+                                            }
+                                            copied
+                                        })
+                                        .count()
+                                })
+                                .await
+                                .unwrap_or(0);
+                                let imp = obj.imp();
+                                imp.toast(&ngettext("Imported {} item", "Imported {} items", done as u32)
+                                    .replace("{}", &done.to_string()));
+                                imp.device_items.borrow_mut().clear();
+                                obj.rescan();
+                            }
+                        ));
                     }
                 ),
             );
@@ -2066,9 +2643,32 @@ mod imp {
             self.albums.remove_all();
             let obj = self.obj();
             let items = self.items.borrow().clone();
-            for album in library::albums() {
-                let inside: Vec<&Item> = items.iter().filter(|item| item.path.starts_with(&album)).collect();
-                let card = self.card(inside.first().copied(), &file_name(&album), inside.len(), 184);
+            let hidden = self.hidden.borrow().clone();
+            let covers = library::covers();
+            let mut albums: Vec<(PathBuf, Vec<&Item>)> = library::albums()
+                .into_iter()
+                .map(|album| {
+                    let inside = items
+                        .iter()
+                        .filter(|item| item.path.starts_with(&album) && !hidden.contains(&item.path))
+                        .collect();
+                    (album, inside)
+                })
+                .collect();
+            match settings().string("album-sort").as_str() {
+                "newest" => albums.sort_by_key(|(_, inside)| {
+                    std::cmp::Reverse(inside.first().map_or(0, |item| item.date))
+                }),
+                "count" => albums.sort_by_key(|(_, inside)| std::cmp::Reverse(inside.len())),
+                _ => {}
+            }
+            for (album, inside) in albums {
+                let cover = covers
+                    .get(&album)
+                    .and_then(|path| inside.iter().find(|item| &item.path == path))
+                    .or(inside.first())
+                    .copied();
+                let card = self.card(cover, &file_name(&album), inside.len(), 184);
                 let target = album.clone();
                 on_click(&card, glib::clone!(
                     #[weak]
@@ -2081,9 +2681,135 @@ mod imp {
                     &album.to_string_lossy().to_string().to_value(),
                 )));
                 card.add_controller(drag);
+                // Selected photos dropped on the album go into it
+                let drop = gtk::DropTarget::new(String::static_type(), gdk::DragAction::COPY);
+                let target = album.clone();
+                drop.connect_drop(glib::clone!(
+                    #[weak]
+                    obj,
+                    #[upgrade_or]
+                    false,
+                    move |_, value, _, _| {
+                        if value.get::<String>().is_ok_and(|text| text.starts_with(ITEMS_PREFIX)) {
+                            obj.imp().move_selection(target.clone());
+                            return true;
+                        }
+                        false
+                    }
+                ));
+                card.add_controller(drop);
+                // Rename or delete from its menu
+                let menu = gio::Menu::new();
+                let name = album.to_string_lossy().to_variant();
+                menu.append(
+                    Some(&gettext("_Rename…")),
+                    Some(&gio::Action::print_detailed_name("gallery.rename-album", Some(&name))),
+                );
+                menu.append(
+                    Some(&gettext("_Delete Album")),
+                    Some(&gio::Action::print_detailed_name("gallery.delete-album", Some(&name))),
+                );
+                let popover = gtk::PopoverMenu::from_model(Some(&menu));
+                popover.set_parent(&card);
+                popover.set_has_arrow(false);
+                let click = gtk::GestureClick::new();
+                click.set_button(gdk::BUTTON_SECONDARY);
+                click.connect_pressed(move |_, _, x, y| {
+                    popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+                    popover.popup();
+                });
+                card.add_controller(click);
                 card.set_tooltip_text(Some(&gettext("Drag to the sidebar to pin it")));
                 self.albums.append(&card);
             }
+        }
+
+        fn rename_album(&self, album: PathBuf) {
+            let obj = self.obj();
+            let entry = gtk::Entry::new();
+            entry.set_text(&file_name(&album));
+            entry.set_activates_default(true);
+            let dialog = adw::AlertDialog::new(Some(&gettext("Rename Album")), None);
+            dialog.add_response("cancel", &gettext("_Cancel"));
+            dialog.add_response("rename", &gettext("_Rename"));
+            dialog.set_response_appearance("rename", adw::ResponseAppearance::Suggested);
+            dialog.set_default_response(Some("rename"));
+            dialog.set_close_response("cancel");
+            dialog.set_extra_child(Some(&entry));
+            dialog.connect_response(
+                Some("rename"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    #[weak]
+                    entry,
+                    move |_, _| {
+                        let name = entry.text();
+                        let name = name.trim();
+                        if name.is_empty() || name.contains('/') || name.starts_with('.') {
+                            return;
+                        }
+                        let Some(parent) = album.parent() else {
+                            return;
+                        };
+                        let target = parent.join(name);
+                        let imp = obj.imp();
+                        if target.exists() || std::fs::rename(&album, &target).is_err() {
+                            imp.toast(&gettext("Could not rename the album"));
+                            return;
+                        }
+                        // Pins and covers follow the new name
+                        let old = album.to_string_lossy().to_string();
+                        if settings().strv("pinned-albums").iter().any(|x| x.as_str() == old) {
+                            imp.pin(&old, false);
+                            imp.pin(&target.to_string_lossy(), true);
+                        }
+                        obj.rescan();
+                        imp.fill_albums();
+                    }
+                ),
+            );
+            dialog.present(Some(&*obj));
+        }
+
+        /// Asks, then moves the album and everything in it to the trash
+        fn delete_album(&self, album: PathBuf) {
+            let obj = self.obj();
+            let dialog = adw::AlertDialog::new(
+                Some(&gettext("Delete Album?")),
+                Some(&gettext("The album's folder and everything in it go to the trash")),
+            );
+            dialog.add_response("cancel", &gettext("_Cancel"));
+            dialog.add_response("delete", &gettext("_Delete"));
+            dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
+            dialog.set_close_response("cancel");
+            dialog.connect_response(
+                Some("delete"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| {
+                        let file = gio::File::for_path(&album);
+                        glib::spawn_future_local(glib::clone!(
+                            #[weak]
+                            obj,
+                            #[strong]
+                            album,
+                            async move {
+                                let imp = obj.imp();
+                                if file.trash_future(glib::Priority::DEFAULT).await.is_err() {
+                                    imp.toast(&gettext("Could not delete the album"));
+                                    return;
+                                }
+                                imp.pin(&album.to_string_lossy(), false);
+                                obj.rescan();
+                                imp.fill_albums();
+                            }
+                        ));
+                    }
+                ),
+            );
+            dialog.present(Some(&*obj));
         }
 
         /// Pins `path` to the sidebar, or unpins it
@@ -2191,29 +2917,58 @@ mod imp {
             }
         }
 
-        /// Cards for the areas photos were taken in, the largest first
+        /// Cards for the towns photos were taken in, the most photos first;
+        /// the towns are looked up once, away from the main thread
         fn fill_places(&self) {
             self.places.remove_all();
             let obj = self.obj();
             let items = self.shown();
-            // Squares of about 25 km
-            let cell = 0.25;
-            let mut places = clusters(&items, cell);
-            places.sort_by_key(|(_, _, list)| std::cmp::Reverse(list.len()));
-            for (lat, lon, list) in places {
-                let title = format!(
-                    "{:.2}° {}, {:.2}° {}",
-                    lat.abs(),
-                    if lat >= 0. { gettext("N") } else { gettext("S") },
-                    lon.abs(),
-                    if lon >= 0. { gettext("E") } else { gettext("W") },
-                );
-                let card = self.card(Some(list[0]), &title, list.len(), 184);
-                let (row, column) = cell_of((lat, lon), cell);
+            let missing: Vec<(PathBuf, (f64, f64))> = items
+                .iter()
+                .filter(|item| !self.place_names.borrow().contains_key(&item.path))
+                .filter_map(|item| Some((item.path.clone(), item.location?)))
+                .collect();
+            if !missing.is_empty() {
+                glib::spawn_future_local(glib::clone!(
+                    #[weak]
+                    obj,
+                    async move {
+                        let found = gio::spawn_blocking(move || {
+                            missing
+                                .into_iter()
+                                .map(|(path, location)| {
+                                    let name = library::place_name(location).unwrap_or_else(|| {
+                                        format!("{:.1}°, {:.1}°", location.0, location.1)
+                                    });
+                                    (path, name)
+                                })
+                                .collect::<Vec<_>>()
+                        })
+                        .await
+                        .unwrap_or_default();
+                        let imp = obj.imp();
+                        imp.place_names.borrow_mut().extend(found);
+                        if imp.source.borrow().as_ref() == Some(&Source::Places) {
+                            imp.fill_places();
+                        }
+                    }
+                ));
+                return;
+            }
+            let mut places: HashMap<String, Vec<&Item>> = HashMap::new();
+            for item in &items {
+                if let Some(name) = self.place_names.borrow().get(&item.path) {
+                    places.entry(name.clone()).or_default().push(item);
+                }
+            }
+            let mut places: Vec<(String, Vec<&Item>)> = places.into_iter().collect();
+            places.sort_by_key(|(_, list)| std::cmp::Reverse(list.len()));
+            for (name, list) in places {
+                let card = self.card(Some(list[0]), &name, list.len(), 184);
                 on_click(&card, glib::clone!(
                     #[weak]
                     obj,
-                    move || obj.imp().show_source(Source::Area { row, column, cell })
+                    move || obj.imp().show_source(Source::Place(name.clone()))
                 ));
                 self.places.append(&card);
             }
@@ -2400,6 +3155,44 @@ fn thumbnail_print(path: &Path) -> Option<u64> {
     Some(print)
 }
 
+/// Copies of `paths` in `folder`, scaled so their longest side is at most
+/// `longest` pixels; returns how many were saved
+async fn export(paths: &[PathBuf], folder: &Path, longest: Option<f64>) -> u32 {
+    let mut done = 0;
+    for path in paths {
+        let file = gio::File::for_path(path);
+        let target = free_target(path, folder);
+        let Some(longest) = longest else {
+            if std::fs::copy(path, &target).is_ok() {
+                done += 1;
+            }
+            continue;
+        };
+        let Ok(image) = glycin::Loader::new(file.clone()).load().await else {
+            continue;
+        };
+        let details = image.details();
+        let side = details.width().max(details.height()) as f64;
+        let edits = crate::editing::render::PixelEdits {
+            resize: (side > longest).then(|| longest / side),
+            ..Default::default()
+        };
+        if edits.resize.is_none() {
+            if std::fs::copy(path, &target).is_ok() {
+                done += 1;
+            }
+            continue;
+        }
+        if let Ok(bytes) =
+            crate::editing::render::render(file, None, edits, None, &gio::Cancellable::new()).await
+            && std::fs::write(&target, bytes).is_ok()
+        {
+            done += 1;
+        }
+    }
+    done
+}
+
 fn hash_code(salt: &str, code: &str) -> String {
     glib::compute_checksum_for_string(glib::ChecksumType::Sha256, format!("{salt}{code}"))
         .map(|x| x.to_string())
@@ -2470,6 +3263,45 @@ fn on_click(widget: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
         glib::Propagation::Proceed
     });
     widget.add_controller(keys);
+}
+
+/// Plays `path` muted over its tile after a short rest of the pointer
+fn start_preview(tile: &gtk::Overlay, path: &Path) {
+    let path = path.to_path_buf();
+    let source = glib::timeout_add_local_once(
+        std::time::Duration::from_millis(600),
+        glib::clone!(
+            #[weak]
+            tile,
+            move || {
+                let media = gtk::MediaFile::for_filename(&path);
+                media.set_muted(true);
+                media.set_loop(true);
+                media.play();
+                let preview = gtk::Picture::for_paintable(&media);
+                preview.set_content_fit(gtk::ContentFit::Cover);
+                preview.set_can_target(false);
+                preview.add_css_class("gallery-preview");
+                tile.add_overlay(&preview);
+                unsafe { tile.set_data("preview", preview) };
+            }
+        ),
+    );
+    unsafe { tile.set_data("preview-timeout", source) };
+}
+
+fn stop_preview(tile: &gtk::Overlay) {
+    unsafe {
+        if let Some(source) = tile.steal_data::<glib::SourceId>("preview-timeout") {
+            source.remove();
+        }
+        if let Some(preview) = tile.steal_data::<gtk::Picture>("preview") {
+            if let Some(media) = preview.paintable().and_downcast::<gtk::MediaStream>() {
+                media.pause();
+            }
+            tile.remove_overlay(&preview);
+        }
+    }
 }
 
 /// Calls `f` for each tile shown in `widget`
@@ -2611,6 +3443,11 @@ pub struct Thumbnails {
 }
 
 impl Thumbnails {
+    /// Drops the thumbnail of `path`, after it changed
+    fn forget(&self, path: &Path) {
+        self.memory.borrow_mut().remove(path);
+    }
+
     /// The thumbnail of `path`; skipped when `alive` says it is no longer
     /// needed by the time it is its turn
     async fn get(&self, path: &Path, alive: impl Fn() -> bool) -> Option<gdk::Texture> {

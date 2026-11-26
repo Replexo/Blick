@@ -101,6 +101,10 @@ mod imp {
             Self::bind_template(klass);
 
             klass.install_action("win.show-gallery", None, |window, _, _| window.show_gallery());
+            klass.install_action_async("win.save-frame", None, |window, _, _| async move {
+                window.save_frame().await;
+            });
+            klass.install_action("win.play-motion", None, |window, _, _| window.play_motion());
             klass.install_action("win.toggle-favorite", None, |window, _, _| {
                 if let Some(path) = window.image_view().current_file().and_then(|file| file.path()) {
                     let gallery = window.imp().gallery.get();
@@ -401,6 +405,76 @@ impl LpWindow {
             imp.stack.add(&image_window);
         }
         image_window.update_gallery_buttons();
+    }
+
+    /// Save Frame for videos, Play Motion Photo for motion photos
+    pub fn update_media_actions(&self) {
+        let video = self.image_view().current_video().is_some();
+        self.action_set_enabled("win.save-frame", video);
+        let motion = !video
+            && self
+                .image_view()
+                .current_file()
+                .and_then(|file| file.path())
+                .is_some_and(|path| crate::library::is_motion_photo(&path));
+        self.action_set_enabled("win.play-motion", motion);
+    }
+
+    /// Saves the video's current frame as a PNG next to it
+    async fn save_frame(&self) {
+        let Some(video) = self.image_view().current_video() else {
+            return;
+        };
+        let (Some(file), Some(path)) = (video.file(), video.file().and_then(|file| file.path())) else {
+            return;
+        };
+        let position = video.position();
+        let width = video.video_size().map_or(1920, |(width, _)| width.max(1) as u32);
+        let Ok(texture) = crate::widgets::video_player::video_frame(&file, position, width).await else {
+            self.show_toast(&gettext("Could not save the frame"), adw::ToastPriority::Normal);
+            return;
+        };
+        let seconds = position.map_or(0, |position| position.seconds());
+        let stem = path.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
+        let dir = path.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+        let mut target = dir.join(format!("{stem} {}-{:02}.png", seconds / 60, seconds % 60));
+        let mut n = 2;
+        while target.exists() {
+            target = dir.join(format!("{stem} {}-{:02} ({n}).png", seconds / 60, seconds % 60));
+            n += 1;
+        }
+        if texture.save_to_png(&target).is_ok() {
+            let name = target.file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
+            self.show_toast(&gettext_f("Saved {}", [name]), adw::ToastPriority::Normal);
+        } else {
+            self.show_toast(&gettext("Could not save the frame"), adw::ToastPriority::Normal);
+        }
+    }
+
+    /// Plays the short video of a motion photo in a dialog
+    fn play_motion(&self) {
+        let Some(path) = self.image_view().current_file().and_then(|file| file.path()) else {
+            return;
+        };
+        let Some(video_path) = crate::library::motion_video(&path) else {
+            self.show_toast(&gettext("This photo has no motion"), adw::ToastPriority::Normal);
+            return;
+        };
+        let media = gtk::MediaFile::for_filename(&video_path);
+        media.set_loop(true);
+        media.play();
+        let picture = gtk::Picture::for_paintable(&media);
+        picture.set_size_request(480, 360);
+        let toolbar = adw::ToolbarView::new();
+        toolbar.add_top_bar(&adw::HeaderBar::new());
+        toolbar.set_content(Some(&picture));
+        let dialog = adw::Dialog::new();
+        dialog.set_title(&gettext("Motion Photo"));
+        dialog.set_child(Some(&toolbar));
+        dialog.set_content_width(720);
+        dialog.set_content_height(560);
+        dialog.connect_closed(move |_| media.pause());
+        dialog.present(Some(self));
     }
 
     pub fn gallery(&self) -> crate::widgets::gallery::LpGallery {

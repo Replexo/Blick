@@ -26,6 +26,15 @@
       <default>""</default>
       <summary>Salted hash of the passcode of the gallery's Hidden album</summary>
     </key>
+    <key name="album-sort" type="s">
+      <choices>
+        <choice value="name"/>
+        <choice value="newest"/>
+        <choice value="count"/>
+      </choices>
+      <default>"name"</default>
+      <summary>Order of the gallery's albums</summary>
+    </key>
     <key name="pinned-albums" type="as">
       <default>[]</default>
       <summary>Album folders pinned to the gallery's sidebar</summary>

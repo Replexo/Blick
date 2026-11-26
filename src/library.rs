@@ -48,6 +48,8 @@ pub struct Item {
     pub modified: i64,
     /// Width and height, of JPEG photos
     pub size: Option<(u32, u32)>,
+    /// Length of a video, in seconds
+    pub duration: Option<u32>,
 }
 
 /// The folders the library is made of
@@ -80,7 +82,7 @@ pub fn roots() -> Vec<PathBuf> {
 
 fn cache_path() -> PathBuf {
     // Version 2 keeps the size too
-    glib::user_cache_dir().join("blick").join("library-2.tsv")
+    glib::user_cache_dir().join("blick").join("library-3.tsv")
 }
 
 /// The cached library, from the last scan
@@ -100,12 +102,14 @@ pub fn cached() -> Vec<Item> {
             let size = match (parts.next(), parts.next()) {
                 (Some(width), Some(height)) => width.parse().ok().zip(height.parse().ok()),
                 _ => None,
-            };
+            }
+            .filter(|(width, _)| *width > 0);
+            let duration = parts.next()?.parse().ok().filter(|seconds| *seconds > 0);
             let location = match (parts.next(), parts.next()) {
                 (Some(lat), Some(lon)) => lat.parse().ok().zip(lon.parse().ok()),
                 _ => None,
             };
-            Some(Item { path, date, video, location, modified, size })
+            Some(Item { path, date, video, location, modified, size, duration })
         })
         .collect()
 }
@@ -130,10 +134,11 @@ fn save(items: &[Item]) {
             .map_or(String::new(), |(lat, lon)| format!("\t{lat}\t{lon}"));
         let _ = writeln!(
             out,
-            "{path}\t{}\t{}\t{}\t{width}\t{height}{location}",
+            "{path}\t{}\t{}\t{}\t{width}\t{height}\t{}{location}",
             item.modified,
             item.date,
-            u8::from(item.video)
+            u8::from(item.video),
+            item.duration.unwrap_or(0)
         );
     }
     if out.flush().is_ok() {
@@ -194,6 +199,7 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 continue;
             }
             let (taken, location, size) = if video { (None, None, None) } else { read_exif(&path) };
+            let duration = if video { video_duration(&path) } else { None };
             items.push(Item {
                 date: taken.unwrap_or_else(|| local_seconds(modified)),
                 path,
@@ -201,6 +207,7 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 location,
                 modified,
                 size,
+                duration,
             });
         }
     }
@@ -273,6 +280,14 @@ pub fn albums() -> Vec<PathBuf> {
     albums
 }
 
+/// Length of the video at `path`, in seconds
+fn video_duration(path: &Path) -> Option<u32> {
+    let discoverer = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok()?;
+    let uri = glib::filename_to_uri(path, None).ok()?;
+    let info = discoverer.discover_uri(&uri).ok()?;
+    info.duration().map(|duration| duration.seconds() as u32)
+}
+
 /// `utc` seconds as local time, as EXIF dates are
 fn local_seconds(utc: i64) -> i64 {
     glib::DateTime::from_unix_local(utc)
@@ -342,6 +357,30 @@ fn jpeg_exif(path: &Path) -> Option<(Option<Vec<u8>>, Option<(u32, u32)>)> {
     Some((exif, None))
 }
 
+/// Cover photos chosen for albums
+pub fn covers() -> HashMap<PathBuf, PathBuf> {
+    std::fs::read_to_string(marked_path("covers"))
+        .map(|text| {
+            text.lines()
+                .filter_map(|line| line.split_once('\t'))
+                .map(|(album, photo)| (PathBuf::from(album), PathBuf::from(photo)))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+pub fn save_covers(covers: &HashMap<PathBuf, PathBuf>) {
+    let text: String = covers
+        .iter()
+        .filter_map(|(album, photo)| Some(format!("{}\t{}\n", album.to_str()?, photo.to_str()?)))
+        .collect();
+    let path = marked_path("covers");
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(path, text);
+}
+
 /// Whether `path` is a photo or video Blick shows
 pub fn is_media(path: &Path) -> bool {
     let extension = path
@@ -386,7 +425,15 @@ pub fn trashed() -> Vec<Trashed> {
                 &file.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default().as_str(),
             );
             Some(Trashed {
-                item: Item { path: file, date: deleted, video, location: None, modified: deleted, size: None },
+                item: Item {
+                    path: file,
+                    date: deleted,
+                    video,
+                    location: None,
+                    modified: deleted,
+                    size: None,
+                    duration: None,
+                },
                 original,
                 info,
             })
@@ -394,6 +441,89 @@ pub fn trashed() -> Vec<Trashed> {
         .collect();
     list.sort_by_key(|trashed| std::cmp::Reverse(trashed.item.date));
     list
+}
+
+/// Whether the photo at `path` carries a short video, as Google's and
+/// Samsung's motion photos do
+pub fn is_motion_photo(path: &Path) -> bool {
+    let extension = path
+        .extension()
+        .map(|x| x.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    if !matches!(extension.as_str(), "jpg" | "jpeg") {
+        return false;
+    }
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut head = vec![0; 128 * 1024];
+    let read = file.read(&mut head).unwrap_or(0);
+    let head = &head[..read];
+    [&b"MotionPhoto"[..], b"MicroVideo"]
+        .iter()
+        .any(|marker| head.windows(marker.len()).any(|window| window == *marker))
+}
+
+/// The video inside a motion photo, written to the cache
+pub fn motion_video(path: &Path) -> Option<PathBuf> {
+    let bytes = std::fs::read(path).ok()?;
+    // The MP4 follows the JPEG and starts with its "ftyp" box
+    let start = bytes
+        .windows(8)
+        .enumerate()
+        .skip(1024)
+        .find(|(_, window)| &window[4..] == b"ftyp")
+        .map(|(index, _)| index)?;
+    let name = glib::compute_checksum_for_string(glib::ChecksumType::Md5, path.to_string_lossy().as_ref())?;
+    let target = glib::user_cache_dir().join("blick").join("motion").join(format!("{name}.mp4"));
+    std::fs::create_dir_all(target.parent()?).ok()?;
+    std::fs::write(&target, &bytes[start..]).ok()?;
+    Some(target)
+}
+
+/// The town a place belongs to, with its country, from GeoNames' towns of
+/// more than 15 000 people: the largest within 25 km, so a district counts
+/// as its city, else the nearest within 50 km
+pub fn place_name((lat, lon): (f64, f64)) -> Option<String> {
+    static PLACES: std::sync::OnceLock<Vec<(String, f32, f32, u32)>> = std::sync::OnceLock::new();
+    let places = PLACES.get_or_init(|| {
+        let Ok(data) = gio::resources_lookup_data(
+            "/io/github/Replexo/Blick/places.tsv",
+            gio::ResourceLookupFlags::NONE,
+        ) else {
+            return Vec::new();
+        };
+        String::from_utf8_lossy(&data)
+            .lines()
+            .filter_map(|line| {
+                let mut parts = line.split('\t');
+                let name = parts.next()?;
+                let country = parts.next()?;
+                let lat = parts.next()?.parse().ok()?;
+                let lon = parts.next()?.parse().ok()?;
+                let people = parts.next()?.parse().ok()?;
+                Some((format!("{name}, {country}"), lat, lon, people))
+            })
+            .collect()
+    });
+    let (lat, lon) = (lat as f32, lon as f32);
+    let scale = lat.to_radians().cos();
+    // Distances in km
+    let near: Vec<(&String, f32, u32)> = places
+        .iter()
+        .filter(|(_, plat, _, _)| (plat - lat).abs() < 0.5)
+        .map(|(name, plat, plon, people)| {
+            let dx = (plon - lon) * scale;
+            let dy = plat - lat;
+            (name, (dx * dx + dy * dy).sqrt() * 111., *people)
+        })
+        .filter(|(_, km, _)| *km < 50.)
+        .collect();
+    near.iter()
+        .filter(|(_, km, _)| *km < 25.)
+        .max_by_key(|(_, _, people)| *people)
+        .or_else(|| near.iter().min_by(|a, b| a.1.total_cmp(&b.1)))
+        .map(|(name, _, _)| (*name).clone())
 }
 
 /// The kinds of media the sidebar lists
