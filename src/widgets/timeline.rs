@@ -55,6 +55,8 @@ mod imp {
         /// The rows built, by index
         pub(super) built: RefCell<HashMap<usize, gtk::Widget>>,
         pub(super) adjustment_handler: RefCell<Option<glib::SignalHandlerId>>,
+        /// Scale drawn while the thumbnails grow or shrink
+        pub(super) zoom_scale: Cell<f64>,
     }
 
     impl Default for LpTimeline {
@@ -68,6 +70,7 @@ mod imp {
                 builder: Default::default(),
                 built: Default::default(),
                 adjustment_handler: Default::default(),
+                zoom_scale: Cell::new(1.),
             }
         }
     }
@@ -95,6 +98,18 @@ mod imp {
     }
 
     impl WidgetImpl for LpTimeline {
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            let scale = self.zoom_scale.get() as f32;
+            if (scale - 1.).abs() > f32::EPSILON {
+                snapshot.save();
+                snapshot.scale(scale, scale);
+                self.parent_snapshot(snapshot);
+                snapshot.restore();
+            } else {
+                self.parent_snapshot(snapshot);
+            }
+        }
+
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
             match orientation {
                 gtk::Orientation::Horizontal => (0, 0, -1, -1),
@@ -246,6 +261,12 @@ impl LpTimeline {
         }
         self.imp().tops.replace(tops);
         self.queue_resize();
+    }
+
+    /// Draws the rows larger or smaller, for the zoom's animation
+    pub fn set_zoom_scale(&self, scale: f64) {
+        self.imp().zoom_scale.set(scale);
+        self.queue_draw();
     }
 
     /// Height of all rows

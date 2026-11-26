@@ -35,6 +35,10 @@
       <default>"name"</default>
       <summary>Order of the gallery's albums</summary>
     </key>
+    <key name="download-media-info" type="b">
+      <default>true</default>
+      <summary>Look up posters and episode names of films and shows on the internet</summary>
+    </key>
     <key name="pinned-albums" type="as">
       <default>[]</default>
       <summary>Album folders pinned to the gallery's sidebar</summary>

@@ -678,6 +678,41 @@ pub fn clean_title(name: &str) -> String {
         .to_string()
 }
 
+/// `name` with each word capitalised, short joining words in lower case,
+/// so "rick AND morty" and "Rick and Morty" are the same show
+pub fn title_case(name: &str) -> String {
+    const SMALL: &[&str] = &["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to"];
+    name.split_whitespace()
+        .enumerate()
+        .map(|(index, word)| {
+            let lower = word.to_lowercase();
+            if index > 0 && SMALL.contains(&lower.as_str()) {
+                return lower;
+            }
+            // Keep words written in capitals, such as "USA" or "NCIS"
+            if word.len() > 1 && word.chars().all(|c| !c.is_lowercase()) {
+                return word.to_owned();
+            }
+            let mut chars = lower.chars();
+            chars
+                .next()
+                .map(|first| first.to_uppercase().chain(chars).collect())
+                .unwrap_or_default()
+        })
+        .collect::<Vec<String>>()
+        .join(" ")
+}
+
+/// The year in a film's file name, as in "Title (2019).mkv"
+pub fn movie_year(path: &Path) -> Option<u32> {
+    let stem = path.file_stem()?.to_string_lossy().replace(['.', '_', '(', ')', '[', ']'], " ");
+    stem.split_whitespace().skip(1).find_map(|word| {
+        (word.len() == 4 && (word.starts_with("19") || word.starts_with("20")))
+            .then(|| word.parse().ok())
+            .flatten()
+    })
+}
+
 /// A film's name from its file name, such as "Title" from
 /// "Title.2019.1080p.mkv"
 pub fn movie_title(path: &Path) -> String {
@@ -805,6 +840,7 @@ pub fn episode(path: &Path) -> Option<Episode> {
         }
     }
     let clean = |name: &str| -> String { clean_title(name) };
+    let show_name = |name: &str| -> String { title_case(&clean_title(name)) };
     // "Show/Season 1/02 Title.mkv"
     let season_folder = path.parent().and_then(|dir| {
         let name = dir.file_name()?.to_string_lossy().to_lowercase();
@@ -814,14 +850,15 @@ pub fn episode(path: &Path) -> Option<Episode> {
     });
     match (found, season_folder) {
         (Some((start, season, number)), folder) => {
-            let mut show = clean(&stem[..start]);
+            let mut show = show_name(&stem[..start]);
             if show.is_empty() {
-                show = folder.map(|(show, _)| show)?;
+                show = folder.map(|(show, _)| title_case(&show))?;
             }
             let title = clean(stem.get(rest..).unwrap_or_default());
             Some(Episode { show, season, number, title })
         }
         (None, Some((show, season))) => {
+            let show = title_case(&show);
             let (number, after) = digits(0);
             let title = clean(stem.get(after..).unwrap_or_default());
             (number > 0).then_some(Episode { show, season, number, title })

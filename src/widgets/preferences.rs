@@ -108,6 +108,21 @@ pub fn present(parent: Option<&gtk::Window>) {
     ));
     page.add(&library);
 
+    // Posters and episode names from the internet
+    let media = adw::PreferencesGroup::new();
+    media.set_title(&gettext("Films and Series"));
+    let download = adw::SwitchRow::new();
+    download.set_title(&gettext("Download Posters and Episode Names"));
+    download.set_subtitle(&gettext(
+        "The names of films and shows are looked up on TVmaze and the iTunes Store",
+    ));
+    LpApplication::default()
+        .settings()
+        .bind("download-media-info", &download, "active")
+        .build();
+    media.add(&download);
+    page.add(&media);
+
     // Videos
     let videos = adw::PreferencesGroup::new();
     videos.set_title(&gettext("Videos"));

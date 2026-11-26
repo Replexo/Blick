@@ -803,6 +803,14 @@ impl LpImageWindow {
 
         match result {
             Ok(()) => {
+                // Opened from the gallery, the list is the gallery's: the file
+                // leaves it and the gallery at once
+                if image_view.opened_in_gallery() {
+                    image_view.remove_from_set(&file);
+                    if let Some(window) = self.root().and_downcast::<crate::widgets::LpWindow>() {
+                        window.gallery().forget(&path);
+                    }
+                }
                 let toast = adw::Toast::builder()
                     .title(gettext("Image moved to trash"))
                     .button_label(gettext("Undo"))
@@ -817,6 +825,9 @@ impl LpImageWindow {
                             obj.image_view()
                                 .set_trash_restore(Some(gio::File::for_path(&path)));
                             let result = crate::util::untrash(&path).await;
+                            if let Some(window) = obj.root().and_downcast::<crate::widgets::LpWindow>() {
+                                window.gallery().rescan();
+                            }
                             if let Err(err) = result {
                                 tracing::error!("Failed to untrash {path:?}: {err}");
                                 obj.window_show_toast(
@@ -877,6 +888,12 @@ impl LpImageWindow {
         if "delete" == dialog.choose_future(Some(self)).await {
             let file = gio::File::for_path(path);
             let result = file.delete_future(glib::Priority::default()).await;
+            if result.is_ok() && self.image_view().opened_in_gallery() {
+                self.image_view().remove_from_set(&file);
+                if let Some(window) = self.root().and_downcast::<crate::widgets::LpWindow>() {
+                    window.gallery().forget(path);
+                }
+            }
 
             if let Err(err) = result {
                 tracing::error!("Failed to delete file {path:?}: {err}");

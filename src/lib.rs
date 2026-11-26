@@ -63,6 +63,7 @@ pub mod decoder;
 pub mod editing;
 pub mod file_model;
 pub mod library;
+pub mod media_info;
 pub mod metadata;
 pub mod mpris;
 pub mod ocr;

@@ -210,6 +210,8 @@ mod imp {
         pub(super) season_list: RefCell<Vec<u32>>,
         /// The episodes listed, in order
         pub(super) episode_paths: RefCell<Vec<PathBuf>>,
+        /// Episode names from the internet, by show
+        pub(super) episode_names: RefCell<HashMap<String, HashMap<(u32, u32), String>>>,
         pub(super) volumes: RefCell<Option<gio::VolumeMonitor>>,
 
         pub(super) open: RefCell<Option<OpenCallback>>,
@@ -730,7 +732,7 @@ mod imp {
             show_box.append(&self.seasons);
             show_box.append(&self.episodes);
             let show_clamp = adw::Clamp::new();
-            show_clamp.set_maximum_size(900);
+            show_clamp.set_maximum_size(1600);
             show_clamp.set_child(Some(&show_box));
             let show_scroll = gtk::ScrolledWindow::new();
             show_scroll.set_child(Some(&show_clamp));
@@ -1025,10 +1027,49 @@ mod imp {
         }
 
         pub(super) fn change_zoom(&self, step: i32) {
-            let zoom = (self.zoom.get() as i32 + step).clamp(0, TILE_SIZES.len() as i32 - 1);
-            self.zoom.set(zoom as usize);
-            self.columns.set(0);
-            self.relayout();
+            let old = self.zoom.get();
+            let zoom = (old as i32 + step).clamp(0, TILE_SIZES.len() as i32 - 1) as usize;
+            if zoom == old {
+                return;
+            }
+            self.zoom.set(zoom);
+            let Some(list) = self.list.borrow().clone() else {
+                return;
+            };
+            // The photo at the top stays in view
+            let top = list
+                .vadjustment()
+                .and_then(|adjustment| list.row_at(adjustment.value()))
+                .and_then(|index| match self.rows.borrow().get(index) {
+                    Some(Row::Tiles(items)) => items.first().map(|item| item.path.clone()),
+                    _ => None,
+                });
+            // A short growing or shrinking, then the new layout
+            let ratio = TILE_SIZES[zoom] as f64 / TILE_SIZES[old] as f64;
+            let target = adw::CallbackAnimationTarget::new(glib::clone!(
+                #[weak]
+                list,
+                move |value| list.set_zoom_scale(value)
+            ));
+            let animation = adw::TimedAnimation::new(&list, 1., ratio, 160, target);
+            animation.set_easing(adw::Easing::EaseOutCubic);
+            let obj = self.obj();
+            animation.connect_done(glib::clone!(
+                #[weak]
+                obj,
+                #[weak]
+                list,
+                move |_| {
+                    let imp = obj.imp();
+                    imp.columns.set(0);
+                    imp.relayout();
+                    list.set_zoom_scale(1.);
+                    if let Some(top) = &top {
+                        imp.scroll_to_row(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| &item.path == top)));
+                    }
+                }
+            ));
+            animation.play();
         }
 
         /// The items of the chosen sidebar entry, searched and sorted, kept
@@ -1281,6 +1322,11 @@ mod imp {
             let path = path.to_path_buf();
             picture.set_widget_name(&path.to_string_lossy());
             let thumbnails = Thumbnails::shared();
+            // Already in memory: shown at once, so a rebuilt row does not flash
+            if let Some(texture) = thumbnails.memory.borrow().get(&path) {
+                picture.set_paintable(Some(texture));
+                return frame;
+            }
             let obj = self.obj().downgrade();
             let weak = picture.downgrade();
             glib::spawn_future_local(async move {
@@ -3477,15 +3523,15 @@ mod imp {
                     }
                 ));
                 self.posters.append(&card);
-                queue.push((picture.downgrade(), video, duration, show));
+                queue.push((picture.downgrade(), video, title.clone(), duration, show));
             }
             // One poster after another, so a big library stays quick
             glib::spawn_future_local(async move {
-                for (picture, video, duration, show) in queue {
+                for (picture, video, title, duration, show) in queue {
                     if picture.upgrade().is_none() {
                         return;
                     }
-                    let texture = poster(video, duration, show).await;
+                    let texture = poster(video, title, duration, show).await;
                     if let (Some(picture), Some(texture)) = (picture.upgrade(), texture) {
                         picture.set_paintable(Some(&texture));
                     }
@@ -3532,6 +3578,24 @@ mod imp {
             episodes.sort_by(|a, b| a.0.cmp(&b.0));
             self.episode_paths
                 .replace(episodes.iter().map(|(_, item)| item.path.clone()).collect());
+            // Episode names from the internet, looked up once per show
+            let show = episodes.first().map(|(episode, _)| episode.show.clone()).unwrap_or_default();
+            let names = self.episode_names.borrow().get(&show).cloned();
+            if names.is_none() && !show.is_empty() {
+                let obj = self.obj();
+                glib::spawn_future_local(glib::clone!(
+                    #[weak]
+                    obj,
+                    async move {
+                        let found = crate::media_info::show(&show).await.map(|info| info.episodes);
+                        let imp = obj.imp();
+                        imp.episode_names.borrow_mut().insert(show.clone(), found.unwrap_or_default());
+                        if imp.source.borrow().as_ref() == Some(&Source::Show(show)) {
+                            imp.fill_episodes();
+                        }
+                    }
+                ));
+            }
             for (episode, item) in episodes {
                 let picture = self.picture(&item.path, 0);
                 if let Some(sizer) = picture.child() {
@@ -3539,10 +3603,16 @@ mod imp {
                 }
                 picture.set_valign(gtk::Align::Center);
                 picture.add_css_class("episode-picture");
-                let title = if episode.title.is_empty() {
+                let known = names
+                    .as_ref()
+                    .and_then(|names| names.get(&(episode.season, episode.number)))
+                    .cloned()
+                    .unwrap_or_default();
+                let name = if known.is_empty() { episode.title.clone() } else { known };
+                let title = if name.is_empty() {
                     gettext_f("Episode {}", [episode.number.to_string()])
                 } else {
-                    format!("{}. {}", episode.number, episode.title)
+                    format!("{}. {}", episode.number, name)
                 };
                 let title = gtk::Label::new(Some(&title));
                 title.add_css_class("heading");
@@ -4054,6 +4124,14 @@ impl LpGallery {
         }
     }
 
+    /// Takes `path` out of the gallery at once, after it was deleted
+    pub fn forget(&self, path: &Path) {
+        let imp = self.imp();
+        let items: Vec<Item> = imp.items.borrow().iter().filter(|item| item.path != path).cloned().collect();
+        imp.items.replace(Rc::new(items));
+        imp.refresh();
+    }
+
     /// Scans again after files were moved or deleted
     pub fn rescan(&self) {
         let imp = self.imp();
@@ -4247,37 +4325,55 @@ pub async fn cached_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
     Thumbnails::shared().get(&path, || true).await
 }
 
-/// The poster of a film or show: a picture file beside it, the cover inside
-/// the video file, or else a frame a tenth of the way in; kept in a cache
-async fn poster(video: PathBuf, duration: Option<u32>, show: bool) -> Option<gdk::Texture> {
+/// The poster of a film or show: a picture file beside it, one from the
+/// internet, the cover inside the video file, or else the brightest of a few
+/// frames; kept in a cache
+async fn poster(video: PathBuf, title: String, duration: Option<u32>, show: bool) -> Option<gdk::Texture> {
     let file = gio::File::for_path(&video);
     let key = format!("{}{}", file.uri(), if show { "#show" } else { "" });
     let cached = cache_file(&glib::user_cache_dir().join("blick").join("posters"), &key);
     let source = video.clone();
     let target = cached.clone();
-    let found = gio::spawn_blocking(move || {
+    let local = gio::spawn_blocking(move || {
         if let Ok(texture) = gdk::Texture::from_filename(&target) {
             return Some(texture);
         }
-        let from_file = library::poster_files(&source, show)
+        library::poster_files(&source, show)
             .into_iter()
             .find(|candidate| candidate.is_file())
-            .and_then(|candidate| gdk::Texture::from_filename(candidate).ok());
-        from_file.or_else(|| {
-            library::embedded_cover(&source)
-                .and_then(|bytes| gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)).ok())
-        })
+            .and_then(|candidate| gdk::Texture::from_filename(candidate).ok())
     })
     .await
     .ok()
     .flatten();
-    let texture = match found {
+    if let Some(texture) = local {
+        return Some(texture);
+    }
+
+    let online = if show {
+        match crate::media_info::show(&title).await.and_then(|show| show.poster) {
+            Some(url) => crate::media_info::image(&url).await,
+            None => None,
+        }
+    } else {
+        match crate::media_info::movie_poster(&title, library::movie_year(&video)).await {
+            Some(url) => crate::media_info::image(&url).await,
+            None => None,
+        }
+    };
+    let texture = match online {
         Some(texture) => texture,
         None => {
-            let at = duration.map_or(60, |seconds| (seconds / 10).max(1));
-            crate::widgets::video_player::video_frame(&file, Some(gst::ClockTime::from_seconds(at as u64)), 480)
+            let source = video.clone();
+            let embedded = gio::spawn_blocking(move || library::embedded_cover(&source))
                 .await
-                .ok()?
+                .ok()
+                .flatten()
+                .and_then(|bytes| gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)).ok());
+            match embedded {
+                Some(texture) => texture,
+                None => brightest_frame(&file, duration).await?,
+            }
         }
     };
     let saved = texture.clone();
@@ -4285,11 +4381,52 @@ async fn poster(video: PathBuf, duration: Option<u32>, show: bool) -> Option<gdk
         if let Some(dir) = cached.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        if !cached.exists() {
-            let _ = saved.save_to_png(&cached);
-        }
+        let _ = saved.save_to_png(&cached);
     });
     Some(texture)
+}
+
+/// Of frames a tenth, a quarter and a third of the way in, the brightest,
+/// as the first minutes are often black titles
+async fn brightest_frame(file: &gio::File, duration: Option<u32>) -> Option<gdk::Texture> {
+    let length = duration.unwrap_or(600).max(10);
+    let mut best: Option<(f64, gdk::Texture)> = None;
+    for part in [10, 4, 3] {
+        let at = gst::ClockTime::from_seconds((length / part) as u64);
+        let Ok(texture) = crate::widgets::video_player::video_frame(file, Some(at), 480).await else {
+            continue;
+        };
+        let light = brightness(&texture);
+        if best.as_ref().is_none_or(|(best, _)| light > *best) {
+            best = Some((light, texture));
+        }
+        // Bright enough: no need to look further
+        if light > 0.25 {
+            break;
+        }
+    }
+    best.map(|(_, texture)| texture)
+}
+
+/// How light `texture` is on average, from 0 to 1, from a sample of pixels
+fn brightness(texture: &gdk::Texture) -> f64 {
+    let (width, height) = (texture.width() as usize, texture.height() as usize);
+    if width == 0 || height == 0 {
+        return 0.;
+    }
+    let stride = width * 4;
+    let mut pixels = vec![0; stride * height];
+    texture.download(&mut pixels, stride);
+    let mut total = 0.;
+    let mut count = 0.;
+    for y in (0..height).step_by(8) {
+        for x in (0..width).step_by(8) {
+            let i = y * stride + x * 4;
+            total += (pixels[i] as f64 * 0.3 + pixels[i + 1] as f64 * 0.6 + pixels[i + 2] as f64 * 0.1) / 255.;
+            count += 1.;
+        }
+    }
+    total / count
 }
 
 /// A thumbnail through glycin, which reads every format in a sandbox
