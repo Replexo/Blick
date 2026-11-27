@@ -164,6 +164,7 @@ mod imp {
         pub(super) zoom_box: gtk::Box,
         pub(super) new_album_button: gtk::Button,
         pub(super) import_button: gtk::Button,
+        pub(super) add_photos_button: gtk::Button,
         pub(super) search_bar: gtk::SearchBar,
         pub(super) search: gtk::SearchEntry,
 
@@ -630,6 +631,11 @@ mod imp {
 
             header.pack_end(&self.new_album_button);
             header.pack_end(&self.import_button);
+            self.add_photos_button.set_icon_name("glance-add-symbolic");
+            self.add_photos_button.set_tooltip_text(Some(&gettext("Add Photos")));
+            self.add_photos_button.set_action_name(Some("gallery.add-to-album"));
+            self.add_photos_button.set_visible(false);
+            header.pack_end(&self.add_photos_button);
 
             // Years and months as cards
             for flow in [&self.years, &self.months] {
@@ -831,6 +837,21 @@ mod imp {
                 "Photos taken with location turned on show here",
             )));
             self.stack.add_named(&no_location, Some("no-location"));
+
+            // An empty album, with a way to fill it
+            let empty_album = adw::StatusPage::new();
+            empty_album.set_icon_name(Some("glance-albums-symbolic"));
+            empty_album.set_title(&gettext("Album Is Empty"));
+            empty_album.set_description(Some(&gettext(
+                "Add photos and videos from your computer, or select them in the library and choose Add to Album",
+            )));
+            let add_photos = gtk::Button::with_mnemonic(&gettext("_Add Photos…"));
+            add_photos.add_css_class("pill");
+            add_photos.add_css_class("suggested-action");
+            add_photos.set_halign(gtk::Align::Center);
+            add_photos.set_action_name(Some("gallery.add-to-album"));
+            empty_album.set_child(Some(&add_photos));
+            self.stack.add_named(&empty_album, Some("empty-album"));
 
             self.stack.add_named(&loading, Some("loading"));
             self.stack.add_named(&empty, Some("empty"));
@@ -1208,6 +1229,7 @@ mod imp {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             self.new_album_button.set_visible(source == Source::Albums);
             self.import_button.set_visible(matches!(source, Source::Device(_)));
+            self.add_photos_button.set_visible(matches!(source, Source::Album(_)));
             if matches!(source, Source::Movies | Source::Shows) {
                 self.fill_posters();
             } else if matches!(source, Source::Show(_)) {
@@ -1261,6 +1283,10 @@ mod imp {
                 return;
             }
             if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
+                return;
+            }
+            if matches!(source, Source::Album(_)) && self.shown().is_empty() && self.search.text().is_empty() {
+                self.stack.set_visible_child_name("empty-album");
                 return;
             }
             if self.view.get() != Some(View::All) {
@@ -2313,6 +2339,14 @@ mod imp {
             ));
             actions.add_action(&export);
 
+            let add_to_album = gio::SimpleAction::new("add-to-album", None);
+            add_to_album.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| obj.imp().add_to_album()
+            ));
+            actions.add_action(&add_to_album);
+
             let import = gio::SimpleAction::new("import", None);
             import.connect_activate(glib::clone!(
                 #[weak]
@@ -2962,6 +2996,67 @@ mod imp {
                 ),
             );
             dialog.present(Some(&*obj));
+        }
+
+        /// Asks for photos and videos and copies them into the album shown
+        fn add_to_album(&self) {
+            let Some(Source::Album(album)) = self.source.borrow().clone() else {
+                return;
+            };
+            let filter = gtk::FileFilter::new();
+            filter.set_name(Some(&gettext("Photos and Videos")));
+            filter.add_mime_type("image/*");
+            filter.add_mime_type("video/*");
+            let filters = gio::ListStore::new::<gtk::FileFilter>();
+            filters.append(&filter);
+            let chooser = gtk::FileDialog::new();
+            chooser.set_title(&gettext("Add Photos"));
+            chooser.set_filters(Some(&filters));
+            if let Some(pictures) = glib::user_special_dir(glib::UserDirectory::Pictures) {
+                chooser.set_initial_folder(Some(&gio::File::for_path(pictures)));
+            }
+            let obj = self.obj();
+            let window = obj.root().and_downcast::<gtk::Window>();
+            chooser.open_multiple(
+                window.as_ref(),
+                gio::Cancellable::NONE,
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |result| {
+                        let Ok(files) = result else {
+                            return;
+                        };
+                        let paths: Vec<PathBuf> = (0..files.n_items())
+                            .filter_map(|i| files.item(i).and_downcast::<gio::File>())
+                            .filter_map(|file| file.path())
+                            .collect();
+                        let album = album.clone();
+                        glib::spawn_future_local(glib::clone!(
+                            #[weak]
+                            obj,
+                            async move {
+                                let target = album.clone();
+                                let added = gio::spawn_blocking(move || {
+                                    paths
+                                        .iter()
+                                        .filter(|path| path.parent() != Some(target.as_path()))
+                                        .filter(|path| copy_into(path, &target).is_ok())
+                                        .count()
+                                })
+                                .await
+                                .unwrap_or(0);
+                                obj.imp().toast(
+                                    &ngettext("Added {} item to {}", "Added {} items to {}", added as u32)
+                                        .replacen("{}", &added.to_string(), 1)
+                                        .replacen("{}", &file_name(&album), 1),
+                                );
+                                obj.rescan();
+                            }
+                        ));
+                    }
+                ),
+            );
         }
 
         /// Copies what is new on the camera, phone or card into the library
