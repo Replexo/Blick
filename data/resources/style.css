@@ -122,3 +122,12 @@ menubutton.suggested-action button {
   padding-left: 17px;
   padding-right: 17px;
 }
+
+/* Videos play on black, in the light style too, under the bars as well */
+.video-player,
+.video-player toolbarview,
+.video-player toolbarview > .top-bar,
+.video-player toolbarview > .bottom-bar,
+.video-player imageview {
+  background-color: black;
+}

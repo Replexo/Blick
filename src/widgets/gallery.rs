@@ -627,6 +627,17 @@ mod imp {
             all_scroll.set_child(Some(&timeline));
             all_scroll.set_hexpand(true);
             self.list.replace(Some(timeline.clone()));
+            timeline.connect_width_changed(glib::clone!(
+                #[weak]
+                obj,
+                move || {
+                    glib::idle_add_local_once(glib::clone!(
+                        #[weak]
+                        obj,
+                        move || obj.imp().relayout()
+                    ));
+                }
+            ));
             all_scroll.vadjustment().connect_value_changed(glib::clone!(
                 #[weak]
                 obj,

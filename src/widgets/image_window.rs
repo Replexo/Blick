@@ -1157,6 +1157,12 @@ impl LpImageWindow {
         }
 
         let is_video = video.is_some();
+        // The whole viewer on black for videos, under the bars too
+        if is_video {
+            self.add_css_class("video-player");
+        } else {
+            self.remove_css_class("video-player");
+        }
         imp.properties_button.set_visible(!is_video);
         self.update_gallery_buttons();
         if is_video {

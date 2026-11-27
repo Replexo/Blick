@@ -213,6 +213,9 @@ impl LpImagePage {
         obj.imp().image.init(file);
 
         if is_video(file) {
+            // Black bars around the picture, as in any video player, also
+            // in the light style
+            obj.add_css_class("video-player");
             obj.init_video(file);
             return obj;
         }
@@ -234,6 +237,8 @@ impl LpImagePage {
 
     fn init_video(&self, file: &gio::File) {
         let imp = self.imp();
+        // Black around the picture, as in any video player
+        imp.image.set_fixed_background_color(Some(gdk::RGBA::BLACK));
         let player = LpVideoPlayer::new(file, &imp.overlay, Some(&imp.image));
         imp.stack.set_visible_child(&*imp.image_stack_page);
 

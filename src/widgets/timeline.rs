@@ -57,6 +57,8 @@ mod imp {
         pub(super) adjustment_handler: RefCell<Option<glib::SignalHandlerId>>,
         /// Scale drawn while the thumbnails grow or shrink
         pub(super) zoom_scale: Cell<f64>,
+        pub(super) last_width: Cell<i32>,
+        pub(super) on_width: RefCell<Option<Box<dyn Fn()>>>,
     }
 
     impl Default for LpTimeline {
@@ -71,6 +73,8 @@ mod imp {
                 built: Default::default(),
                 adjustment_handler: Default::default(),
                 zoom_scale: Cell::new(1.),
+                last_width: Cell::new(0),
+                on_width: Default::default(),
             }
         }
     }
@@ -121,6 +125,12 @@ mod imp {
         }
 
         fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
+            // A new width: the owner lays the rows out again, after this pass
+            if self.last_width.replace(width) != width
+                && let Some(on_width) = self.on_width.borrow().as_ref()
+            {
+                on_width();
+            }
             if let Some(adjustment) = self.hadjustment.borrow().as_ref() {
                 adjustment.configure(0., 0., width as f64, width as f64 * 0.1, width as f64 * 0.9, width as f64);
             }
@@ -261,6 +271,11 @@ impl LpTimeline {
         }
         self.imp().tops.replace(tops);
         self.queue_resize();
+    }
+
+    /// Calls `f` when the width changes
+    pub fn connect_width_changed(&self, f: impl Fn() + 'static) {
+        self.imp().on_width.replace(Some(Box::new(f)));
     }
 
     /// Draws the rows larger or smaller, for the zoom's animation

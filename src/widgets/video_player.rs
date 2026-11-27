@@ -1675,6 +1675,9 @@ impl LpVideoPlayer {
         overlay.add_overlay(&imp.subtitle_label);
         overlay.add_overlay(&imp.preview);
         imp.overlay.set(Some(overlay));
+        // Black bars around the picture, as in any video player, also in the
+        // light style
+        overlay.add_css_class("video-player");
         overlay.set_measure_overlay(&imp.picture, false);
 
         imp.subtitle_label.set_visible(false);

@@ -1116,7 +1116,9 @@ impl LpImageView {
             if let Some(video) = page.video() {
                 // Only the video that was opened plays at once; moving to
                 // one shows it paused
+                // Films and episodes, opened without the strip, play at once
                 if is_current
+                    && !self.imp().strip_hidden.get()
                     && (self.imp().opened_in_gallery.get()
                         || !self.opened_file().is_some_and(|opened| opened.equal(&page.file())))
                 {

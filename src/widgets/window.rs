@@ -497,6 +497,7 @@ impl LpWindow {
 
     pub fn show_image(&self) {
         let imp = self.imp();
+
         // Opened from the file manager or Open…: a window of its own again
         if imp.viewer_in_gallery.get() && !self.image_view().opened_in_gallery() {
             self.dock_viewer_in_gallery(false);
