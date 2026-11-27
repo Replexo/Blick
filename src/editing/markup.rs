@@ -44,6 +44,8 @@ pub enum Tool {
     Rectangle,
     Ellipse,
     Text,
+    /// Blurs the picture inside a dragged box, to hide what is there
+    Blur,
     /// Rubs out markup where it is dragged
     Eraser,
 }
@@ -152,6 +154,11 @@ pub enum Kind {
     Erase {
         points: Vec<(f64, f64)>,
     },
+    /// Box in which the picture is blurred; `size` is how strongly
+    Blur {
+        from: (f64, f64),
+        to: (f64, f64),
+    },
 }
 
 /// One drawn element
@@ -191,7 +198,8 @@ impl Shape {
             Kind::Line { from, to }
             | Kind::Rectangle { from, to }
             | Kind::Ellipse { from, to }
-            | Kind::Arrow { from, to } => vec![*from, *to],
+            | Kind::Arrow { from, to }
+            | Kind::Blur { from, to } => vec![*from, *to],
             Kind::Text { position, text } => {
                 let (width, height) = text_size(text, self.size, self.font);
                 let pad = if self.filled {
@@ -211,6 +219,7 @@ impl Shape {
         // Arrow heads reach out about twice the line width
         let pad = match self.kind {
             Kind::Arrow { .. } => self.size * 2.,
+            Kind::Blur { .. } => 0.,
             _ => self.size / 2.,
         };
         let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
@@ -268,6 +277,12 @@ impl Shape {
             }
             // Eraser strokes can't be picked
             Kind::Erase { .. } => false,
+            Kind::Blur { from, to } => {
+                point.0 >= from.0.min(to.0) - tolerance
+                    && point.0 <= from.0.max(to.0) + tolerance
+                    && point.1 >= from.1.min(to.1) - tolerance
+                    && point.1 <= from.1.max(to.1) + tolerance
+            }
             Kind::Text { .. } => {
                 let (x0, y0, x1, y1) = self.bounds();
                 point.0 >= x0 - tolerance
@@ -406,6 +421,50 @@ pub fn font_size(width: u32, height: u32) -> f64 {
     (width.max(height) as f64 * 0.035).max(12.)
 }
 
+/// The blurred boxes of `shapes` with `matrix` from shape to target
+/// coordinates: left, top, right and bottom, and the blur's standard
+/// deviation in target pixels
+pub fn blur_regions(shapes: &[Shape], matrix: cairo::Matrix) -> Vec<(f64, f64, f64, f64, f64)> {
+    shapes
+        .iter()
+        .filter_map(|shape| {
+            let Kind::Blur { from, to } = shape.kind else {
+                return None;
+            };
+            let m = cairo::Matrix::multiply(&shape.matrix, &matrix);
+            let corners = [from, (to.0, from.1), to, (from.0, to.1)].map(|(x, y)| m.transform_point(x, y));
+            let x0 = corners.iter().map(|p| p.0).fold(f64::MAX, f64::min);
+            let y0 = corners.iter().map(|p| p.1).fold(f64::MAX, f64::min);
+            let x1 = corners.iter().map(|p| p.0).fold(f64::MIN, f64::max);
+            let y1 = corners.iter().map(|p| p.1).fold(f64::MIN, f64::max);
+            let scale = (m.xx() * m.yy() - m.xy() * m.yx()).abs().sqrt();
+            Some((x0, y0, x1, y1, (shape.size * scale / 2.).max(0.5)))
+        })
+        .collect()
+}
+
+/// Blurs the pixels of `image` inside the box, reading a margin around it
+/// so the edges blur into what is next to them
+fn blur_region(image: &mut RgbaImage, (x0, y0, x1, y1): (f64, f64, f64, f64), sigma: f64) {
+    let (width, height) = image.dimensions();
+    let clamp_x = |x: f64| (x.max(0.) as u32).min(width);
+    let clamp_y = |y: f64| (y.max(0.) as u32).min(height);
+    let (bx0, by0, bx1, by1) = (clamp_x(x0.floor()), clamp_y(y0.floor()), clamp_x(x1.ceil()), clamp_y(y1.ceil()));
+    if bx1 <= bx0 || by1 <= by0 {
+        return;
+    }
+    let margin = (sigma * 3.).ceil();
+    let (mx0, my0) = (clamp_x(bx0 as f64 - margin), clamp_y(by0 as f64 - margin));
+    let (mx1, my1) = (clamp_x(bx1 as f64 + margin), clamp_y(by1 as f64 + margin));
+    let part = image::imageops::crop_imm(image, mx0, my0, mx1 - mx0, my1 - my0).to_image();
+    let blurred = image::imageops::fast_blur(&part, sigma as f32);
+    for y in by0..by1 {
+        for x in bx0..bx1 {
+            image.put_pixel(x, y, *blurred.get_pixel(x - mx0, y - my0));
+        }
+    }
+}
+
 /// Draws `shapes` with `cr` set up in image coordinates
 ///
 /// The shapes are drawn on their own layer first, so the eraser only clears
@@ -469,6 +528,8 @@ fn draw_shape(cr: &cairo::Context, shape: &Shape) -> Result<(), cairo::Error> {
                 cr.stroke()?;
             }
         }
+        // Blurring needs the picture, see `blur_regions` and `flatten`
+        Kind::Blur { .. } => {}
         Kind::Line { from, to } => {
             shape.color.set_source(cr, 1.);
             cr.move_to(from.0, from.1);
@@ -641,6 +702,11 @@ pub fn flatten(
 ) -> anyhow::Result<()> {
     if shapes.is_empty() {
         return Ok(());
+    }
+
+    // Blurred boxes first, so markup drawn over them stays sharp
+    for (x0, y0, x1, y1, sigma) in blur_regions(shapes, matrix) {
+        blur_region(image, (x0, y0, x1, y1), sigma);
     }
 
     // Area the shapes cover, to only touch those pixels
@@ -1059,4 +1125,23 @@ mod tests {
         // 40 % blue over white
         assert!(pixel[0].abs_diff(153) <= 2 && pixel[2] == 255, "{pixel:?}");
     }
+
+    #[test]
+    fn blur_only_changes_its_box() {
+        // Black and white stripes, one pixel wide
+        let mut image = RgbaImage::from_fn(40, 20, |x, _| {
+            let v = if x % 2 == 0 { 0 } else { 255 };
+            image::Rgba([v, v, v, 255])
+        });
+        let original = image.clone();
+        let blur = Shape::new(Kind::Blur { from: (10., 5.), to: (30., 15.) }, Color::default(), 6.);
+        flatten(&mut image, &[blur], cairo::Matrix::identity()).unwrap();
+        // Inside: the stripes melt into grey
+        let inside = image.get_pixel(20, 10)[0];
+        assert!((60..=195).contains(&inside), "inside is {inside}");
+        // Outside: untouched
+        assert_eq!(image.get_pixel(5, 10), original.get_pixel(5, 10));
+        assert_eq!(image.get_pixel(20, 2), original.get_pixel(20, 2));
+    }
+
 }

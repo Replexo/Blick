@@ -34,6 +34,8 @@ mod imp {
 
     #[derive(Debug, Default)]
     pub struct LpMarkupCanvas {
+        /// The picture as drawn, to blur parts of it
+        pub(super) image_paintable: RefCell<Option<gtk::WidgetPaintable>>,
         pub(super) tool: Cell<Tool>,
         pub(super) color: Cell<Color>,
         /// Shape that is being drawn
@@ -393,6 +395,41 @@ mod imp {
                 return;
             };
 
+            // Blurred boxes: the picture drawn again inside each, blurred,
+            // under the rest of the markup
+            let blurs: Vec<Shape> = shapes
+                .iter()
+                .chain(current.iter())
+                .filter(|shape| matches!(shape.kind, Kind::Blur { .. }))
+                .cloned()
+                .collect();
+            if !blurs.is_empty()
+                && let Some(offset) = image.compute_bounds(&*obj)
+            {
+                let (matrix, (width, height)) = self.operations_matrix();
+                let view = cairo::Matrix::multiply(&matrix, &cairo::Matrix::new(scale, 0., 0., scale, x, y));
+                let picture = graphene::Rect::new(x as f32, y as f32, (width * scale) as f32, (height * scale) as f32);
+                let paintable = self
+                    .image_paintable
+                    .borrow_mut()
+                    .get_or_insert_with(|| gtk::WidgetPaintable::new(Some(&image)))
+                    .clone();
+                for (x0, y0, x1, y1, sigma) in markup::blur_regions(&blurs, view) {
+                    let area = graphene::Rect::new(x0 as f32, y0 as f32, (x1 - x0) as f32, (y1 - y0) as f32);
+                    let Some(area) = area.intersection(&picture) else {
+                        continue;
+                    };
+                    snapshot.push_clip(&area);
+                    snapshot.push_blur(sigma * 2.);
+                    snapshot.save();
+                    snapshot.translate(&graphene::Point::new(offset.x(), offset.y()));
+                    paintable.snapshot(snapshot, offset.width() as f64, offset.height() as f64);
+                    snapshot.restore();
+                    snapshot.pop();
+                    snapshot.pop();
+                }
+            }
+
             let bounds = graphene::Rect::new(0., 0., obj.width() as f32, obj.height() as f32);
             let cr = snapshot.append_cairo(&bounds);
             cr.translate(x, y);
@@ -676,6 +713,10 @@ mod imp {
                     from: point,
                     to: point,
                 },
+                Tool::Blur => Kind::Blur {
+                    from: point,
+                    to: point,
+                },
                 Tool::Arrow => Kind::Arrow {
                     from: point,
                     to: point,
@@ -733,7 +774,7 @@ mod imp {
                             point
                         }
                     }
-                    Kind::Rectangle { from, to } | Kind::Ellipse { from, to } => {
+                    Kind::Rectangle { from, to } | Kind::Ellipse { from, to } | Kind::Blur { from, to } => {
                         *to = if shift { square(*from, point) } else { point }
                     }
                     Kind::Text { .. } => {}
@@ -755,6 +796,7 @@ mod imp {
                 | Kind::Rectangle { from, to }
                 | Kind::Ellipse { from, to }
                 | Kind::Arrow { from, to } => (from.0 - to.0).hypot(from.1 - to.1) < shape.size,
+                Kind::Blur { from, to } => (from.0 - to.0).abs() < 2. || (from.1 - to.1).abs() < 2.,
                 // An eraser stroke over no markup changes nothing
                 Kind::Erase { .. } => self.obj().edit_window().markup().is_empty(),
                 _ => false,

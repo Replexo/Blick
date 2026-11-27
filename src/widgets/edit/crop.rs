@@ -1481,6 +1481,11 @@ impl LpEditCrop {
         }
     }
 
+    /// The markup tools' bar
+    pub fn markup_tools(&self) -> crate::widgets::edit::LpEditMarkup {
+        self.imp().markup.get()
+    }
+
     pub fn markup_canvas(&self) -> LpMarkupCanvas {
         self.imp().markup_canvas.clone()
     }

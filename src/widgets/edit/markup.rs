@@ -28,7 +28,7 @@ use crate::util::gettext::*;
 use crate::widgets::edit::frost::PageFade;
 use crate::widgets::edit::{LpCenterSlider, LpColorCard};
 
-const TOOLS: [(&str, Tool); 9] = [
+const TOOLS: [(&str, Tool); 10] = [
     ("select", Tool::Select),
     ("brush", Tool::Brush),
     ("highlighter", Tool::Highlighter),
@@ -37,6 +37,7 @@ const TOOLS: [(&str, Tool); 9] = [
     ("rectangle", Tool::Rectangle),
     ("ellipse", Tool::Ellipse),
     ("text", Tool::Text),
+    ("blur", Tool::Blur),
     ("eraser", Tool::Eraser),
 ];
 
@@ -103,7 +104,7 @@ pub fn slider_from_size(tool: Tool, size: f64) -> f64 {
 pub fn default_size(tool: Tool) -> f64 {
     match tool {
         Tool::Text => 1.,
-        Tool::Highlighter | Tool::Eraser => 27.,
+        Tool::Highlighter | Tool::Eraser | Tool::Blur => 27.,
         _ => 12.,
     }
 }
@@ -271,6 +272,22 @@ fn draw_mark(
             );
             let _ = cr.stroke();
         }
+        // A soft dot, fainter towards its edge, as wide as the blur
+        Tool::Blur => {
+            let diameter = 4. + (max - 4.).max(0.) * growth(thickness);
+            for ring in 0..6 {
+                let fraction = 1. - ring as f64 / 6.;
+                cr.set_source_rgba(red, green, blue, 0.18);
+                cr.arc(
+                    width / 2.,
+                    height / 2.,
+                    diameter / 2. * fraction,
+                    0.,
+                    std::f64::consts::TAU,
+                );
+                let _ = cr.fill();
+            }
+        }
         Tool::Select | Tool::Text => {}
     }
 }
@@ -281,6 +298,8 @@ mod imp {
     #[derive(Debug, Default, gtk::CompositeTemplate)]
     #[template(file = "markup.ui")]
     pub struct LpEditMarkup {
+        #[template_child]
+        pub(super) blur_button: TemplateChild<gtk::ToggleButton>,
         #[template_child]
         pub(super) custom_swatch: TemplateChild<gtk::DrawingArea>,
         #[template_child]
@@ -877,13 +896,19 @@ impl LpEditMarkup {
         self.imp().show_color(name);
     }
 
+    /// Whether the blur tool is offered; not for videos, whose export
+    /// draws the markup as a layer over the frames
+    pub fn set_blur_available(&self, available: bool) {
+        self.imp().blur_button.set_visible(available);
+    }
+
     /// Shows only the chips that `tool` uses
     pub fn set_tool(&self, tool: Tool) {
         let imp = self.imp();
         let previous = imp.tool.replace(tool);
 
         imp.chips_box.set_visible(tool != Tool::Select);
-        let has_color = !matches!(tool, Tool::Select | Tool::Eraser);
+        let has_color = !matches!(tool, Tool::Select | Tool::Eraser | Tool::Blur);
         imp.color_button.set_visible(has_color);
         if !has_color {
             imp.color_button.set_active(false);

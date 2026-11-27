@@ -476,6 +476,14 @@
                   </object>
                 </child>
                 <child>
+                  <object class="GtkToggleButton" id="blur_button">
+                    <property name="icon-name">glance-blur-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Blur</property>
+                    <property name="action-name">edit-markup.tool</property>
+                    <property name="action-target">'blur'</property>
+                  </object>
+                </child>
+                <child>
                   <object class="GtkToggleButton">
                     <property name="icon-name">glance-eraser-symbolic</property>
                     <property name="tooltip-text" translatable="yes">Eraser</property>

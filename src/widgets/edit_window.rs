@@ -1346,6 +1346,7 @@ impl LpEditWindow {
         if let Some(video) = imp.video.get() {
             self.add_video_play_bar(video);
         }
+        self.edit_crop().markup_tools().set_blur_available(false);
 
         // Saving goes to ffmpeg; these only make sense for videos
         imp.save_smaller.set_visible(true);
