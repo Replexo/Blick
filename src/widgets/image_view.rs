@@ -524,6 +524,11 @@ impl LpImageView {
         self.update_folder_strip();
     }
 
+    /// Whether a file comes after the one shown
+    pub fn has_next_file(&self) -> bool {
+        self.current_file().is_some_and(|file| self.model().after(&file).is_some())
+    }
+
     pub fn opened_in_gallery(&self) -> bool {
         self.imp().opened_in_gallery.get()
     }
@@ -556,6 +561,15 @@ impl LpImageView {
         imp.folder_strip.set_files(if show { &files } else { &[] });
         imp.folder_strip.set_current(self.current_file().as_ref());
         imp.folder_strip.set_visible(show);
+        // A video's controls sit above the strip, not under it
+        if let Some(video) = self.current_video() {
+            let height = if show {
+                imp.folder_strip.measure(gtk::Orientation::Vertical, -1).1
+            } else {
+                0
+            };
+            video.set_bottom_inset(height);
+        }
         // The strips replace the previous and next buttons, and a lone
         // image has nothing to move to
         imp.controls_box_start.set_visible(false);

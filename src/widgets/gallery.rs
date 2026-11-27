@@ -176,6 +176,7 @@ mod imp {
         pub(super) scroll_waiters: RefCell<Vec<async_channel::Sender<()>>>,
         pub(super) pinch_base: Cell<f64>,
         pub(super) sidebar_before_fullscreen: Cell<Option<bool>>,
+        pub(super) sidebar_before_media: Cell<Option<bool>>,
         pub(super) wheel_total: Cell<f64>,
         pub(super) wake_queued: Cell<bool>,
         pub(super) cards_dirty: Cell<bool>,
@@ -1959,7 +1960,21 @@ mod imp {
             self.back_button.set_visible(true);
         }
 
+        /// Hides the sidebar while a film or show is open; it comes back
+        /// on leaving them
+        fn hide_sidebar_for_media(&self) {
+            if self.sidebar_before_media.get().is_none() {
+                self.sidebar_before_media.set(Some(self.split.shows_sidebar()));
+            }
+            self.split.set_show_sidebar(false);
+        }
+
         pub(super) fn show_source(&self, source: Source) {
+            if !matches!(source, Source::Show(_))
+                && let Some(shown) = self.sidebar_before_media.take()
+            {
+                self.split.set_show_sidebar(shown);
+            }
             self.back_to.replace(None);
             self.back_button.set_visible(false);
             self.select_button.set_active(false);
@@ -3515,6 +3530,8 @@ mod imp {
                     obj,
                     move || {
                         let imp = obj.imp();
+                        // Films and shows get the whole window
+                        imp.hide_sidebar_for_media();
                         if show {
                             imp.show_source_from(Source::Show(name.clone()), Source::Shows);
                         } else {
@@ -4074,9 +4091,15 @@ impl LpGallery {
         viewer
     }
 
-    /// Back from a photo to the grid
+    /// Back from a photo to the grid; back from a film, the sidebar too
     pub fn show_grid(&self) {
-        self.imp().pages.set_visible_child_name("grid");
+        let imp = self.imp();
+        imp.pages.set_visible_child_name("grid");
+        if !matches!(imp.source.borrow().as_ref(), Some(Source::Show(_)))
+            && let Some(shown) = imp.sidebar_before_media.take()
+        {
+            imp.split.set_show_sidebar(shown);
+        }
     }
 
     pub fn shows_viewer(&self) -> bool {
@@ -4331,7 +4354,8 @@ pub async fn cached_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
 async fn poster(video: PathBuf, title: String, duration: Option<u32>, show: bool) -> Option<gdk::Texture> {
     let file = gio::File::for_path(&video);
     let key = format!("{}{}", file.uri(), if show { "#show" } else { "" });
-    let cached = cache_file(&glib::user_cache_dir().join("blick").join("posters"), &key);
+    // A new folder: the old one kept black frames for posters
+    let cached = cache_file(&glib::user_cache_dir().join("blick").join("posters-2"), &key);
     let source = video.clone();
     let target = cached.clone();
     let local = gio::spawn_blocking(move || {
@@ -4372,7 +4396,8 @@ async fn poster(video: PathBuf, title: String, duration: Option<u32>, show: bool
                 .and_then(|bytes| gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)).ok());
             match embedded {
                 Some(texture) => texture,
-                None => brightest_frame(&file, duration).await?,
+                // A frame is not kept, so a poster found later replaces it
+                None => return brightest_frame(&file, duration).await,
             }
         }
     };
@@ -4471,11 +4496,17 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     let uri = file.uri().to_string();
     let cache = glib::user_cache_dir();
     let own = cache_file(&cache.join("blick").join("thumbnails"), &uri);
-    let candidates = [
-        cache_file(&cache.join("thumbnails").join("large"), &uri),
-        cache_file(&cache.join("thumbnails").join("normal"), &uri),
-        own.clone(),
-    ];
+    // GNOME's thumbnails of videos have film-strip edges drawn on, so videos
+    // use Blick's own frames only
+    let candidates = if crate::widgets::image_page::is_video(&file) {
+        vec![own.clone()]
+    } else {
+        vec![
+            cache_file(&cache.join("thumbnails").join("large"), &uri),
+            cache_file(&cache.join("thumbnails").join("normal"), &uri),
+            own.clone(),
+        ]
+    };
     let source = path.clone();
     let found = gio::spawn_blocking(move || {
         let modified = std::fs::metadata(&source).and_then(|m| m.modified()).ok();

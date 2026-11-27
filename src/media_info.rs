@@ -146,7 +146,9 @@ pub async fn movie_poster(title: &str, year: Option<u32>) -> Option<String> {
             json
         }
     };
-    let results = json["results"].as_array()?;
+    let Some(results) = json["results"].as_array().filter(|results| !results.is_empty()) else {
+        return wikipedia_poster(title, year).await;
+    };
     // The one from the same year, else the first
     let result = results
         .iter()
@@ -159,6 +161,44 @@ pub async fn movie_poster(title: &str, year: Option<u32>) -> Option<String> {
     // The store's pictures come in any size: one of poster shape
     let artwork = result["artworkUrl100"].as_str()?;
     Some(artwork.replace("100x100bb", "600x900bb"))
+}
+
+/// The picture of a film's Wikipedia article, which is mostly its poster
+async fn wikipedia_poster(title: &str, year: Option<u32>) -> Option<String> {
+    let mut pages = Vec::new();
+    if let Some(year) = year {
+        pages.push(format!("{title} ({year} film)"));
+    }
+    pages.push(format!("{title} (film)"));
+    pages.push(title.to_owned());
+    for page in pages {
+        let json = match read_cache("wikipedia", &page) {
+            Some(json) => json,
+            None => {
+                if !allowed() {
+                    return None;
+                }
+                let url = format!(
+                    "https://en.wikipedia.org/api/rest_v1/page/summary/{}",
+                    glib::Uri::escape_string(&page.replace(' ', "_"), None, false)
+                );
+                let json = match get(&url).await {
+                    Some(bytes) => serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null),
+                    None => serde_json::Value::Null,
+                };
+                write_cache("wikipedia", &page, &json);
+                json
+            }
+        };
+        // Only articles about films, not a word that happens to match
+        let film = json["description"]
+            .as_str()
+            .is_some_and(|description| description.to_lowercase().contains("film"));
+        if film && let Some(url) = json["originalimage"]["source"].as_str() {
+            return Some(url.to_owned());
+        }
+    }
+    None
 }
 
 /// The picture at `url`

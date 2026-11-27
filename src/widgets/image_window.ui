@@ -239,6 +239,14 @@
                   </object>
                 </child>
                 <child type="end">
+                  <object class="GtkButton" id="next_episode_button">
+                    <property name="visible">False</property>
+                    <property name="action-name">win.next-episode</property>
+                    <property name="icon-name">glance-next-episode-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Next Episode</property>
+                  </object>
+                </child>
+                <child type="end">
                   <object class="GtkButton" id="favorite_button">
                     <property name="visible">False</property>
                     <property name="action-name">win.toggle-favorite</property>

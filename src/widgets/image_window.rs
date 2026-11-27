@@ -81,6 +81,8 @@ mod imp {
         pub(super) sidebar_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub(super) favorite_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub(super) next_episode_button: TemplateChild<gtk::Button>,
         pub(super) rooted: Cell<bool>,
 
         #[template_child]
@@ -1109,6 +1111,13 @@ impl LpImageWindow {
                 .zip(imp.image_view.current_file().and_then(|file| file.path()))
                 .is_some_and(|(window, path)| window.gallery().is_favorite(&path));
         imp.favorite_button.set_visible(in_gallery);
+        // An episode with one after it: a button to go on to the next
+        let next_episode = imp.image_view.current_file().and_then(|file| {
+            let path = file.path()?;
+            crate::library::episode(&path)?;
+            imp.image_view.has_next_file().then_some(())
+        });
+        imp.next_episode_button.set_visible(next_episode.is_some());
         // Later, as this also runs while the window is still being built
         if let Some(window) = self.root().and_downcast::<crate::widgets::LpWindow>() {
             glib::idle_add_local_once(move || window.update_media_actions());

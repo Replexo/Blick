@@ -105,6 +105,9 @@ mod imp {
                 window.save_frame().await;
             });
             klass.install_action("win.play-motion", None, |window, _, _| window.play_motion());
+            klass.install_action("win.next-episode", None, |window, _, _| {
+                window.image_view().navigate(crate::util::Direction::Forward, true);
+            });
             klass.install_action("win.toggle-favorite", None, |window, _, _| {
                 if let Some(path) = window.image_view().current_file().and_then(|file| file.path()) {
                     let gallery = window.imp().gallery.get();
