@@ -1965,7 +1965,10 @@ mod imp {
                     row.add_css_class("sidebar-more");
                     row.set_tooltip_text(Some(&if more_open { gettext("Fold") } else { gettext("Show More") }));
                 } else {
-                    row_box.append(&gtk::Image::from_icon_name(icon));
+                    // Pinned albums: just their names, under All Albums
+                    if !matches!(source, Source::Album(_)) {
+                        row_box.append(&gtk::Image::from_icon_name(icon));
+                    }
                     let text = gtk::Label::new(Some(&label));
                     text.set_ellipsize(gtk::pango::EllipsizeMode::End);
                     row_box.append(&text);
@@ -3220,8 +3223,10 @@ mod imp {
                 _ => {}
             }
             for (album, inside) in albums {
-                // Albums without photos stay out of sight
-                if inside.is_empty() {
+                // Albums without photos stay out of sight, unless they are
+                // albums made in Pictures, such as a new one still to fill
+                let own = album.parent() == library::album_parent().as_deref();
+                if inside.is_empty() && !own {
                     continue;
                 }
                 let cover = covers
