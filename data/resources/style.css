@@ -131,3 +131,53 @@ menubutton.suggested-action button {
 .video-player imageview {
   background-color: black;
 }
+
+/* Preferences: the style as small pictures of the window */
+button.style-choice {
+  padding: 4px;
+  background: none;
+  border-radius: 12px;
+}
+
+button.style-choice .style-preview {
+  min-width: 92px;
+  min-height: 60px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px alpha(currentColor, 0.15);
+}
+
+button.style-choice:checked .style-preview {
+  box-shadow: 0 0 0 3px var(--accent-bg-color);
+}
+
+button.style-choice .style-preview .side { min-width: 28px; border-radius: 10px 0 0 10px; }
+button.style-choice .style-preview .content { border-radius: 0 10px 10px 0; }
+button.style-choice .style-preview.light .side { background-color: #ebebed; }
+button.style-choice .style-preview.light .content { background-color: #fafafb; }
+button.style-choice .style-preview.dark .side { background-color: #232327; }
+button.style-choice .style-preview.dark .content { background-color: #0f0f11; }
+button.style-choice .style-preview.system .side { background-image: linear-gradient(135deg, #ebebed 50%, #232327 50%); }
+button.style-choice .style-preview.system .content { background-image: linear-gradient(135deg, #fafafb 50%, #0f0f11 50%); }
+
+/* Preferences: accent colours, GNOME's nine and the system's */
+button.accent-swatch {
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+button.accent-swatch:checked {
+  box-shadow: 0 0 0 2px var(--card-bg-color, white), 0 0 0 4px currentColor;
+}
+
+button.accent-swatch.accent-system { background-image: conic-gradient(#3584e4, #2190a4, #3a944a, #c88800, #ed5b00, #e62d42, #d56199, #9141ac, #3584e4); }
+button.accent-swatch.accent-blue { background-color: #3584e4; }
+button.accent-swatch.accent-teal { background-color: #2190a4; }
+button.accent-swatch.accent-green { background-color: #3a944a; }
+button.accent-swatch.accent-yellow { background-color: #c88800; }
+button.accent-swatch.accent-orange { background-color: #ed5b00; }
+button.accent-swatch.accent-red { background-color: #e62d42; }
+button.accent-swatch.accent-pink { background-color: #d56199; }
+button.accent-swatch.accent-purple { background-color: #9141ac; }
+button.accent-swatch.accent-slate { background-color: #6f8396; }

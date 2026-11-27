@@ -106,6 +106,15 @@ mod imp {
             // Dark unless the user picked the system's style or light
             let obj = self.obj();
             obj.apply_appearance();
+            obj.apply_accent();
+            obj.settings().connect_changed(
+                Some("accent-color"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| obj.apply_accent()
+                ),
+            );
             obj.settings().connect_changed(
                 Some("appearance"),
                 glib::clone!(
@@ -246,7 +255,7 @@ impl LpApplication {
         if imp.update_available.replace(newer) != newer {
             self.notify_update_available();
         }
-        if newer {
+        if newer && self.settings().boolean("update-notifications") {
             self.remind_of_update(&release);
         }
 
@@ -400,6 +409,41 @@ impl LpApplication {
         self.style_manager().set_color_scheme(scheme);
     }
 
+    /// The accent colour chosen in Preferences, or the system's, laid
+    /// over libadwaita's own so every accented widget follows
+    fn apply_accent(&self) {
+        thread_local! {
+            static PROVIDER: gtk::CssProvider = {
+                let provider = gtk::CssProvider::new();
+                if let Some(display) = gdk::Display::default() {
+                    gtk::style_context_add_provider_for_display(
+                        &display,
+                        &provider,
+                        gtk::STYLE_PROVIDER_PRIORITY_USER,
+                    );
+                }
+                provider
+            };
+        }
+        let css = match chosen_accent(&self.settings().string("accent-color")) {
+            Some(accent) => {
+                let rgba = accent.to_rgba();
+                format!(
+                    ":root {{ --accent-bg-color: rgb({} {} {}); }}",
+                    (rgba.red() * 255.).round(),
+                    (rgba.green() * 255.).round(),
+                    (rgba.blue() * 255.).round()
+                )
+            }
+            None => String::new(),
+        };
+        PROVIDER.with(|provider| provider.load_from_string(&css));
+        // Widgets that draw the accent themselves draw again
+        for window in self.windows() {
+            redraw_all(window.upcast_ref());
+        }
+    }
+
     pub fn settings(&self) -> gio::Settings {
         self.imp().settings.clone()
     }
@@ -411,5 +455,38 @@ impl Default for LpApplication {
             .unwrap()
             .downcast::<LpApplication>()
             .unwrap()
+    }
+}
+
+/// The accent colour named in the settings, `None` for the system's
+pub fn chosen_accent(name: &str) -> Option<adw::AccentColor> {
+    Some(match name {
+        "blue" => adw::AccentColor::Blue,
+        "teal" => adw::AccentColor::Teal,
+        "green" => adw::AccentColor::Green,
+        "yellow" => adw::AccentColor::Yellow,
+        "orange" => adw::AccentColor::Orange,
+        "red" => adw::AccentColor::Red,
+        "pink" => adw::AccentColor::Pink,
+        "purple" => adw::AccentColor::Purple,
+        "slate" => adw::AccentColor::Slate,
+        _ => return None,
+    })
+}
+
+/// The accent colour in use: the one chosen in Preferences or the system's
+pub fn accent_rgba() -> gdk::RGBA {
+    gio::Application::default()
+        .and_downcast::<LpApplication>()
+        .and_then(|app| chosen_accent(&app.settings().string("accent-color")))
+        .map_or_else(|| adw::StyleManager::default().accent_color_rgba(), |accent| accent.to_rgba())
+}
+
+fn redraw_all(widget: &gtk::Widget) {
+    widget.queue_draw();
+    let mut child = widget.first_child();
+    while let Some(widget) = child {
+        redraw_all(&widget);
+        child = widget.next_sibling();
     }
 }

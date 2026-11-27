@@ -15,7 +15,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Preferences: video playback
+//! Preferences: style and accent colour, the gallery's folders, and what
+//! goes to the internet
 
 use adw::prelude::*;
 
@@ -25,45 +26,187 @@ use crate::util::gettext::*;
 
 pub fn present(parent: Option<&gtk::Window>) {
     let dialog = adw::PreferencesDialog::new();
-    dialog.set_search_enabled(false);
+    dialog.set_search_enabled(true);
+    dialog.add(&general_page(&dialog));
+    dialog.add(&gallery_page());
+    dialog.add(&privacy_page(&dialog));
+    dialog.present(parent);
+}
 
+/// Style and accent colour, the default app, updates and shortcuts
+fn general_page(dialog: &adw::PreferencesDialog) -> adw::PreferencesPage {
+    let settings = LpApplication::default().settings();
     let page = adw::PreferencesPage::new();
     page.set_title(&gettext("General"));
     page.set_icon_name(Some("preferences-system-symbolic"));
 
-    // Appearance
+    // Appearance: the style as three pictures, then the accent colour
     let appearance = adw::PreferencesGroup::new();
     appearance.set_title(&gettext("Appearance"));
-    let style = adw::ComboRow::new();
-    style.set_title(&gettext("Style"));
-    let choices = [
+    let styles = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+    styles.set_halign(gtk::Align::Center);
+    styles.set_margin_top(18);
+    styles.set_margin_bottom(14);
+    let mut first: Option<gtk::ToggleButton> = None;
+    for (name, label) in [
         ("system", gettext("Follow System")),
         ("light", gettext("Light")),
         ("dark", gettext("Dark")),
+    ] {
+        let preview = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        preview.add_css_class("style-preview");
+        preview.add_css_class(name);
+        let side = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        side.add_css_class("side");
+        let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        content.add_css_class("content");
+        content.set_hexpand(true);
+        preview.append(&side);
+        preview.append(&content);
+        let caption = gtk::Label::new(Some(&label));
+        caption.add_css_class("caption-heading");
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        column.append(&preview);
+        column.append(&caption);
+        let button = gtk::ToggleButton::new();
+        button.set_child(Some(&column));
+        button.add_css_class("style-choice");
+        button.set_tooltip_text(Some(&label));
+        button.set_group(first.as_ref());
+        first.get_or_insert_with(|| button.clone());
+        button.set_active(settings.string("appearance") == name);
+        let settings = settings.clone();
+        button.connect_toggled(move |button| {
+            if button.is_active() {
+                let _ = settings.set_string("appearance", name);
+            }
+        });
+        styles.append(&button);
+    }
+    let style_row = gtk::ListBoxRow::new();
+    style_row.set_activatable(false);
+    style_row.set_child(Some(&styles));
+    appearance.add(&style_row);
+
+    let accent = adw::ActionRow::new();
+    accent.set_title(&gettext("Accent Colour"));
+    // The colours in a row of their own under the name, so they never wrap
+    let swatches = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    swatches.set_halign(gtk::Align::Center);
+    swatches.set_margin_top(4);
+    swatches.set_margin_bottom(14);
+    let colours = [
+        ("system", gettext("Follow System")),
+        ("blue", gettext("Blue")),
+        ("teal", gettext("Teal")),
+        ("green", gettext("Green")),
+        ("yellow", gettext("Yellow")),
+        ("orange", gettext("Orange")),
+        ("red", gettext("Red")),
+        ("pink", gettext("Pink")),
+        ("purple", gettext("Purple")),
+        ("slate", gettext("Slate")),
     ];
-    let labels: Vec<&str> = choices.iter().map(|(_, label)| label.as_str()).collect();
-    style.set_model(Some(&gtk::StringList::new(&labels)));
-    let settings = LpApplication::default().settings();
-    let current = settings.string("appearance");
-    style.set_selected(
-        choices
+    let current = settings.string("accent-color");
+    let name_of = |key: &str| {
+        colours
             .iter()
-            .position(|(name, _)| *name == current.as_str())
-            .unwrap_or(2) as u32,
-    );
-    style.connect_selected_notify(move |row| {
-        if let Some((name, _)) = choices.get(row.selected() as usize) {
-            let _ = settings.set_string("appearance", name);
-        }
-    });
-    appearance.add(&style);
+            .find(|(name, _)| *name == key)
+            .map(|(_, label)| label.clone())
+            .unwrap_or_default()
+    };
+    accent.set_subtitle(&name_of(&current));
+    let mut first: Option<gtk::ToggleButton> = None;
+    for (name, label) in colours.iter().cloned() {
+        let button = gtk::ToggleButton::new();
+        button.add_css_class("accent-swatch");
+        button.add_css_class(&format!("accent-{name}"));
+        button.set_tooltip_text(Some(&label));
+        button.update_property(&[gtk::accessible::Property::Label(&label)]);
+        button.set_valign(gtk::Align::Center);
+        button.set_group(first.as_ref());
+        first.get_or_insert_with(|| button.clone());
+        button.set_active(current == name);
+        let settings = settings.clone();
+        let row = accent.clone();
+        button.connect_toggled(move |button| {
+            if button.is_active() {
+                let _ = settings.set_string("accent-color", name);
+                row.set_subtitle(&label);
+            }
+        });
+        swatches.append(&button);
+    }
+    appearance.add(&accent);
+    let swatch_row = gtk::ListBoxRow::new();
+    swatch_row.set_activatable(false);
+    swatch_row.set_child(Some(&swatches));
+    appearance.add(&swatch_row);
     page.add(&appearance);
 
-    // Library folders for the gallery
+    // Default app
+    let default = adw::PreferencesGroup::new();
+    default.set_title(&gettext("Default App"));
+    let row = adw::ActionRow::new();
+    row.set_title(&gettext("Default Image Viewer"));
+    row.set_subtitle(&gettext("Open photos and videos from Files in Blick"));
+    let make = gtk::Button::with_label(&gettext("Make Default"));
+    make.set_valign(gtk::Align::Center);
+    let show_state = |button: &gtk::Button| {
+        use crate::default_app::{Kind, is_available, is_default};
+        let done = is_default(Kind::Image) && is_default(Kind::Video);
+        button.set_label(&if done { gettext("Default") } else { gettext("Make Default") });
+        button.set_sensitive(is_available() && !done);
+    };
+    show_state(&make);
+    make.connect_clicked(move |button| {
+        for kind in [crate::default_app::Kind::Image, crate::default_app::Kind::Video] {
+            if let Err(err) = crate::default_app::make_default(kind) {
+                tracing::warn!("Could not make Blick the default app: {err:#}");
+            }
+        }
+        show_state(button);
+    });
+    row.add_suffix(&make);
+    default.add(&row);
+    page.add(&default);
+
+    // Updates and shortcuts
+    let more = adw::PreferencesGroup::new();
+    more.set_title(&gettext("Updates"));
+    let updates = adw::SwitchRow::new();
+    updates.set_title(&gettext("Remind About Updates"));
+    updates.set_subtitle(&gettext("Tells when a new version is out on GitHub"));
+    settings.bind("update-notifications", &updates, "active").build();
+    more.add(&updates);
+    let shortcuts = adw::ActionRow::new();
+    shortcuts.set_title(&gettext("Keyboard Shortcuts"));
+    shortcuts.set_activatable(true);
+    shortcuts.add_suffix(&gtk::Image::from_icon_name("glance-right-symbolic"));
+    shortcuts.connect_activated(glib::clone!(
+        #[weak]
+        dialog,
+        move |_| {
+            dialog.close();
+            LpApplication::default().activate_action("shortcuts", None);
+        }
+    ));
+    more.add(&shortcuts);
+    page.add(&more);
+    page
+}
+
+/// The folders the gallery shows, and what it leaves out
+fn gallery_page() -> adw::PreferencesPage {
+    let settings = LpApplication::default().settings();
+    let page = adw::PreferencesPage::new();
+    page.set_title(&gettext("Gallery"));
+    page.set_icon_name(Some("glance-library-symbolic"));
+
     let library = adw::PreferencesGroup::new();
-    library.set_title(&gettext("Gallery Folders"));
+    library.set_title(&gettext("Folders"));
     library.set_description(Some(&gettext(
-        "The gallery shows the photos and videos in these folders and the folders inside them",
+        "Photos and videos in these folders and the folders inside them show in the gallery",
     )));
     let add = gtk::Button::from_icon_name("glance-add-symbolic");
     add.add_css_class("flat");
@@ -108,36 +251,147 @@ pub fn present(parent: Option<&gtk::Window>) {
     ));
     page.add(&library);
 
-    // Posters and episode names from the internet
-    let media = adw::PreferencesGroup::new();
-    media.set_title(&gettext("Films and Series"));
+    let shown = adw::PreferencesGroup::new();
+    shown.set_title(&gettext("Library"));
+    let small = adw::SwitchRow::new();
+    small.set_title(&gettext("Skip Icons and Small Images"));
+    small.set_subtitle(&gettext("Leaves out pictures under 400 pixels"));
+    settings.bind("skip-small-images", &small, "active").build();
+    shown.add(&small);
+    let videos = adw::SwitchRow::new();
+    videos.set_title(&gettext("Show Videos in Library"));
+    settings.bind("library-videos", &videos, "active").build();
+    shown.add(&videos);
+    let sort = adw::ComboRow::new();
+    sort.set_title(&gettext("Sort By"));
+    let orders = [
+        ("newest", gettext("Newest First")),
+        ("oldest", gettext("Oldest First")),
+        ("name", gettext("Name")),
+        ("size", gettext("Size")),
+        ("type", gettext("Type")),
+    ];
+    let labels: Vec<&str> = orders.iter().map(|(_, label)| label.as_str()).collect();
+    sort.set_model(Some(&gtk::StringList::new(&labels)));
+    let current = settings.string("gallery-sort");
+    sort.set_selected(orders.iter().position(|(name, _)| *name == current.as_str()).unwrap_or(0) as u32);
+    sort.connect_selected_notify(glib::clone!(
+        #[strong]
+        settings,
+        move |row| {
+            if let Some((name, _)) = orders.get(row.selected() as usize) {
+                let _ = settings.set_string("gallery-sort", name);
+            }
+        }
+    ));
+    shown.add(&sort);
+    page.add(&shown);
+    page
+}
+
+/// What goes to the internet, and the space Blick's caches take
+fn privacy_page(dialog: &adw::PreferencesDialog) -> adw::PreferencesPage {
+    let page = adw::PreferencesPage::new();
+    page.set_title(&gettext("Privacy"));
+    page.set_icon_name(Some("glance-locked-symbolic"));
+
+    let internet = adw::PreferencesGroup::new();
+    internet.set_title(&gettext("Internet"));
     let download = adw::SwitchRow::new();
     download.set_title(&gettext("Download Posters and Episode Names"));
     download.set_subtitle(&gettext(
-        "The names of films and shows are looked up on TVmaze and the iTunes Store",
+        "Sends only a show's or film's name to TVmaze, iTunes and Wikipedia",
     ));
     LpApplication::default()
         .settings()
         .bind("download-media-info", &download, "active")
         .build();
-    media.add(&download);
-    page.add(&media);
+    internet.add(&download);
+    page.add(&internet);
 
-    // Videos
-    let videos = adw::PreferencesGroup::new();
-    videos.set_title(&gettext("Videos"));
-    let autoplay = adw::SwitchRow::new();
-    autoplay.set_title(&gettext("Play Next Video Automatically"));
-    autoplay.set_subtitle(&gettext("When a video ends, the next video in the folder starts"));
-    LpApplication::default()
-        .settings()
-        .bind("autoplay-next", &autoplay, "active")
-        .build();
-    videos.add(&autoplay);
-    page.add(&videos);
+    let storage = adw::PreferencesGroup::new();
+    storage.set_title(&gettext("Storage"));
+    let cache = glib::user_cache_dir().join("blick");
+    for (title, dirs) in [
+        (gettext("Thumbnails"), vec![cache.join("thumbnails"), cache.join("frames")]),
+        (gettext("Posters and Episode Names"), vec![cache.join("posters-2"), cache.join("media-info")]),
+    ] {
+        let row = adw::ActionRow::new();
+        row.set_title(&title);
+        row.set_subtitle(&gettext("Counting…"));
+        let clear = gtk::Button::with_label(&gettext("Clear"));
+        clear.add_css_class("destructive-action");
+        clear.add_css_class("flat");
+        clear.set_valign(gtk::Align::Center);
+        row.add_suffix(&clear);
+        show_size(&row, &clear, dirs.clone());
+        clear.connect_clicked(glib::clone!(
+            #[weak]
+            dialog,
+            #[weak]
+            row,
+            move |clear| {
+                let confirm = adw::AlertDialog::new(
+                    Some(&gettext_f("Clear {}?", [title.clone()])),
+                    Some(&gettext("They are made again when needed, which takes a moment the next time.")),
+                );
+                confirm.add_response("cancel", &gettext("_Cancel"));
+                confirm.add_response("clear", &gettext("_Clear"));
+                confirm.set_response_appearance("clear", adw::ResponseAppearance::Destructive);
+                confirm.set_default_response(Some("cancel"));
+                let dirs = dirs.clone();
+                confirm.connect_response(
+                    Some("clear"),
+                    glib::clone!(
+                        #[weak]
+                        row,
+                        #[weak]
+                        clear,
+                        move |_, _| {
+                            for dir in &dirs {
+                                let _ = std::fs::remove_dir_all(dir);
+                            }
+                            show_size(&row, &clear, dirs.clone());
+                        }
+                    ),
+                );
+                confirm.present(Some(&dialog));
+            }
+        ));
+        storage.add(&row);
+    }
+    page.add(&storage);
+    page
+}
 
-    dialog.add(&page);
-    dialog.present(parent);
+/// The size of the files in `dirs` as the row's subtitle, counted in the
+/// background; Clear only when there is something to clear
+fn show_size(row: &adw::ActionRow, clear: &gtk::Button, dirs: Vec<std::path::PathBuf>) {
+    let row = row.downgrade();
+    let clear = clear.downgrade();
+    glib::spawn_future_local(async move {
+        let bytes = gio::spawn_blocking(move || dirs.iter().map(|dir| dir_size(dir)).sum::<u64>())
+            .await
+            .unwrap_or(0);
+        if let (Some(row), Some(clear)) = (row.upgrade(), clear.upgrade()) {
+            row.set_subtitle(&glib::format_size(bytes));
+            clear.set_sensitive(bytes > 0);
+        }
+    });
+}
+
+fn dir_size(dir: &std::path::Path) -> u64 {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return 0;
+    };
+    entries
+        .flatten()
+        .map(|entry| match entry.metadata() {
+            Ok(meta) if meta.is_dir() => dir_size(&entry.path()),
+            Ok(meta) => meta.len(),
+            Err(_) => 0,
+        })
+        .sum()
 }
 
 fn set_folders(folders: &[std::path::PathBuf]) {

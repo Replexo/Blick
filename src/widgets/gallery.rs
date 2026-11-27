@@ -1293,6 +1293,7 @@ mod imp {
             let query = self.search.text().to_lowercase();
             let favorites = self.favorites.borrow();
             let hidden = self.hidden.borrow();
+            let show_videos = settings().boolean("library-videos");
             let mut shown: Vec<Item> = items
                 .iter()
                 .filter(|item| match &source {
@@ -1300,7 +1301,8 @@ mod imp {
                     Source::More => false,
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
                     Source::Favorites => favorites.contains(&item.path) && !hidden.contains(&item.path),
-                    Source::Library | Source::Albums => true,
+                    Source::Library => show_videos || !item.video,
+                    Source::Albums => true,
                     Source::Videos => {
                         item.video && !library::is_movie(item) && library::episode(&item.path).is_none()
                     }
@@ -2542,6 +2544,23 @@ mod imp {
                     #[weak]
                     obj,
                     move |_, _| obj.imp().refresh()
+                ),
+            );
+            // From Preferences: videos in the Library, and small images
+            settings().connect_changed(
+                Some("library-videos"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| obj.imp().refresh()
+                ),
+            );
+            settings().connect_changed(
+                Some("skip-small-images"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| obj.rescan()
                 ),
             );
 
@@ -4965,6 +4984,10 @@ impl LpGallery {
     /// Shows the cached library at once, then scans for changes
     pub fn load(&self) {
         let imp = self.imp();
+        library::SKIP_SMALL.store(
+            settings().boolean("skip-small-images"),
+            std::sync::atomic::Ordering::Relaxed,
+        );
         // Asked again while scanning: once more when this scan is done
         if imp.scanning.replace(true) {
             imp.rescan_pending.set(true);

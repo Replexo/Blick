@@ -76,6 +76,23 @@
       <default>0.06</default>
       <summary>Height of subtitles above the bottom of the video, as a part of its height</summary>
     </key>
+    <key name="accent-color" type="s">
+      <choices><choice value="system"/><choice value="blue"/><choice value="teal"/><choice value="green"/><choice value="yellow"/><choice value="orange"/><choice value="red"/><choice value="pink"/><choice value="purple"/><choice value="slate"/></choices>
+      <default>"system"</default>
+      <summary>Accent colour, or the system's</summary>
+    </key>
+    <key name="update-notifications" type="b">
+      <default>true</default>
+      <summary>Tell when a new version is out</summary>
+    </key>
+    <key name="skip-small-images" type="b">
+      <default>true</default>
+      <summary>Leave icons and images smaller than 400 pixels out of the gallery</summary>
+    </key>
+    <key name="library-videos" type="b">
+      <default>true</default>
+      <summary>Show videos in the gallery's Library</summary>
+    </key>
     <key name="sidebar-more-open" type="b">
       <default>false</default>
       <summary>Whether the gallery sidebar's More group is open</summary>

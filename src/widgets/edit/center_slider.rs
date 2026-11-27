@@ -235,7 +235,7 @@ mod imp {
                 gdk::RGBA::new(1., 1., 1., 0.75)
             };
             let track = gdk::RGBA::new(ink.red(), ink.green(), ink.blue(), if dark { 0.22 } else { 0.18 });
-            let accent = adw::StyleManager::default().accent_color_rgba();
+            let accent = crate::application::accent_rgba();
             let white = gdk::RGBA::WHITE;
 
             let pill = |x: f32, y: f32, w: f32, h: f32| {
@@ -304,7 +304,7 @@ mod imp {
             let obj = self.obj();
             let (width, height) = (obj.width() as f32, obj.height() as f32);
             let middle = width / 2.;
-            let accent = adw::StyleManager::default().accent_color_rgba();
+            let accent = crate::application::accent_rgba();
             const SPACING: f32 = 8.;
             // One tick per percent of the range, the full width a full side
             let per_tick = width / 100.;

@@ -89,7 +89,7 @@ mod imp {
             let ink = widget.color();
             let dim = gdk::RGBA::new(ink.red(), ink.green(), ink.blue(), 0.55);
             let faint = gdk::RGBA::new(ink.red(), ink.green(), ink.blue(), 0.3);
-            let accent = adw::StyleManager::default().accent_color_rgba();
+            let accent = crate::application::accent_rgba();
 
             // Each month a dot
             for month in months.iter() {

@@ -219,7 +219,10 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 continue;
             };
             // Tiny images: icons, emoji, website parts
-            if !video && metadata.len() < MIN_PHOTO_BYTES {
+            if !video
+                && metadata.len() < MIN_PHOTO_BYTES
+                && SKIP_SMALL.load(std::sync::atomic::Ordering::Relaxed)
+            {
                 continue;
             }
             let modified = metadata
@@ -388,8 +391,13 @@ const MIN_PHOTO_BYTES: u64 = 16 * 1024;
 
 /// Whether an image of `size` is too small to be a photo
 fn is_small(size: Option<(u32, u32)>) -> bool {
-    size.is_some_and(|(width, height)| width.max(height) < 400)
+    SKIP_SMALL.load(std::sync::atomic::Ordering::Relaxed)
+        && size.is_some_and(|(width, height)| width.max(height) < 400)
 }
+
+/// Whether icons and small images are left out, as set in Preferences;
+/// read by the scan off the main thread
+pub static SKIP_SMALL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
 /// Width and height of a PNG, from its header
 fn png_size(path: &Path) -> Option<(u32, u32)> {

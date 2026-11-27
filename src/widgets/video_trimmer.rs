@@ -408,7 +408,7 @@ mod imp {
         /// The kept part's frame, always in the accent colour, so the
         /// handles look like something to drag
         fn frame_color(&self) -> gdk::RGBA {
-            adw::StyleManager::default().accent_color_rgba()
+            crate::application::accent_rgba()
         }
 
         fn inner_width(&self) -> f64 {
