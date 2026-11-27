@@ -65,6 +65,8 @@ enum Source {
     Shows,
     /// One show's seasons and episodes
     Show(String),
+    /// The sidebar row that opens and folds the More group
+    More,
     /// Behind a passcode
     Hidden,
     /// The trash, to restore from
@@ -145,6 +147,8 @@ mod imp {
         /// Group headings of the sidebar, by row: a line, and a title for
         /// some groups
         pub(super) sidebar_headers: RefCell<HashMap<usize, Option<String>>>,
+        /// Row where the folded More group starts
+        pub(super) more_index: Cell<usize>,
         pub(super) switcher: adw::ToggleGroup,
         pub(super) stack: gtk::Stack,
         pub(super) years: gtk::FlowBox,
@@ -166,6 +170,7 @@ mod imp {
         /// Selection, started with a long press or the select button
         pub(super) select_button: gtk::ToggleButton,
         pub(super) search_button: gtk::ToggleButton,
+        pub(super) menu_button: gtk::MenuButton,
         pub(super) select_all_button: gtk::Button,
         /// Back to Albums, Places or the Map from what was opened there
         pub(super) back_button: gtk::Button,
@@ -260,6 +265,12 @@ mod imp {
                 move |_, row| {
                     let imp = obj.imp();
                     let source = imp.sources.borrow().get(row.index() as usize).cloned();
+                    if source == Some(Source::More) {
+                        let open = settings().boolean("sidebar-more-open");
+                        let _ = settings().set_boolean("sidebar-more-open", !open);
+                        imp.fill_sidebar();
+                        return;
+                    }
                     if let Some(source) = source {
                         obj.show_grid();
                         imp.show_source(source);
@@ -334,31 +345,60 @@ mod imp {
             }
             self.volumes.replace(Some(volumes));
 
-            // The list only shows headings its header function sets
+            // The list only shows headings its header function sets: each
+            // group's name, with space above it; More opens and closes
             self.sidebar.set_header_func(glib::clone!(
                 #[weak]
                 obj,
                 move |row, _| {
-                    let title = obj.imp().sidebar_headers.borrow().get(&(row.index() as usize)).cloned();
-                    let Some(title) = title else {
+                    let imp = obj.imp();
+                    let index = row.index() as usize;
+                    let entry = imp.sidebar_headers.borrow().get(&index).cloned();
+                    let Some(title) = entry else {
                         row.set_header(None::<&gtk::Widget>);
                         return;
                     };
-                    let header = gtk::Box::new(gtk::Orientation::Vertical, 6);
-                    let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
-                    separator.set_margin_top(6);
-                    separator.set_margin_bottom(if title.is_some() { 0 } else { 6 });
-                    separator.set_margin_start(12);
-                    separator.set_margin_end(12);
-                    header.append(&separator);
-                    if let Some(title) = title {
-                        let label = gtk::Label::new(Some(&title));
-                        label.add_css_class("heading");
-                        label.add_css_class("dimmed");
-                        label.set_halign(gtk::Align::Start);
-                        label.set_margin_start(12);
-                        label.set_margin_bottom(3);
-                        header.append(&label);
+                    let Some(title) = title else {
+                        // Only space, before the More row
+                        let space = gtk::Box::new(gtk::Orientation::Vertical, 0);
+                        space.set_size_request(-1, 10);
+                        row.set_header(Some(&space));
+                        return;
+                    };
+                    let label = gtk::Label::new(Some(&title));
+                    label.add_css_class("heading");
+                    label.add_css_class("dimmed");
+                    label.set_halign(gtk::Align::Start);
+                    label.set_hexpand(true);
+                    let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+                    header.add_css_class("sidebar-heading");
+                    header.set_margin_start(12);
+                    header.set_margin_end(12);
+                    header.set_margin_top(if index == 0 { 4 } else { 14 });
+                    header.set_margin_bottom(4);
+                    header.append(&label);
+                    if index == imp.more_index.get() {
+                        let open = settings().boolean("sidebar-more-open");
+                        let arrow = gtk::Image::from_icon_name(if open {
+                            "glance-chevron-down-symbolic"
+                        } else {
+                            "glance-right-symbolic"
+                        });
+                        arrow.add_css_class("dimmed");
+                        header.append(&arrow);
+                        let click = gtk::GestureClick::new();
+                        click.connect_released(glib::clone!(
+                            #[weak]
+                            obj,
+                            move |_, _, _, _| {
+                                let open = settings().boolean("sidebar-more-open");
+                                let _ = settings().set_boolean("sidebar-more-open", !open);
+                                obj.imp().fill_sidebar();
+                            }
+                        ));
+                        header.add_controller(click);
+                        header.set_cursor_from_name(Some("pointer"));
+                        header.set_tooltip_text(Some(&if open { gettext("Fold") } else { gettext("Show More") }));
                     }
                     row.set_header(Some(&header));
                 }
@@ -369,6 +409,7 @@ mod imp {
             sidebar_scroll.set_child(Some(&self.sidebar));
             let sidebar_header = adw::HeaderBar::new();
             sidebar_header.pack_start(&self.search_button);
+            sidebar_header.pack_end(&self.menu_button);
             sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Blick", "")));
             let sidebar_view = adw::ToolbarView::new();
             sidebar_view.add_top_bar(&sidebar_header);
@@ -430,7 +471,7 @@ mod imp {
             section.append(Some(&gettext("_Keyboard Shortcuts")), Some("app.shortcuts"));
             section.append(Some(&gettext("_About Blick")), Some("win.about"));
             menu.append_section(None, &section);
-            let menu_button = gtk::MenuButton::new();
+            let menu_button = &self.menu_button;
             menu_button.set_icon_name("glance-more-symbolic");
             menu_button.set_menu_model(Some(&menu));
             menu_button.set_primary(true);
@@ -584,7 +625,6 @@ mod imp {
             header.pack_start(&self.zoom_box);
             header.pack_start(&self.select_all_button);
             header.set_title_widget(Some(&self.title_stack));
-            header.pack_end(&menu_button);
             header.pack_end(&self.select_button);
             header.pack_end(&sort_button);
 
@@ -1112,6 +1152,7 @@ mod imp {
                 .iter()
                 .filter(|item| match &source {
                     Source::Device(_) | Source::Trash | Source::Duplicates => true,
+                    Source::More => false,
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
                     Source::Favorites => favorites.contains(&item.path) && !hidden.contains(&item.path),
                     Source::Library | Source::Albums => true,
@@ -1800,10 +1841,15 @@ mod imp {
         /// pinned albums and the devices
         pub(super) fn fill_sidebar(&self) {
             let items = self.items.borrow().clone();
+            // Photos
             let mut sources = vec![Source::Library, Source::Favorites];
             if items.iter().any(is_memory) {
                 sources.push(Source::Memories);
             }
+            if let Some(dir) = library::screenshots_dir() {
+                sources.push(Source::Screenshots(dir));
+            }
+            // Videos
             let first_video = sources.len();
             sources.push(Source::Videos);
             if items.iter().any(library::is_movie) {
@@ -1812,23 +1858,13 @@ mod imp {
             if items.iter().any(|item| library::episode(&item.path).is_some()) {
                 sources.push(Source::Shows);
             }
-            if let Some(dir) = library::screenshots_dir() {
-                sources.push(Source::Screenshots(dir));
-            }
+            // Places
             let first_place = sources.len();
             sources.push(Source::Map);
             sources.push(Source::Places);
+            // Albums, the pinned ones under them
+            let first_album = sources.len();
             sources.push(Source::Albums);
-            let first_kind = sources.len();
-            for kind in library::Kind::ALL {
-                if items.iter().any(|item| library::is_kind(item, kind)) {
-                    sources.push(Source::Kind(kind));
-                }
-            }
-            let first_utility = sources.len();
-            sources.push(Source::Duplicates);
-            sources.push(Source::Trash);
-            let first_pinned = sources.len();
             let pinned: Vec<PathBuf> = settings()
                 .strv("pinned-albums")
                 .iter()
@@ -1858,6 +1894,17 @@ mod imp {
                     sources.push(Source::Device(path));
                 }
             }
+            // More: the rarely used ones, folded away unless opened
+            sources.push(Source::More);
+            let first_more = sources.len();
+            for kind in library::Kind::ALL {
+                if items.iter().any(|item| library::is_kind(item, kind)) {
+                    sources.push(Source::Kind(kind));
+                }
+            }
+            sources.push(Source::Duplicates);
+            sources.push(Source::Trash);
+            let more_open = settings().boolean("sidebar-more-open");
 
             // The page shown stays, also one without a row of its own such as
             // an album or a place; only a device that went away goes back
@@ -1886,7 +1933,8 @@ mod imp {
                     Source::Movies => ("glance-movie-symbolic", gettext("Movies")),
                     Source::Shows | Source::Show(_) => ("glance-tv-symbolic", gettext("TV Shows")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
-                    Source::Albums => ("glance-albums-symbolic", gettext("Albums")),
+                    Source::Albums => ("glance-albums-symbolic", gettext("All Albums")),
+                    Source::More => ("", gettext("More")),
                     Source::Map => ("glance-map-symbolic", gettext("Map")),
                     Source::Places => ("glance-places-symbolic", gettext("Places")),
                     Source::Area { .. } | Source::Place(_) => ("glance-places-symbolic", gettext("Places")),
@@ -1897,23 +1945,55 @@ mod imp {
                         .unwrap_or(("glance-storage-symbolic", file_name(path))),
                 };
                 let row_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-                row_box.append(&gtk::Image::from_icon_name(icon));
-                let text = gtk::Label::new(Some(&label));
-                text.set_ellipsize(gtk::pango::EllipsizeMode::End);
-                row_box.append(&text);
                 let row = gtk::ListBoxRow::new();
+                if *source == Source::More {
+                    // Looks like the groups' names, with an arrow
+                    let text = gtk::Label::new(Some(&label));
+                    text.add_css_class("heading");
+                    text.add_css_class("dimmed");
+                    text.set_halign(gtk::Align::Start);
+                    text.set_hexpand(true);
+                    row_box.append(&text);
+                    let arrow = gtk::Image::from_icon_name(if more_open {
+                        "glance-chevron-down-symbolic"
+                    } else {
+                        "glance-right-symbolic"
+                    });
+                    arrow.add_css_class("dimmed");
+                    row_box.append(&arrow);
+                    row.set_selectable(false);
+                    row.add_css_class("sidebar-more");
+                    row.set_tooltip_text(Some(&if more_open { gettext("Fold") } else { gettext("Show More") }));
+                } else {
+                    row_box.append(&gtk::Image::from_icon_name(icon));
+                    let text = gtk::Label::new(Some(&label));
+                    text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                    row_box.append(&text);
+                }
                 row.set_child(Some(&row_box));
-                // A line between groups, with the group's name under it
-                let header = if index == first_video || index == first_place {
-                    Some(None)
-                } else if index == first_kind && first_kind < first_utility {
-                    Some(Some(gettext("Media Types")))
-                } else if index == first_utility {
-                    Some(Some(gettext("Utilities")))
-                } else if index == first_pinned && first_pinned < first_device {
-                    Some(Some(gettext("Pinned")))
-                } else if index == first_device {
+                // Pinned albums sit under All Albums
+                if matches!(source, Source::Album(_)) {
+                    row_box.set_margin_start(28);
+                }
+                // The More group shows its rows only when opened
+                if index >= first_more && !more_open && *source != selected {
+                    row.set_visible(false);
+                }
+                // Each group named, with space before it and no lines
+                let header = if index == 0 {
+                    Some(Some(gettext("Photos")))
+                } else if index == first_video {
+                    Some(Some(gettext("Videos")))
+                } else if index == first_place {
+                    Some(Some(gettext("Places")))
+                } else if index == first_album {
+                    Some(Some(gettext("Albums")))
+                // Devices only when there are some before the More row
+                } else if index == first_device && first_device + 1 < first_more {
                     Some(Some(gettext("Devices")))
+                } else if index + 1 == first_more {
+                    // Space above the More row, which names itself
+                    Some(None)
                 } else {
                     None
                 };
@@ -1954,6 +2034,7 @@ mod imp {
             }
             self.sources.replace(sources);
             self.sidebar_headers.replace(headers);
+            self.more_index.set(usize::MAX);
             self.sidebar.invalidate_headers();
             self.source.replace(Some(selected));
             self.sidebar.select_row(select.as_ref());

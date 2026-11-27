@@ -39,6 +39,10 @@
       <default>true</default>
       <summary>Look up posters and episode names of films and shows on the internet</summary>
     </key>
+    <key name="sidebar-more-open" type="b">
+      <default>false</default>
+      <summary>Whether the gallery sidebar's More group is open</summary>
+    </key>
     <key name="pinned-albums" type="as">
       <default>[]</default>
       <summary>Album folders pinned to the gallery's sidebar</summary>
