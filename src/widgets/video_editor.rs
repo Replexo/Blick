@@ -69,6 +69,8 @@ mod imp {
         pub(super) range_label: gtk::Label,
         pub(super) reset_button: gtk::Button,
         pub(super) hint: gtk::Label,
+        /// The trimmer shows single frames while a handle is held
+        pub(super) zoomed: Cell<bool>,
 
         pub(super) saving: gtk::Revealer,
         pub(super) saving_title: gtk::Label,
@@ -278,6 +280,9 @@ mod imp {
         }
 
         pub(super) fn show_hint(&self, zoomed: bool) {
+            self.zoomed.set(zoomed);
+            self.hint
+                .set_visible(zoomed || !self.edit().is_trimmed(self.duration.get()));
             self.hint.set_label(&if zoomed {
                 gettext("Zoomed to single frames. Let go to zoom out, ← and → move one frame.")
             } else {
@@ -323,12 +328,15 @@ mod imp {
                     playbin.set_property("mute", mute);
                 });
             }
-            let time = |s: f64| format_time(gst::ClockTime::from_seconds_f64(s));
-            // Translators: Kept part of a video: start – end · length
-            self.range_label.set_label(&gettext_f(
-                "{} – {} · {}",
-                [time(edit.start), time(edit.end), time(edit.end - edit.start)],
-            ));
+            // The start and end show under the trimmer's handles; here only
+            // how long the kept part is
+            let length = format_time(gst::ClockTime::from_seconds_f64((edit.end - edit.start).max(0.)));
+            // Translators: How long the kept part of a video is, {} is a time like 0:08
+            self.range_label.set_label(&gettext_f("Length {}", [length]));
+            // The how-to goes once the trimmer has been used
+            if edit.is_trimmed(self.duration.get()) && !self.zoomed.get() {
+                self.hint.set_visible(false);
+            }
             self.reset_button
                 .set_sensitive(edit.is_trimmed(self.duration.get()) || edit.mute);
         }
@@ -469,6 +477,40 @@ impl LpVideoEditor {
 
     pub fn pause(&self) {
         self.imp().set_playing(false);
+    }
+
+    /// Plays or pauses the kept range, also from the other tabs
+    pub fn set_playing(&self, playing: bool) {
+        self.imp().set_playing(playing);
+    }
+
+    pub fn is_playing(&self) -> bool {
+        self.imp().playing.get()
+    }
+
+    /// The playhead, in seconds
+    pub fn position(&self) -> f64 {
+        self.imp().position()
+    }
+
+    pub fn duration(&self) -> f64 {
+        self.imp().duration.get()
+    }
+
+    /// Moves the playhead to `seconds`, inside the kept range
+    pub fn seek(&self, seconds: f64) {
+        let imp = self.imp();
+        let edit = imp.edit();
+        let seconds = seconds.clamp(edit.start, edit.end);
+        imp.seek(seconds);
+        if let Some(trimmer) = imp.trimmer.get() {
+            trimmer.set_position(seconds);
+        }
+    }
+
+    /// The video with the other tabs' edits, as it plays
+    pub fn preview_paintable(&self) -> Option<gdk::Paintable> {
+        self.imp().edited.get().map(|edited| edited.clone().upcast())
     }
 
     fn build_preview(&self, file: &gio::File) -> anyhow::Result<()> {

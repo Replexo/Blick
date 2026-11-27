@@ -443,6 +443,20 @@ impl LpImage {
         self.imp().zoom_to_full(zoom, true, false, true);
     }
 
+    /// Lays the photo out again for the size it has now, as when it comes
+    /// back from the editor, where nothing told it its room had changed
+    pub fn refit(&self) {
+        let imp = self.imp();
+        imp.zoom_animation().skip();
+        if self.is_best_fit() {
+            imp.configure_best_fit();
+        }
+        imp.configure_adjustments();
+        imp.request_tiles();
+        self.queue_resize();
+        self.queue_draw();
+    }
+
     pub fn is_best_fit(&self) -> bool {
         self.imp().best_fit.get()
     }

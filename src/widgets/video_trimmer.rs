@@ -40,6 +40,8 @@ use crate::deps::*;
 use crate::util::gettext::*;
 
 const HEIGHT: i32 = 56;
+/// Room under the strip for the start and end times
+const LABEL_SPACE: i32 = 18;
 const HANDLE_WIDTH: f32 = 16.;
 const BORDER: f32 = 3.;
 const RADIUS: f32 = 8.;
@@ -224,7 +226,7 @@ mod imp {
             let obj = self.obj();
             obj.set_focusable(true);
             obj.set_hexpand(true);
-            obj.set_height_request(HEIGHT);
+            obj.set_height_request(HEIGHT + LABEL_SPACE);
             obj.update_property(&[gtk::accessible::Property::Label(&gettext("Trim"))]);
             self.thumbnail_aspect.set(16. / 9.);
 
@@ -296,7 +298,7 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
             match orientation {
                 gtk::Orientation::Horizontal => (120, 600, -1, -1),
-                _ => (HEIGHT, HEIGHT, -1, -1),
+                _ => (HEIGHT + LABEL_SPACE, HEIGHT + LABEL_SPACE, -1, -1),
             }
         }
 
@@ -306,7 +308,7 @@ mod imp {
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let obj = self.obj();
-            let (width, height) = (obj.width() as f32, obj.height() as f32);
+            let (width, height) = (obj.width() as f32, HEIGHT as f32);
             if width <= 2. * HANDLE_WIDTH || self.duration.get() <= 0. {
                 return;
             }
@@ -370,17 +372,43 @@ mod imp {
                 snapshot.append_color(&gdk::RGBA::WHITE, &rect);
                 snapshot.pop();
             }
+
+            // The start and end times under their handles, kept apart and
+            // inside the strip's width
+            let ink = obj.color();
+            let dim = gdk::RGBA::new(ink.red(), ink.green(), ink.blue(), 0.7);
+            let text = |time: f64| {
+                let layout = obj.create_pango_layout(Some(&short_time(time)));
+                let attrs = gtk::pango::AttrList::new();
+                attrs.insert(gtk::pango::AttrFontFeatures::new("tnum"));
+                attrs.insert(gtk::pango::AttrSize::new(9 * gtk::pango::SCALE));
+                layout.set_attributes(Some(&attrs));
+                layout
+            };
+            let start_layout = text(self.start.get());
+            let end_layout = text(self.end.get());
+            let start_width = start_layout.pixel_size().0 as f32;
+            let end_width = end_layout.pixel_size().0 as f32;
+            let mut start_left = (start_x - HANDLE_WIDTH / 2. - start_width / 2.).clamp(0., (width - start_width).max(0.));
+            let end_left = (end_x + HANDLE_WIDTH / 2. - end_width / 2.).clamp(0., (width - end_width).max(0.));
+            if start_left + start_width + 6. > end_left {
+                start_left = (end_left - start_width - 6.).max(0.);
+            }
+            let top = height + 3.;
+            for (layout, left) in [(start_layout, start_left), (end_layout, end_left)] {
+                snapshot.save();
+                snapshot.translate(&graphene::Point::new(left, top));
+                snapshot.append_layout(&layout, &dim);
+                snapshot.restore();
+            }
         }
     }
 
     impl LpVideoTrimmer {
+        /// The kept part's frame, always in the accent colour, so the
+        /// handles look like something to drag
         fn frame_color(&self) -> gdk::RGBA {
-            let changed = self.start.get() > 0.001 || self.end.get() < self.duration.get() - 0.001;
-            if self.active.get() || self.dragging.get().is_some() || changed {
-                adw::StyleManager::default().accent_color_rgba()
-            } else {
-                gdk::RGBA::new(0.72, 0.72, 0.74, 1.)
-            }
+            adw::StyleManager::default().accent_color_rgba()
         }
 
         fn inner_width(&self) -> f64 {
@@ -460,7 +488,7 @@ mod imp {
             if self.grabber.get().is_none() || obj.width() <= 0 || self.duration.get() <= 0. {
                 return;
             }
-            let inner = graphene::Rect::new(0., 0., self.inner_width() as f32, (obj.height() as f32 - 2. * BORDER).max(1.));
+            let inner = graphene::Rect::new(0., 0., self.inner_width() as f32, (HEIGHT as f32 - 2. * BORDER).max(1.));
             let (_, slot_time) = self.slot(&inner);
             let (from, to) = self.view.get();
             let thumbnails = self.thumbnails.borrow();
@@ -781,4 +809,11 @@ impl LpVideoTrimmer {
             glib::closure_local!(move |obj: &Self, start: f64, end: f64| f(obj, start, end)),
         );
     }
+}
+
+/// A time with tenths, such as "0:01.5"
+fn short_time(seconds: f64) -> String {
+    let tenths = (seconds.max(0.) * 10.).round() as u64;
+    let (minutes, rest) = (tenths / 600, tenths % 600);
+    format!("{}:{:02}.{}", minutes, rest / 10, rest % 10)
 }

@@ -508,11 +508,16 @@ impl LpWindow {
         } else {
             imp.stack.set_visible_child(&*imp.image_window);
         }
-        // A closed editor's player and pipelines go away
+        // A closed editor's player and pipelines go away, and the photo
+        // fits the viewer again
         let edit_child = self.imp().edit_window_child.clone();
+        let image = self.image_view().current_image();
         glib::idle_add_local_once(move || {
             if !edit_child.is_child_visible() {
                 edit_child.set_child(None::<&gtk::Widget>);
+            }
+            if let Some(image) = image {
+                image.refit();
             }
         });
         // The editor may have asked for more room

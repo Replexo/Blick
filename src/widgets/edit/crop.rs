@@ -1404,6 +1404,12 @@ impl LpEditCrop {
         (width, height)
     }
 
+    /// Height of the tools at the bottom of the current tab
+    pub fn pills_height(&self) -> i32 {
+        let width = self.width();
+        self.imp().pills_size(gtk::Orientation::Vertical, width)
+    }
+
     pub fn new(original_image: LpImage) -> Self {
         let obj: Self = glib::Object::builder()
             .property("original_image", original_image)

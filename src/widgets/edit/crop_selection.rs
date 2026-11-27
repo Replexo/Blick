@@ -1266,10 +1266,14 @@ mod imp {
         pub(super) fn is_cropped(&self) -> bool {
             let obj = self.obj();
 
-            let untouched: bool = obj.crop_x() == 0.
-                && obj.crop_y() == 0.
-                && obj.crop_width() as i32 == self.total_width()
-                && obj.crop_height() as i32 == self.total_height();
+            // Within a pixel: the selection is rounded on screen and can end
+            // one pixel past the picture, which made an untouched crop count
+            // as a change
+            let near = |a: f64, b: f64| (a - b).abs() <= 1.;
+            let untouched: bool = near(obj.crop_x() as f64, 0.)
+                && near(obj.crop_y() as f64, 0.)
+                && near(obj.crop_width() as f64, self.total_width() as f64)
+                && near(obj.crop_height() as f64, self.total_height() as f64);
 
             !untouched
         }

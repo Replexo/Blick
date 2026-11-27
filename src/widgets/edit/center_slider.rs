@@ -49,7 +49,13 @@ mod imp {
         /// Fill from the middle and mark 0, otherwise fill from the start
         #[property(get, set, construct, default = true)]
         centered: Cell<bool>,
+        /// Drawn as a ruler that turns under a fixed mark, like a camera's
+        /// straighten dial; dragging turns it instead of jumping
+        #[property(get, set = Self::set_dial, default = false)]
+        dial: Cell<bool>,
         drag_start: Cell<f64>,
+        /// The value when a drag on the dial began
+        dial_start: Cell<f64>,
         accent_handler: std::cell::RefCell<Option<glib::SignalHandlerId>>,
     }
 
@@ -91,8 +97,12 @@ mod imp {
                 obj,
                 move |_, x, _| {
                     obj.grab_focus();
-                    obj.imp().drag_start.set(x);
-                    obj.imp().set_from_x(x);
+                    let imp = obj.imp();
+                    imp.drag_start.set(x);
+                    imp.dial_start.set(obj.value());
+                    if !obj.dial() {
+                        imp.set_from_x(x);
+                    }
                 }
             ));
             drag.connect_drag_update(glib::clone!(
@@ -100,7 +110,14 @@ mod imp {
                 obj,
                 move |_, offset_x, _| {
                     let imp = obj.imp();
-                    imp.set_from_x(imp.drag_start.get() + offset_x);
+                    if obj.dial() {
+                        // The ruler moves with the pointer; the whole width
+                        // is one full side of the range
+                        let width = f64::from(obj.width().max(1));
+                        obj.set_value((imp.dial_start.get() + offset_x / width).clamp(-1., 1.));
+                    } else {
+                        imp.set_from_x(imp.drag_start.get() + offset_x);
+                    }
                 }
             ));
             obj.add_controller(drag);
@@ -199,6 +216,10 @@ mod imp {
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let obj = self.obj();
+            if obj.dial() {
+                self.snapshot_dial(snapshot);
+                return;
+            }
             let height = obj.height() as f32;
             let (start, end) = self.track_range();
             let middle = (start + end) / 2.;
@@ -263,6 +284,56 @@ mod imp {
     }
 
     impl LpCenterSlider {
+        fn set_dial(&self, dial: bool) {
+            self.dial.set(dial);
+            self.obj().set_cursor_from_name(Some(if dial { "ew-resize" } else { "pointer" }));
+            self.obj().queue_draw();
+        }
+
+        /// Ticks every few pixels that slide with the value under a fixed
+        /// accent mark in the middle, longer every fifth, the zero tick
+        /// brighter, all fading towards the ends
+        fn snapshot_dial(&self, snapshot: &gtk::Snapshot) {
+            let obj = self.obj();
+            let (width, height) = (obj.width() as f32, obj.height() as f32);
+            let middle = width / 2.;
+            let accent = adw::StyleManager::default().accent_color_rgba();
+            const SPACING: f32 = 8.;
+            // One tick per percent of the range, the full width a full side
+            let per_tick = width / 100.;
+            let spacing = SPACING.max(per_tick);
+            let ticks_per_step = (spacing / per_tick).round().max(1.);
+            let offset = self.value.get() as f32 * width;
+            let first = ((-middle - offset) / spacing).floor() as i32;
+            let last = ((middle - offset) / spacing).ceil() as i32;
+            for n in first..=last {
+                let x = middle + offset + n as f32 * spacing;
+                // Only ticks within the range
+                let at = -(n as f32) * ticks_per_step / 100.;
+                if !(-1.0001..=1.0001).contains(&at) || x < 0. || x > width {
+                    continue;
+                }
+                let major = n % 5 == 0;
+                let zero = n == 0;
+                let fade = 1. - ((x - middle).abs() / middle).powf(1.6);
+                let alpha = (if zero { 0.95 } else if major { 0.6 } else { 0.32 }) * fade.max(0.);
+                let tick_height = if zero || major { height * 0.55 } else { height * 0.32 };
+                snapshot.append_color(
+                    &gdk::RGBA::new(1., 1., 1., alpha),
+                    &graphene::Rect::new(x - 0.5, (height - tick_height) / 2., 1., tick_height),
+                );
+            }
+            // The fixed mark
+            let mark = graphene::Rect::new(middle - 1.5, 1., 3., height - 2.);
+            snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(mark, 1.5));
+            snapshot.append_color(&accent, &mark);
+            snapshot.pop();
+            if obj.has_visible_focus() {
+                let ring = gsk::RoundedRect::from_rect(graphene::Rect::new(0., 0., width, height), 6.);
+                snapshot.append_border(&ring, &[2.; 4], &[accent; 4]);
+            }
+        }
+
         fn set_value(&self, value: f64) {
             let value = (value.clamp(-1., 1.) * 100.).round() / 100.;
             if self.value.get() == value {

@@ -176,3 +176,12 @@
     --headerbar-fg-color: #f2f2f4;
   }
 }
+
+/* Play bar over a video's photo tabs, and the clip it plays */
+.glance-editor .video-play-pill {
+  padding: 2px 10px 2px 2px;
+}
+
+.glance-editor .video-play-preview {
+  background-color: var(--glance-canvas);
+}

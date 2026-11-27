@@ -209,6 +209,7 @@
                                       </child>
                                       <child>
                                         <object class="LpCenterSlider" id="geometry_slider">
+                                          <property name="dial">True</property>
                                           <property name="valign">center</property>
                                           <property name="width-request">200</property>
                                           <property name="margin-start">6</property>
