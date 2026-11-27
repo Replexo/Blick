@@ -32,7 +32,7 @@ use crate::deps::*;
 
 /// The strip's width
 pub const WIDTH: i32 = 64;
-const PAD: f32 = 10.;
+const PAD: f32 = 14.;
 
 /// Called with the place in the grid a click or drag points at
 type Jump = Box<dyn Fn(f64)>;
@@ -106,7 +106,8 @@ mod imp {
                 }
                 last_year = Some(month.year);
                 let y = strip_y(height, month.top / range);
-                if y - last_label < label_height + 2. {
+                // At least 24 px apart, so labels never touch
+                if y - last_label < (label_height + 8.).max(24.) {
                     continue;
                 }
                 last_label = y;
@@ -233,6 +234,11 @@ impl LpScrubber {
 
     /// The timeline's months and the grid's height; fewer than two months
     /// hide the strip
+    /// Whether the pointer is over it or dragging it
+    pub fn is_pointed(&self) -> bool {
+        self.imp().hover.get().is_some()
+    }
+
     pub fn set_months(&self, months: Vec<Month>, total: f64) {
         self.set_visible(months.len() >= 2);
         self.imp().months.replace(months);

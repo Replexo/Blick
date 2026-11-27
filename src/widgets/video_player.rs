@@ -1807,6 +1807,12 @@ mod imp {
             if position > RESUME_MARGIN && position < duration - RESUME_MARGIN {
                 store_position(obj.file().as_ref(), Some(position));
             } else {
+                // Played to the end: watched, for the show's list
+                if position >= duration - RESUME_MARGIN
+                    && let Some(file) = obj.file()
+                {
+                    mark_watched(&file);
+                }
                 forget_position(obj.file().as_ref());
             }
         }
@@ -1909,6 +1915,24 @@ glib::wrapper! {
 }
 
 impl LpVideoPlayer {
+    /// "Man of Science, Man of Faith  Lost · S2 E1" over the seek bar
+    fn set_episode_title(&self, episode: &crate::library::Episode, known: Option<&str>) {
+        let name = known
+            .map(str::to_owned)
+            .filter(|name| !name.is_empty())
+            .or_else(|| (!episode.title.is_empty()).then(|| episode.title.clone()))
+            .unwrap_or_else(|| gettext_f("Episode {}", [episode.number.to_string()]));
+        let place = gettext_f(
+            "{} · S{} E{}",
+            [episode.show.clone(), episode.season.to_string(), episode.number.to_string()],
+        );
+        self.imp().title_label.set_markup(&format!(
+            "{}  <span weight=\"normal\" alpha=\"65%\">{}</span>",
+            glib::markup_escape_text(&name),
+            glib::markup_escape_text(&place)
+        ));
+    }
+
     /// Starts loading `file`; the picture and controls go over `image`,
     /// which shows the paused frames. Without an image, as for the motion
     /// part of a photo, the picture stays on.
@@ -1919,6 +1943,20 @@ impl LpVideoPlayer {
         imp.image.replace(image.cloned());
         if let Some(name) = file.path().as_deref().and_then(|p| p.file_stem()) {
             imp.title_label.set_label(&name.to_string_lossy());
+        }
+        // An episode: its name, then the show, season and number, named
+        // as on the show's page
+        if let Some(episode) = file.path().as_deref().and_then(crate::library::episode) {
+            obj.set_episode_title(&episode, None);
+            let weak = obj.downgrade();
+            glib::spawn_future_local(async move {
+                let known = crate::media_info::show(&episode.show)
+                    .await
+                    .and_then(|info| info.episodes.get(&(episode.season, episode.number)).cloned());
+                if let (Some(obj), Some(name)) = (weak.upgrade(), known) {
+                    obj.set_episode_title(&episode, Some(&name));
+                }
+            });
         }
 
         overlay.add_overlay(&imp.picture);
@@ -2906,6 +2944,46 @@ fn store_position(file: Option<&gio::File>, position: Option<f64>) {
 
 fn forget_position(file: Option<&gio::File>) {
     store_position(file, None);
+}
+
+const WATCHED_GROUP: &str = "watched";
+
+fn mark_watched(file: &gio::File) {
+    let path = positions_path();
+    let key_file = glib::KeyFile::new();
+    let _ = key_file.load_from_file(&path, glib::KeyFileFlags::NONE);
+    key_file.set_boolean(WATCHED_GROUP, &position_key(file), true);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = key_file.save_to_file(&path);
+}
+
+/// Where each of `files` was left off, in seconds, and whether it was
+/// played to the end
+pub fn watch_states(files: &[gio::File]) -> Vec<(Option<f64>, bool)> {
+    let key_file = glib::KeyFile::new();
+    let loaded = key_file
+        .load_from_file(positions_path(), glib::KeyFileFlags::NONE)
+        .is_ok();
+    files
+        .iter()
+        .map(|file| {
+            if !loaded {
+                return (None, false);
+            }
+            let key = position_key(file);
+            (
+                key_file.double(POSITIONS_GROUP, &key).ok(),
+                key_file.boolean(WATCHED_GROUP, &key).unwrap_or(false),
+            )
+        })
+        .collect()
+}
+
+/// Starts `file` from the beginning next time it plays
+pub fn forget_saved_position(file: &gio::File) {
+    forget_position(Some(file));
 }
 
 

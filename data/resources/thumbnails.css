@@ -49,7 +49,7 @@ lpthumbnailstrip .thumbnail-close image {
 /* Folder strip: small thumbnails floating over the photo, the current one
    shows its real shape */
 lpthumbnailstrip.folder-strip {
-  padding: 24px 0 12px;
+  padding: 24px 16px 12px;
   background-image: linear-gradient(to bottom, transparent, alpha(black, 0.55));
 }
 
@@ -66,7 +66,8 @@ lpthumbnailstrip.compact .current {
 }
 
 lpthumbnailstrip.compact .current .thumbnail {
-  outline: none;
+  outline: 2px solid var(--accent-bg-color);
+  outline-offset: 1px;
 }
 
 /* Frame preview over the seek bar */
@@ -192,6 +193,27 @@ lpthumbnailstrip.compact .current .thumbnail {
 .video-player #play-button image {
   -gtk-icon-size: 32px;
   padding: 12px;
+}
+
+/* Skip buttons: round like the play button, big enough to hit */
+.video-player #backwards-button,
+.video-player #forwards-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 9999px;
+  background-color: alpha(white, 0.1);
+}
+
+.video-player #backwards-button:hover,
+.video-player #forwards-button:hover {
+  background-color: alpha(white, 0.18);
+}
+
+.video-player #backwards-button > image,
+.video-player #forwards-button > image {
+  -gtk-icon-size: 22px;
+  color: white;
 }
 
 .video-player #bottom-overlay-box {

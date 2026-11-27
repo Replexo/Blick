@@ -71,6 +71,8 @@ mod imp {
         #[template_child]
         pub(super) headerbar: TemplateChild<adw::HeaderBar>,
         #[template_child]
+        pub(super) title_widget: TemplateChild<adw::WindowTitle>,
+        #[template_child]
         pub(super) headerbar_events: TemplateChild<gtk::EventControllerMotion>,
 
         #[template_child]
@@ -1105,7 +1107,15 @@ impl LpImageWindow {
             .and_downcast::<crate::widgets::LpWindow>()
             .is_some_and(|w| w.viewer_in_gallery());
         imp.gallery_button.set_visible(in_gallery);
-        imp.sidebar_button.set_visible(in_gallery);
+        // A film or an episode plays without the sidebar, and a heart
+        // means little there
+        let media = in_gallery
+            && self
+                .root()
+                .and_downcast::<crate::widgets::LpWindow>()
+                .zip(imp.image_view.current_file().and_then(|file| file.path()))
+                .is_some_and(|(window, path)| window.gallery().is_film_or_episode(&path));
+        imp.sidebar_button.set_visible(in_gallery && !media);
         // A heart to mark the photo as a favourite, filled when it is one
         let favorite = in_gallery
             && self
@@ -1113,7 +1123,8 @@ impl LpImageWindow {
                 .and_downcast::<crate::widgets::LpWindow>()
                 .zip(imp.image_view.current_file().and_then(|file| file.path()))
                 .is_some_and(|(window, path)| window.gallery().is_favorite(&path));
-        imp.favorite_button.set_visible(in_gallery);
+        imp.favorite_button.set_visible(in_gallery && !media);
+        self.update_title();
         // An episode with one after it: a button to go on to the next
         let next_episode = imp.image_view.current_file().and_then(|file| {
             let path = file.path()?;
@@ -1250,6 +1261,27 @@ impl LpImageWindow {
             .unwrap_or_else(|| gettext("Blick"));
 
         self.window_inspect(|x| x.set_title(Some(&title)));
+
+        // In the gallery a photo is known by when and where it was taken,
+        // with the file name under the date when there is no place
+        let imp = self.imp();
+        let window = self.root().and_downcast::<crate::widgets::LpWindow>();
+        let in_gallery = window.as_ref().is_some_and(|w| w.viewer_in_gallery());
+        let described = in_gallery
+            .then(|| imp.image_view.current_file().and_then(|file| file.path()))
+            .flatten()
+            .zip(window)
+            .and_then(|(path, window)| window.gallery().describe(&path));
+        if self.is_video_page() {
+            imp.title_widget.set_title("");
+            imp.title_widget.set_subtitle("");
+        } else if let Some((date, place)) = described {
+            imp.title_widget.set_title(&date);
+            imp.title_widget.set_subtitle(&place.unwrap_or(title));
+        } else {
+            imp.title_widget.set_title(&title);
+            imp.title_widget.set_subtitle("");
+        }
     }
 
     pub fn image_size_available(&self) {

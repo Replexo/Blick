@@ -164,6 +164,9 @@
                 <style>
                   <class name="fullscreen-osd" />
                 </style>
+                <property name="title-widget">
+                  <object class="AdwWindowTitle" id="title_widget" />
+                </property>
                 <child type="start">
                   <object class="GtkButton" id="gallery_button">
                     <property name="visible">False</property>
@@ -178,12 +181,6 @@
                     <property name="action-name">win.toggle-gallery-sidebar</property>
                     <property name="icon-name">glance-sidebar-symbolic</property>
                     <property name="tooltip-text" translatable="yes">Toggle Sidebar</property>
-                  </object>
-                </child>
-                <child type="start">
-                  <object class="GtkButton" id="fullscreen_button">
-                    <property name="action-name">win.toggle-fullscreen</property>
-                    <property name="tooltip-text" translatable="yes">Toggle Fullscreen</property>
                   </object>
                 </child>
                 <child type="end">
@@ -216,6 +213,12 @@
                         </child>
                       </object>
                     </property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton" id="fullscreen_button">
+                    <property name="action-name">win.toggle-fullscreen</property>
+                    <property name="tooltip-text" translatable="yes">Toggle Fullscreen</property>
                   </object>
                 </child>
                 <child type="end">

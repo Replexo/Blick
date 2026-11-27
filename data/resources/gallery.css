@@ -82,8 +82,8 @@
 }
 
 .gallery .gallery-card-title {
-  font-size: 1.4em;
-  font-weight: 800;
+  font-size: 1.3em;
+  font-weight: 700;
 }
 
 .gallery .gallery-badge {
@@ -157,4 +157,84 @@
 
 button.heart-beat image {
   animation: heart-beat 350ms ease-out;
+}
+
+/* The scrubber floats over the grid's edge, shown while scrolling */
+.gallery-scrubber {
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--window-bg-color) 82%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.gallery-scrubber.shown {
+  opacity: 1;
+}
+
+/* Albums: the name and count under a square cover */
+.gallery .gallery-cover-picture {
+  border-radius: 8px;
+}
+
+.gallery .gallery-cover-title {
+  font-weight: 600;
+}
+
+.gallery .gallery-cover:hover picture {
+  filter: brightness(0.9);
+}
+
+.gallery .gallery-cover:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* How far an episode was watched, along its picture's bottom */
+.gallery progressbar.episode-progress {
+  margin: 0;
+}
+
+.gallery progressbar.episode-progress > trough {
+  min-height: 3px;
+  border-radius: 0;
+  background-color: alpha(black, 0.4);
+}
+
+.gallery progressbar.episode-progress > trough > progress {
+  min-height: 3px;
+  border-radius: 0;
+}
+
+/* Map: darker tiles in the dark style, a small scale pill and quiet credits */
+.gallery-map.dark-map .map-tiles {
+  filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.95) contrast(0.9);
+}
+
+.gallery-map map-scale {
+  margin: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--window-bg-color) 75%, transparent);
+  font-size: 0.8em;
+}
+
+.gallery-map map-license {
+  margin: 8px;
+  font-size: 0.75em;
+  opacity: 0.7;
+}
+
+/* The More row opens like a disclosure triangle and shows it can be clicked */
+.navigation-sidebar row.sidebar-more {
+  border-radius: 6px;
+}
+
+.navigation-sidebar row.sidebar-more:hover {
+  background-color: alpha(currentColor, 0.07);
+}
+
+.navigation-sidebar row.sidebar-more:hover label,
+.navigation-sidebar row.sidebar-more:hover image {
+  opacity: 1;
 }

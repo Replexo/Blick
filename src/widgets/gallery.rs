@@ -97,7 +97,7 @@ enum View {
 /// One row of the all-photos list
 #[derive(Debug, Clone)]
 enum Row {
-    Month { title: String, count: usize, year: i32 },
+    Month { title: String, count: String, year: i32 },
     Tiles(Vec<Item>),
 }
 
@@ -108,12 +108,48 @@ fn year_month(date: i64) -> (i32, u32) {
         .unwrap_or((1970, 1))
 }
 
+/// A month's name in the app's language, not the system's region, so the
+/// dates read in the same language as everything else
+fn month_name(month: u32) -> String {
+    match month {
+        1 => gettext("January"),
+        2 => gettext("February"),
+        3 => gettext("March"),
+        4 => gettext("April"),
+        5 => gettext("May"),
+        6 => gettext("June"),
+        7 => gettext("July"),
+        8 => gettext("August"),
+        9 => gettext("September"),
+        10 => gettext("October"),
+        11 => gettext("November"),
+        _ => gettext("December"),
+    }
+}
+
 fn month_title(year: i32, month: u32) -> String {
-    glib::DateTime::from_utc(year, month as i32, 1, 0, 0, 0.)
-        .ok()
-        .and_then(|date| date.format("%B %Y").ok())
-        .map(|title| title.to_string())
-        .unwrap_or_else(|| format!("{month}/{year}"))
+    // Translators: A month and its year, such as "June 2025"
+    gettext_f("{} {}", [month_name(month), year.to_string()])
+}
+
+/// How many photos and videos there are, as "3 photos, 1 video"
+fn count_text<'a>(items: impl IntoIterator<Item = &'a Item>) -> String {
+    let (mut photos, mut videos) = (0u32, 0u32);
+    for item in items {
+        if item.video {
+            videos += 1;
+        } else {
+            photos += 1;
+        }
+    }
+    let photos_text = ngettext("{} photo", "{} photos", photos).replace("{}", &photos.to_string());
+    let videos_text = ngettext("{} video", "{} videos", videos).replace("{}", &videos.to_string());
+    match (photos, videos) {
+        (_, 0) => photos_text,
+        (0, _) => videos_text,
+        // Translators: Photos and videos, such as "3 photos, 1 video"
+        _ => gettext_f("{}, {}", [photos_text, videos_text]),
+    }
 }
 
 /// Start of the text dragged with selected photos
@@ -131,6 +167,13 @@ mod imp {
         pub(super) items: RefCell<Rc<Vec<Item>>>,
         pub(super) source: RefCell<Option<Source>>,
         pub(super) view: Cell<Option<View>>,
+        /// The view chosen on each page, so Years in the Library does not
+        /// turn Videos into one big card
+        pub(super) views: RefCell<HashMap<String, View>>,
+        /// Set while the switcher is moved to a page's own view
+        pub(super) restoring_view: Cell<bool>,
+        /// Status page for a page with nothing to show
+        pub(super) nothing: adw::StatusPage,
         pub(super) zoom: Cell<usize>,
         pub(super) columns: Cell<usize>,
         /// Tile size, so a row fills the width
@@ -152,11 +195,13 @@ mod imp {
         pub(super) switcher: adw::ToggleGroup,
         pub(super) stack: gtk::Stack,
         pub(super) years: gtk::FlowBox,
-        pub(super) months: gtk::FlowBox,
+        /// Each year's heading and its months' cards
+        pub(super) months_box: gtk::Box,
         /// The timeline's rows
         pub(super) rows: RefCell<Rc<Vec<Row>>>,
         pub(super) list: RefCell<Option<LpTimeline>>,
         pub(super) scrubber: LpScrubber,
+        pub(super) scrubber_hide: RefCell<Option<glib::SourceId>>,
 
         pub(super) albums: gtk::FlowBox,
         pub(super) title_stack: gtk::Stack,
@@ -213,6 +258,10 @@ mod imp {
         pub(super) posters: gtk::FlowBox,
         /// A show's seasons and episodes
         pub(super) seasons: gtk::DropDown,
+        /// A show's poster, name, count and play buttons
+        pub(super) show_header: gtk::Box,
+        /// The season's name, beside the drop-down when there are several
+        pub(super) season_label: gtk::Label,
         pub(super) episodes: gtk::ListBox,
         pub(super) season_list: RefCell<Vec<u32>>,
         /// The episodes listed, in order
@@ -273,11 +322,19 @@ mod imp {
                         return;
                     }
                     if let Some(source) = source {
+                        // Any row, the chosen one too, leaves an open photo
+                        if imp.pages.visible_child_name().as_deref() == Some("viewer") {
+                            let _ = obj.activate_action("win.show-gallery", None);
+                        }
                         obj.show_grid();
                         imp.show_source(source);
                         // GTK selected the row before the source changed,
                         // and the selection handler put it back
                         imp.sidebar.select_row(Some(row));
+                        // A sidebar over a narrow window gets out of the way
+                        if imp.split.is_collapsed() {
+                            imp.split.set_show_sidebar(false);
+                        }
                     }
                 }
             ));
@@ -411,7 +468,8 @@ mod imp {
             let sidebar_header = adw::HeaderBar::new();
             sidebar_header.pack_start(&self.search_button);
             sidebar_header.pack_end(&self.menu_button);
-            sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Blick", "")));
+            // No name between search and the menu: the page names itself
+            sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("", "")));
             let sidebar_view = adw::ToolbarView::new();
             sidebar_view.add_top_bar(&sidebar_header);
             sidebar_view.set_content(Some(&sidebar_scroll));
@@ -437,8 +495,13 @@ mod imp {
                         Some("months") => View::Months,
                         _ => View::All,
                     };
-                    obj.imp().view.set(Some(view));
-                    obj.imp().show_view();
+                    let imp = obj.imp();
+                    imp.view.set(Some(view));
+                    if !imp.restoring_view.get() {
+                        let key = format!("{:?}", imp.source.borrow().clone().unwrap_or(Source::Library));
+                        imp.views.borrow_mut().insert(key, view);
+                    }
+                    imp.show_view();
                 }
             ));
             self.view.set(Some(View::All));
@@ -671,22 +734,15 @@ mod imp {
             header.pack_end(&self.add_photos_button);
 
             // Years and months as cards
-            for flow in [&self.years, &self.months] {
-                flow.set_selection_mode(gtk::SelectionMode::None);
-                flow.set_homogeneous(true);
-                flow.set_valign(gtk::Align::Start);
-                flow.set_column_spacing(12);
-                flow.set_row_spacing(12);
-                flow.set_margin_top(18);
-                flow.set_margin_bottom(18);
-                flow.set_margin_start(18);
-                flow.set_margin_end(18);
-                flow.set_max_children_per_line(12);
-            }
+            setup_card_flow(&self.years);
+            self.years.set_margin_top(18);
+            self.months_box.set_orientation(gtk::Orientation::Vertical);
+            self.months_box.set_valign(gtk::Align::Start);
+            self.months_box.set_margin_bottom(18);
             let years_scroll = gtk::ScrolledWindow::new();
             years_scroll.set_child(Some(&self.years));
             let months_scroll = gtk::ScrolledWindow::new();
-            months_scroll.set_child(Some(&self.months));
+            months_scroll.set_child(Some(&self.months_box));
             for scroll in [&years_scroll, &months_scroll] {
                 scroll.vadjustment().connect_value_changed(glib::clone!(
                     #[weak]
@@ -722,6 +778,7 @@ mod imp {
                 obj,
                 move |_| {
                     obj.imp().update_scrubber_view();
+                    obj.imp().peek_scrubber();
                     obj.imp().wake_scroll_waiters();
                 }
             ));
@@ -735,9 +792,28 @@ mod imp {
                 all_scroll,
                 move |place| all_scroll.vadjustment().set_value(place)
             ));
-            let all = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            all.append(&all_scroll);
-            all.append(&self.scrubber);
+            // The scrubber floats over the grid's edge and shows while
+            // scrolling or when the pointer comes near it
+            let all = gtk::Overlay::new();
+            all.set_child(Some(&all_scroll));
+            self.scrubber.add_css_class("gallery-scrubber");
+            self.scrubber.set_margin_top(6);
+            self.scrubber.set_margin_bottom(6);
+            self.scrubber.set_margin_end(4);
+            self.scrubber.set_can_target(false);
+            all.add_overlay(&self.scrubber);
+            let near = gtk::EventControllerMotion::new();
+            near.connect_motion(glib::clone!(
+                #[weak]
+                obj,
+                move |controller, x, _| {
+                    let width = controller.widget().map_or(0, |widget| widget.width());
+                    if x > f64::from(width - scrubber::WIDTH - 16) {
+                        obj.imp().peek_scrubber();
+                    }
+                }
+            ));
+            all.add_controller(near);
 
             let empty = adw::StatusPage::new();
             empty.set_icon_name(Some("glance-library-symbolic"));
@@ -781,10 +857,12 @@ mod imp {
             self.stack.add_named(&places_scroll, Some("places"));
 
             // Films and shows: posters of one shape, the name under each
+            // Even, tight gaps: the cells are as wide as the posters
             self.posters.set_selection_mode(gtk::SelectionMode::None);
-            self.posters.set_homogeneous(true);
+            self.posters.set_homogeneous(false);
             self.posters.set_valign(gtk::Align::Start);
-            self.posters.set_column_spacing(18);
+            self.posters.set_halign(gtk::Align::Start);
+            self.posters.set_column_spacing(14);
             self.posters.set_row_spacing(18);
             self.posters.set_margin_top(18);
             self.posters.set_margin_bottom(18);
@@ -796,7 +874,8 @@ mod imp {
             self.stack.add_named(&posters_scroll, Some("posters"));
 
             // A show: its seasons in a drop-down, the season's episodes below
-            self.seasons.set_halign(gtk::Align::Start);
+            self.seasons.set_halign(gtk::Align::End);
+            self.seasons.set_valign(gtk::Align::Center);
             self.seasons.connect_selected_notify(glib::clone!(
                 #[weak]
                 obj,
@@ -820,10 +899,19 @@ mod imp {
             show_box.set_margin_bottom(18);
             show_box.set_margin_start(18);
             show_box.set_margin_end(18);
-            show_box.append(&self.seasons);
+            self.show_header.set_spacing(18);
+            self.show_header.set_margin_bottom(12);
+            show_box.append(&self.show_header);
+            self.season_label.add_css_class("title-4");
+            self.season_label.set_halign(gtk::Align::Start);
+            self.season_label.set_hexpand(true);
+            let season_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+            season_row.append(&self.season_label);
+            season_row.append(&self.seasons);
+            show_box.append(&season_row);
             show_box.append(&self.episodes);
             let show_clamp = adw::Clamp::new();
-            show_clamp.set_maximum_size(1600);
+            show_clamp.set_maximum_size(900);
             show_clamp.set_child(Some(&show_box));
             let show_scroll = gtk::ScrolledWindow::new();
             show_scroll.set_child(Some(&show_clamp));
@@ -886,6 +974,8 @@ mod imp {
             empty_album.set_child(Some(&add_photos));
             self.stack.add_named(&empty_album, Some("empty-album"));
 
+            // Any other page with nothing in it says so
+            self.stack.add_named(&self.nothing, Some("nothing"));
             self.stack.add_named(&loading, Some("loading"));
             self.stack.add_named(&empty, Some("empty"));
             self.stack.add_named(&years_scroll, Some("years"));
@@ -1058,10 +1148,11 @@ mod imp {
                 .sync_create()
                 .build();
 
-            // Narrow windows show the sidebar on demand
+            // Narrow windows show the sidebar on demand, early enough that
+            // the grid keeps three columns
             let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
                 adw::BreakpointConditionLengthType::MaxWidth,
-                600.,
+                720.,
                 adw::LengthUnit::Sp,
             ));
             breakpoint.add_setter(split, "collapsed", Some(&true.to_value()));
@@ -1295,7 +1386,9 @@ mod imp {
                 Source::Show(ref name) => Some(("show", name.clone())),
                 _ => None,
             };
-            self.zoom_box.set_visible(page.is_none() && !selecting);
+            // Zoom only where there are thumbnails to zoom
+            self.zoom_box
+                .set_visible(page.is_none() && !selecting && self.view.get() == Some(View::All));
             self.select_all_button.set_visible(page.is_none() && selecting);
             self.select_button.set_visible(page.is_none());
             if let Some(sort) = self.sort_button.borrow().as_ref() {
@@ -1318,8 +1411,8 @@ mod imp {
             if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
                 return;
             }
-            if matches!(source, Source::Album(_)) && self.shown().is_empty() && self.search.text().is_empty() {
-                self.stack.set_visible_child_name("empty-album");
+            if self.shown().is_empty() {
+                self.show_nothing(&source);
                 return;
             }
             if self.view.get() != Some(View::All) {
@@ -1333,11 +1426,114 @@ mod imp {
             self.stack.set_visible_child_name(name);
         }
 
+        /// A page with nothing to show: its own message, its name as the
+        /// title, and none of the view controls
+        fn show_nothing(&self, source: &Source) {
+            let searching = !self.search.text().is_empty();
+            if matches!(source, Source::Album(_)) && !searching {
+                self.stack.set_visible_child_name("empty-album");
+            } else {
+                let (icon, title, description) = if searching {
+                    (
+                        "glance-search-symbolic",
+                        gettext("No Results"),
+                        gettext("Try a different word, a place or a date"),
+                    )
+                } else {
+                    match source {
+                        Source::Favorites => (
+                            "glance-heart-symbolic",
+                            gettext("No Favorites Yet"),
+                            gettext("Mark a photo or video with the heart to find it here"),
+                        ),
+                        Source::Trash => (
+                            "glance-trash-symbolic",
+                            gettext("Recently Deleted Is Empty"),
+                            gettext("Photos and videos you delete stay here until the trash is emptied"),
+                        ),
+                        Source::Videos => (
+                            "glance-video-symbolic",
+                            gettext("No Videos"),
+                            gettext("Videos in your library folders show here"),
+                        ),
+                        Source::Screenshots(_) => (
+                            "glance-screenshots-symbolic",
+                            gettext("No Screenshots"),
+                            gettext("Screenshots you take show here"),
+                        ),
+                        Source::Memories => (
+                            "glance-calendar-symbolic",
+                            gettext("Nothing From This Day"),
+                            gettext("Photos taken on this day in earlier years show here"),
+                        ),
+                        Source::Duplicates => (
+                            "glance-duplicates-symbolic",
+                            gettext("No Duplicates"),
+                            gettext("No photo is in your library twice"),
+                        ),
+                        Source::Hidden => (
+                            "glance-hidden-symbolic",
+                            gettext("Nothing Hidden"),
+                            gettext("Photos you hide show only here"),
+                        ),
+                        _ => (
+                            "glance-library-symbolic",
+                            gettext("Nothing Here"),
+                            gettext("Photos and videos for this page show here"),
+                        ),
+                    }
+                };
+                self.nothing.set_icon_name(Some(icon));
+                self.nothing.set_title(&title);
+                self.nothing.set_description(Some(&description));
+                self.stack.set_visible_child_name("nothing");
+            }
+            // The page's name instead of the view switcher
+            self.page_title.set_label(&self.source_title(source));
+            self.title_stack.set_visible_child_name("title");
+            self.zoom_box.set_visible(false);
+            self.select_button.set_visible(false);
+            self.select_all_button.set_visible(false);
+            if let Some(sort) = self.sort_button.borrow().as_ref() {
+                sort.set_visible(false);
+            }
+        }
+
+        /// The name of a page, as the sidebar shows it
+        fn source_title(&self, source: &Source) -> String {
+            match source {
+                Source::Library => gettext("Library"),
+                Source::Favorites => gettext("Favorites"),
+                Source::Recent => gettext("Recently Added"),
+                Source::Duplicates => gettext("Duplicates"),
+                Source::Hidden => gettext("Hidden"),
+                Source::Trash => gettext("Recently Deleted"),
+                Source::Memories => gettext("On This Day"),
+                Source::Kind(kind) => match kind {
+                    library::Kind::Panorama => gettext("Panoramas"),
+                    library::Kind::Animated => gettext("Animated"),
+                    library::Kind::Raw => gettext("RAW"),
+                    library::Kind::MotionPhoto => gettext("Motion Photos"),
+                },
+                Source::Videos => gettext("Videos"),
+                Source::Movies => gettext("Movies"),
+                Source::Shows => gettext("TV Shows"),
+                Source::Show(name) | Source::Place(name) => name.clone(),
+                Source::Screenshots(_) => gettext("Screenshots"),
+                Source::Albums => gettext("Albums"),
+                Source::More => gettext("More"),
+                Source::Map => gettext("Map"),
+                Source::Places | Source::Area { .. } => gettext("Places"),
+                Source::Album(dir) | Source::Device(dir) => file_name(dir),
+            }
+        }
+
         /// Year and month cards
         fn fill_cards(&self) {
             let obj = self.obj();
-            for flow in [&self.years, &self.months] {
-                flow.remove_all();
+            self.years.remove_all();
+            while let Some(child) = self.months_box.first_child() {
+                self.months_box.remove(&child);
             }
             let shown = self.shown();
             let mut years: Vec<(i32, Vec<&Item>)> = Vec::new();
@@ -1354,7 +1550,7 @@ mod imp {
                 }
             }
             for (year, list) in years {
-                let card = self.card(Some(list[0]), &year.to_string(), list.len(), 248);
+                let card = self.card(Some(list[0]), &year.to_string(), &count_text(list.iter().copied()), 248);
                 on_click(&card, glib::clone!(
                     #[weak]
                     obj,
@@ -1365,8 +1561,23 @@ mod imp {
                 ));
                 self.years.append(&card);
             }
+            // Months under their year, each card named by its month only
+            let mut flow: Option<gtk::FlowBox> = None;
+            let mut flow_year = None;
             for ((year, month), list) in months {
-                let card = self.card(Some(list[0]), &month_title(year, month), list.len(), 184);
+                if flow_year != Some(year) {
+                    flow_year = Some(year);
+                    let heading = gtk::Label::new(Some(&year.to_string()));
+                    heading.add_css_class("title-3");
+                    heading.set_halign(gtk::Align::Start);
+                    heading.set_margin_start(18);
+                    heading.set_margin_top(if flow.is_none() { 18 } else { 24 });
+                    self.months_box.append(&heading);
+                    let new_flow = card_flow();
+                    self.months_box.append(&new_flow);
+                    flow = Some(new_flow);
+                }
+                let card = self.card(Some(list[0]), &month_name(month), &count_text(list.iter().copied()), 184);
                 on_click(&card, glib::clone!(
                     #[weak]
                     obj,
@@ -1375,12 +1586,14 @@ mod imp {
                         obj.imp().scroll_to_month(year, month);
                     }
                 ));
-                self.months.append(&card);
+                if let Some(flow) = &flow {
+                    flow.append(&card);
+                }
             }
         }
 
         /// A card with a cover photo, a title and the number of items
-        fn card(&self, cover: Option<&Item>, title: &str, count: usize, size: i32) -> gtk::Overlay {
+        fn card(&self, cover: Option<&Item>, title: &str, caption: &str, size: i32) -> gtk::Overlay {
             let picture = match cover {
                 Some(cover) => self.picture(&cover.path, size),
                 None => {
@@ -1398,7 +1611,7 @@ mod imp {
             label.set_halign(gtk::Align::Start);
             label.set_valign(gtk::Align::End);
             label.set_wrap(true);
-            let caption = gtk::Label::new(Some(&ngettext("{} item", "{} items", count as u32).replace("{}", &count.to_string())));
+            let caption = gtk::Label::new(Some(caption));
             caption.add_css_class("caption");
             caption.set_halign(gtk::Align::Start);
             let text = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -1410,6 +1623,44 @@ mod imp {
             overlay.set_child(Some(&picture));
             overlay.add_overlay(&text);
             overlay.add_css_class("gallery-card");
+            overlay.set_focusable(true);
+            overlay.set_accessible_role(gtk::AccessibleRole::Button);
+            overlay.update_property(&[gtk::accessible::Property::Label(title)]);
+            overlay
+        }
+
+        /// A named collection's card: a square cover with its name and count
+        /// under it, as albums look in photo apps
+        fn cover_card(&self, cover: Option<&Item>, title: &str, caption: &str, size: i32) -> gtk::Overlay {
+            let picture = match cover {
+                Some(cover) => self.picture(&cover.path, size),
+                None => {
+                    let sizer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                    sizer.set_size_request(size, size);
+                    sizer.add_css_class("gallery-sizer");
+                    let frame = gtk::Overlay::new();
+                    frame.set_child(Some(&sizer));
+                    frame.set_overflow(gtk::Overflow::Hidden);
+                    frame
+                }
+            };
+            picture.add_css_class("gallery-cover-picture");
+            let label = gtk::Label::new(Some(title));
+            label.add_css_class("gallery-cover-title");
+            label.set_halign(gtk::Align::Start);
+            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            label.set_margin_top(6);
+            let caption = gtk::Label::new(Some(caption));
+            caption.add_css_class("caption");
+            caption.add_css_class("dimmed");
+            caption.set_halign(gtk::Align::Start);
+            let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            column.append(&picture);
+            column.append(&label);
+            column.append(&caption);
+            let overlay = gtk::Overlay::new();
+            overlay.set_child(Some(&column));
+            overlay.add_css_class("gallery-cover");
             overlay.set_focusable(true);
             overlay.set_accessible_role(gtk::AccessibleRole::Button);
             overlay.update_property(&[gtk::accessible::Property::Label(title)]);
@@ -1523,7 +1774,7 @@ mod imp {
                     let (year, month) = year_month(group[0].date);
                     new_rows.push(Row::Month {
                         title: month_title(year, month),
-                        count: group.len(),
+                        count: count_text(&group),
                         year,
                     });
                     for chunk in group.chunks(columns) {
@@ -1550,7 +1801,7 @@ mod imp {
                         .map_or(episodes.len(), |n| start + n);
                     new_rows.push(Row::Month {
                         title: gettext_f("{} · Season {}", [show, season.to_string()]),
-                        count: end - start,
+                        count: count_text(episodes[start..end].iter().map(|(_, item)| item)),
                         year: season as i32,
                     });
                     let items: Vec<Item> = episodes[start..end].iter().map(|(_, item)| item.clone()).collect();
@@ -1589,7 +1840,7 @@ mod imp {
                         .position(|item| group(item) != title)
                         .map_or(shown.len(), |n| start + n);
                     if !title.is_empty() {
-                        new_rows.push(Row::Month { title, count: end - start, year: 0 });
+                        new_rows.push(Row::Month { title, count: count_text(&shown[start..end]), year: 0 });
                     }
                     for chunk in shown[start..end].chunks(columns) {
                         new_rows.push(Row::Tiles(chunk.to_vec()));
@@ -1608,7 +1859,7 @@ mod imp {
                     .map_or(shown.len(), |n| start + n);
                 new_rows.push(Row::Month {
                     title: month_title(year, month),
-                    count: end - start,
+                    count: count_text(&shown[start..end]),
                     year,
                 });
                 for chunk in shown[start..end].chunks(columns) {
@@ -1631,11 +1882,14 @@ mod imp {
                 Row::Month { title, count, .. } => {
                     container.set_margin_top(18);
                     container.set_margin_bottom(6);
+                    // Ends where the tiles end, which leave room for the
+                    // list's own padding
+                    container.set_margin_end(24);
                     let label = gtk::Label::new(Some(title));
                     label.add_css_class("title-4");
                     label.set_hexpand(true);
                     label.set_halign(gtk::Align::Start);
-                    let count = gtk::Label::new(Some(&ngettext("{} item", "{} items", *count as u32).replace("{}", &count.to_string())));
+                    let count = gtk::Label::new(Some(count));
                     count.add_css_class("dimmed");
                     container.append(&label);
                     container.append(&count);
@@ -1872,6 +2126,39 @@ mod imp {
             self.update_scrubber_view();
         }
 
+        /// Shows the scrubber for a moment; it stays while pointed at
+        fn peek_scrubber(&self) {
+            if !self.scrubber.is_visible() {
+                return;
+            }
+            self.scrubber.add_css_class("shown");
+            self.scrubber.set_can_target(true);
+            if let Some(source) = self.scrubber_hide.take() {
+                source.remove();
+            }
+            let obj = self.obj();
+            let source = glib::timeout_add_local(
+                std::time::Duration::from_millis(1500),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    #[upgrade_or]
+                    glib::ControlFlow::Break,
+                    move || {
+                        let imp = obj.imp();
+                        if imp.scrubber.is_pointed() {
+                            return glib::ControlFlow::Continue;
+                        }
+                        imp.scrubber_hide.take();
+                        imp.scrubber.remove_css_class("shown");
+                        imp.scrubber.set_can_target(false);
+                        glib::ControlFlow::Break
+                    }
+                ),
+            );
+            self.scrubber_hide.replace(Some(source));
+        }
+
         fn update_scrubber_view(&self) {
             if let Some(adjustment) = self.list.borrow().as_ref().and_then(|list| list.vadjustment()) {
                 self.scrubber.set_view(adjustment.value(), adjustment.page_size());
@@ -2007,13 +2294,8 @@ mod imp {
                 let row_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
                 let row = gtk::ListBoxRow::new();
                 if *source == Source::More {
-                    // Looks like the groups' names, with an arrow
-                    let text = gtk::Label::new(Some(&label));
-                    text.add_css_class("heading");
-                    text.add_css_class("dimmed");
-                    text.set_halign(gtk::Align::Start);
-                    text.set_hexpand(true);
-                    row_box.append(&text);
+                    // A disclosure row: the arrow first, so it reads as
+                    // something to open, not as a group's name
                     let arrow = gtk::Image::from_icon_name(if more_open {
                         "glance-chevron-down-symbolic"
                     } else {
@@ -2021,6 +2303,11 @@ mod imp {
                     });
                     arrow.add_css_class("dimmed");
                     row_box.append(&arrow);
+                    let text = gtk::Label::new(Some(&label));
+                    text.add_css_class("dimmed");
+                    text.set_halign(gtk::Align::Start);
+                    text.set_hexpand(true);
+                    row_box.append(&text);
                     row.set_selectable(false);
                     row.add_css_class("sidebar-more");
                     row.set_tooltip_text(Some(&if more_open { gettext("Fold") } else { gettext("Show More") }));
@@ -2206,7 +2493,22 @@ mod imp {
                     }
                 ));
             }
+            // Each page opens in its own view, All Photos at first
+            let view = self
+                .views
+                .borrow()
+                .get(&format!("{source:?}"))
+                .copied()
+                .unwrap_or(View::All);
+            self.view.set(Some(view));
             self.source.replace(Some(source));
+            self.restoring_view.set(true);
+            self.switcher.set_active_name(Some(match view {
+                View::Years => "years",
+                View::Months => "months",
+                View::All => "all",
+            }));
+            self.restoring_view.set(false);
             self.refresh();
         }
 
@@ -3373,12 +3675,21 @@ mod imp {
                 if inside.is_empty() && !own {
                     continue;
                 }
+                // Folders of a show's episodes or of films are in TV Shows
+                // and Movies, not among the albums
+                if !inside.is_empty()
+                    && inside
+                        .iter()
+                        .all(|item| library::episode(&item.path).is_some() || library::is_movie(item))
+                {
+                    continue;
+                }
                 let cover = covers
                     .get(&album)
                     .and_then(|path| inside.iter().find(|item| &item.path == path))
                     .or(inside.first())
                     .copied();
-                let card = self.card(cover, &file_name(&album), inside.len(), 184);
+                let card = self.cover_card(cover, &file_name(&album), &count_text(inside.iter().copied()), 184);
                 let target = album.clone();
                 on_click(&card, glib::clone!(
                     #[weak]
@@ -3573,6 +3884,45 @@ mod imp {
                 map.set_map_source(Some(&source));
             }
             map.set_show_zoom_buttons(true);
+            map.add_css_class("gallery-map");
+            // The tiles darken with the app, so the photos on the map stand
+            // out instead of the map
+            if let Some(inner) = map.map() {
+                let mut child = inner.first_child();
+                while let Some(widget) = child {
+                    if widget.is::<shumate::MapLayer>() {
+                        widget.add_css_class("map-tiles");
+                    }
+                    child = widget.next_sibling();
+                }
+            }
+            let style = adw::StyleManager::default();
+            if style.is_dark() {
+                map.add_css_class("dark-map");
+            }
+            style.connect_dark_notify(glib::clone!(
+                #[weak]
+                map,
+                move |style| {
+                    if style.is_dark() {
+                        map.add_css_class("dark-map");
+                    } else {
+                        map.remove_css_class("dark-map");
+                    }
+                }
+            ));
+            // One unit, the one people there use
+            if let Some(scale) = map.scale() {
+                let imperial = ["LC_ALL", "LC_MEASUREMENT", "LANG"]
+                    .iter()
+                    .find_map(|key| std::env::var(key).ok().filter(|value| !value.is_empty()))
+                    .is_some_and(|locale| ["_US", "_LR", "_MM"].iter().any(|x| locale.contains(x)));
+                scale.set_unit(if imperial {
+                    shumate::Unit::Imperial
+                } else {
+                    shumate::Unit::Metric
+                });
+            }
             let viewport = map.viewport().expect("map has a viewport");
             let layer = shumate::MarkerLayer::new(&viewport);
             map.add_overlay_layer(&layer);
@@ -3694,7 +4044,18 @@ mod imp {
             let mut places: Vec<(String, Vec<&Item>)> = places.into_iter().collect();
             places.sort_by_key(|(_, list)| std::cmp::Reverse(list.len()));
             for (name, list) in places {
-                let card = self.card(Some(list[0]), &name, list.len(), 184);
+                // The town as the title; its country and count under it
+                let (town, country) = match name.split_once(", ") {
+                    Some((town, country)) => (town.to_owned(), Some(country.to_owned())),
+                    None => (name.clone(), None),
+                };
+                let count = count_text(list.iter().copied());
+                let caption = match country {
+                    // Translators: A country and a count, such as "France · 3 photos"
+                    Some(country) => gettext_f("{} · {}", [country, count]),
+                    None => count,
+                };
+                let card = self.card(Some(list[0]), &town, &caption, 184);
                 on_click(&card, glib::clone!(
                     #[weak]
                     obj,
@@ -3799,7 +4160,7 @@ mod imp {
         }
 
         /// A show's seasons in the drop-down, keeping the season chosen
-        fn fill_show(&self) {
+        pub(super) fn fill_show(&self) {
             let mut seasons: Vec<u32> = self
                 .shown()
                 .iter()
@@ -3818,7 +4179,126 @@ mod imp {
             self.seasons.set_visible(seasons.len() > 1);
             let index = chosen.and_then(|season| seasons.iter().position(|x| *x == season)).unwrap_or(0);
             self.seasons.set_selected(index as u32);
+            self.fill_show_header();
             self.fill_episodes();
+        }
+
+        /// The show's poster and name, how many episodes there are, and a
+        /// button to go on where it was left
+        fn fill_show_header(&self) {
+            while let Some(child) = self.show_header.first_child() {
+                self.show_header.remove(&child);
+            }
+            let Some(Source::Show(name)) = self.source.borrow().clone() else {
+                return;
+            };
+            let mut episodes: Vec<(library::Episode, Item)> = self
+                .shown()
+                .iter()
+                .filter_map(|item| Some((library::episode(&item.path)?, item.clone())))
+                .collect();
+            episodes.sort_by(|a, b| a.0.cmp(&b.0));
+            let Some((_, first)) = episodes.first().cloned() else {
+                return;
+            };
+            let files: Vec<gio::File> = episodes.iter().map(|(_, item)| gio::File::for_path(&item.path)).collect();
+            let states = crate::widgets::video_player::watch_states(&files);
+            // The first episode not played to the end, where it was left
+            let next = states.iter().position(|(_, watched)| !watched).unwrap_or(0);
+            let (next_episode, next_item) = episodes[next].clone();
+            let resume_at = states[next].0;
+
+            let sizer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            sizer.set_size_request(120, 180);
+            sizer.add_css_class("gallery-sizer");
+            let picture = gtk::Picture::new();
+            picture.set_content_fit(gtk::ContentFit::Cover);
+            let frame = gtk::Overlay::new();
+            frame.set_child(Some(&sizer));
+            frame.add_overlay(&picture);
+            frame.set_overflow(gtk::Overflow::Hidden);
+            frame.add_css_class("poster");
+            frame.set_valign(gtk::Align::Start);
+            let weak = picture.downgrade();
+            let title = name.clone();
+            glib::spawn_future_local(async move {
+                if let Some(texture) = poster(first.path.clone(), title, first.duration, true).await
+                    && let Some(picture) = weak.upgrade()
+                {
+                    picture.set_paintable(Some(&texture));
+                    fade_in(&picture, 200);
+                }
+            });
+
+            let heading = gtk::Label::new(Some(&name));
+            heading.add_css_class("title-1");
+            heading.set_halign(gtk::Align::Start);
+            heading.set_wrap(true);
+            heading.set_xalign(0.);
+            let seasons = self.season_list.borrow().len() as u32;
+            let count = ngettext("{} episode", "{} episodes", episodes.len() as u32)
+                .replace("{}", &episodes.len().to_string());
+            let detail = if seasons > 1 {
+                // Translators: Seasons and episodes, such as "3 seasons · 24 episodes"
+                gettext_f(
+                    "{} · {}",
+                    [ngettext("{} season", "{} seasons", seasons).replace("{}", &seasons.to_string()), count],
+                )
+            } else {
+                count
+            };
+            let detail = gtk::Label::new(Some(&detail));
+            detail.add_css_class("dimmed");
+            detail.set_halign(gtk::Align::Start);
+
+            let episode_name = gettext_f(
+                "S{} E{}",
+                [next_episode.season.to_string(), next_episode.number.to_string()],
+            );
+            let play_label = match resume_at {
+                Some(seconds) => gettext_f(
+                    "Resume {} · {}",
+                    [episode_name, crate::widgets::video_player::format_time(gst::ClockTime::from_seconds(seconds as u64))],
+                ),
+                None => gettext_f("Play {}", [episode_name]),
+            };
+            let play = gtk::Button::with_label(&play_label);
+            play.add_css_class("pill");
+            play.add_css_class("suggested-action");
+            let list: Vec<PathBuf> = episodes.iter().map(|(_, item)| item.path.clone()).collect();
+            let path = next_item.path.clone();
+            play.connect_clicked(glib::clone!(
+                #[weak(rename_to = gallery)]
+                self.obj(),
+                #[strong]
+                list,
+                move |_| gallery.imp().open_video(&path, &list)
+            ));
+            let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            buttons.set_margin_top(12);
+            buttons.append(&play);
+            if resume_at.is_some() {
+                let restart = gtk::Button::with_label(&gettext("From the Start"));
+                restart.add_css_class("pill");
+                let path = next_item.path.clone();
+                restart.connect_clicked(glib::clone!(
+                    #[weak(rename_to = gallery)]
+                    self.obj(),
+                    move |_| {
+                        crate::widgets::video_player::forget_saved_position(&gio::File::for_path(&path));
+                        gallery.imp().open_video(&path, &list);
+                    }
+                ));
+                buttons.append(&restart);
+            }
+
+            let text = gtk::Box::new(gtk::Orientation::Vertical, 4);
+            text.set_valign(gtk::Align::End);
+            text.append(&heading);
+            text.append(&detail);
+            text.append(&buttons);
+            self.show_header.append(&frame);
+            self.show_header.append(&text);
         }
 
         /// The chosen season's episodes, in order, each with a picture,
@@ -3835,8 +4315,11 @@ mod imp {
                 .filter(|(episode, _)| episode.season == season)
                 .collect();
             episodes.sort_by(|a, b| a.0.cmp(&b.0));
+            self.season_label.set_label(&gettext_f("Season {}", [season.to_string()]));
             self.episode_paths
                 .replace(episodes.iter().map(|(_, item)| item.path.clone()).collect());
+            let files: Vec<gio::File> = episodes.iter().map(|(_, item)| gio::File::for_path(&item.path)).collect();
+            let states = crate::widgets::video_player::watch_states(&files);
             // Episode names from the internet, looked up once per show
             let show = episodes.first().map(|(episode, _)| episode.show.clone()).unwrap_or_default();
             let names = self.episode_names.borrow().get(&show).cloned();
@@ -3855,8 +4338,21 @@ mod imp {
                     }
                 ));
             }
-            for (episode, item) in episodes {
+            for ((episode, item), (left_at, watched)) in episodes.into_iter().zip(states) {
                 let picture = self.picture(&item.path, 0);
+                // How far it was watched, along the picture's bottom
+                let fraction = match (left_at, item.duration) {
+                    _ if watched => Some(1.),
+                    (Some(at), Some(total)) if total > 0 => Some((at / f64::from(total)).clamp(0., 1.)),
+                    _ => None,
+                };
+                if let Some(fraction) = fraction {
+                    let progress = gtk::ProgressBar::new();
+                    progress.set_fraction(fraction);
+                    progress.add_css_class("episode-progress");
+                    progress.set_valign(gtk::Align::End);
+                    picture.add_overlay(&progress);
+                }
                 if let Some(sizer) = picture.child() {
                     sizer.set_size_request(160, 90);
                 }
@@ -3882,10 +4378,16 @@ mod imp {
                 text.set_valign(gtk::Align::Center);
                 text.append(&title);
                 if let Some(seconds) = item.duration {
-                    let length = gtk::Label::new(Some(&gettext_f(
-                        "{} min",
-                        [(seconds.div_ceil(60)).to_string()],
-                    )));
+                    let minutes = gettext_f("{} min", [(seconds.div_ceil(60)).to_string()]);
+                    let line = match left_at {
+                        _ if watched => gettext_f("Watched · {}", [minutes]),
+                        Some(at) => gettext_f(
+                            "{} min left",
+                            [((f64::from(seconds) - at).max(0.) / 60.).ceil().max(1.).to_string()],
+                        ),
+                        None => minutes,
+                    };
+                    let length = gtk::Label::new(Some(&line));
                     length.add_css_class("dimmed");
                     length.set_halign(gtk::Align::Start);
                     text.append(&length);
@@ -3896,7 +4398,15 @@ mod imp {
                 content.set_margin_start(6);
                 content.set_margin_end(6);
                 content.append(&picture);
+                text.set_hexpand(true);
                 content.append(&text);
+                if watched {
+                    let check = gtk::Image::from_icon_name("glance-check-circle-symbolic");
+                    check.add_css_class("dimmed");
+                    check.set_margin_end(6);
+                    check.set_tooltip_text(Some(&gettext("Watched")));
+                    content.append(&check);
+                }
                 let row = gtk::ListBoxRow::new();
                 row.set_child(Some(&content));
                 row.set_activatable(true);
@@ -4337,6 +4847,18 @@ impl LpGallery {
     pub fn show_grid(&self) {
         let imp = self.imp();
         imp.pages.set_visible_child_name("grid");
+        // Back from an episode: its progress shows, once the player paused
+        // and kept where it was left
+        if matches!(imp.source.borrow().as_ref(), Some(Source::Show(_))) {
+            let gallery = self.downgrade();
+            glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
+                if let Some(gallery) = gallery.upgrade()
+                    && matches!(gallery.imp().source.borrow().as_ref(), Some(Source::Show(_)))
+                {
+                    gallery.imp().fill_show();
+                }
+            });
+        }
         if !matches!(imp.source.borrow().as_ref(), Some(Source::Show(_)))
             && let Some(shown) = imp.sidebar_before_media.take()
         {
@@ -4368,6 +4890,38 @@ impl LpGallery {
     /// Calls `open` with the path of a clicked photo or video
     pub fn connect_open(&self, open: impl Fn(&Path, &[PathBuf], bool) + 'static) {
         self.imp().open.replace(Some(Box::new(open)));
+    }
+
+    /// When and where the photo at `path` was taken: "12 June 2025", and
+    /// its town when known
+    pub fn describe(&self, path: &Path) -> Option<(String, Option<String>)> {
+        let imp = self.imp();
+        let items = imp.items.borrow();
+        let item = items.iter().find(|item| item.path == path)?;
+        let date = chrono::DateTime::from_timestamp(item.date, 0)?;
+        // Translators: Day, month and year, such as "12 June 2025"
+        let text = gettext_f(
+            "{} {} {}",
+            [date.day().to_string(), month_name(date.month()), date.year().to_string()],
+        );
+        let place = imp
+            .place_names
+            .borrow()
+            .get(path)
+            .cloned()
+            .or_else(|| item.location.and_then(library::place_name));
+        Some((text, place))
+    }
+
+    /// Whether `path` is a film or an episode of a show
+    pub fn is_film_or_episode(&self, path: &Path) -> bool {
+        library::episode(path).is_some()
+            || self
+                .imp()
+                .items
+                .borrow()
+                .iter()
+                .any(|item| item.path == path && library::is_movie(item))
     }
 
     pub fn is_favorite(&self, path: &Path) -> bool {
@@ -4800,4 +5354,24 @@ fn fade_in(widget: &impl IsA<gtk::Widget>, duration: u32) {
     let animation = adw::TimedAnimation::new(widget, 0., 1., duration, target);
     animation.set_easing(adw::Easing::EaseOutCubic);
     animation.play();
+}
+
+/// A grid of year, month, album or place cards
+fn setup_card_flow(flow: &gtk::FlowBox) {
+    flow.set_selection_mode(gtk::SelectionMode::None);
+    flow.set_homogeneous(true);
+    flow.set_valign(gtk::Align::Start);
+    flow.set_column_spacing(12);
+    flow.set_row_spacing(12);
+    flow.set_margin_top(10);
+    flow.set_margin_bottom(18);
+    flow.set_margin_start(18);
+    flow.set_margin_end(18);
+    flow.set_max_children_per_line(12);
+}
+
+fn card_flow() -> gtk::FlowBox {
+    let flow = gtk::FlowBox::new();
+    setup_card_flow(&flow);
+    flow
 }
