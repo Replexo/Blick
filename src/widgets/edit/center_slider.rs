@@ -226,8 +226,15 @@ mod imp {
             let knob = self.knob_x();
             let y = height / 2.;
 
-            let halo = gdk::RGBA::new(0.06, 0.06, 0.07, 0.7);
-            let track = gdk::RGBA::new(0.24, 0.24, 0.27, 1.);
+            // Dark halo and track on the dark style, light ones on the light
+            let ink = obj.color();
+            let dark = ink.red() > 0.5;
+            let halo = if dark {
+                gdk::RGBA::new(0.06, 0.06, 0.07, 0.7)
+            } else {
+                gdk::RGBA::new(1., 1., 1., 0.75)
+            };
+            let track = gdk::RGBA::new(ink.red(), ink.green(), ink.blue(), if dark { 0.22 } else { 0.18 });
             let accent = adw::StyleManager::default().accent_color_rgba();
             let white = gdk::RGBA::WHITE;
 
@@ -318,8 +325,9 @@ mod imp {
                 let fade = 1. - ((x - middle).abs() / middle).powf(1.6);
                 let alpha = (if zero { 0.95 } else if major { 0.6 } else { 0.32 }) * fade.max(0.);
                 let tick_height = if zero || major { height * 0.55 } else { height * 0.32 };
+                let ink = obj.color();
                 snapshot.append_color(
-                    &gdk::RGBA::new(1., 1., 1., alpha),
+                    &gdk::RGBA::new(ink.red(), ink.green(), ink.blue(), alpha),
                     &graphene::Rect::new(x - 0.5, (height - tick_height) / 2., 1., tick_height),
                 );
             }

@@ -356,8 +356,22 @@ mod imp {
 
             self.image.duplicate_from(&obj.original_image());
             // Same colour as the editor's canvas
-            self.image
-                .set_fixed_background_color(Some(gdk::RGBA::new(0.059, 0.059, 0.067, 1.)));
+            // The canvas colour, dark or light like the rest of the app
+            let canvas = |dark: bool| {
+                if dark {
+                    gdk::RGBA::new(0.059, 0.059, 0.067, 1.)
+                } else {
+                    gdk::RGBA::new(0.98, 0.98, 0.984, 1.)
+                }
+            };
+            let style = adw::StyleManager::default();
+            self.image.set_fixed_background_color(Some(canvas(style.is_dark())));
+            let image = self.image.downgrade();
+            style.connect_dark_notify(move |style| {
+                if let Some(image) = image.upgrade() {
+                    image.set_fixed_background_color(Some(canvas(style.is_dark())));
+                }
+            });
             self.setup_zoom();
 
             let actions = gio::SimpleActionGroup::new();

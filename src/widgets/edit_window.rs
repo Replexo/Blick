@@ -1365,7 +1365,7 @@ impl LpEditWindow {
         play.add_css_class("circular");
         let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0., 1., 0.01);
         scale.set_draw_value(false);
-        scale.set_width_request(220);
+        scale.set_width_request(130);
         scale.set_hexpand(true);
         let time = gtk::Label::new(Some("0:00"));
         time.add_css_class("numeric");
@@ -1374,9 +1374,12 @@ impl LpEditWindow {
         let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         bar.add_css_class("glance-pill");
         bar.add_css_class("video-play-pill");
+        // In the top row, between the size label and the undo pill, so it
+        // takes no room from the picture
         bar.set_halign(gtk::Align::Center);
         bar.set_valign(gtk::Align::Start);
         bar.set_margin_top(12);
+        bar.set_spacing(2);
         bar.append(&play);
         bar.append(&scale);
         bar.append(&time);
@@ -1453,7 +1456,7 @@ impl LpEditWindow {
                 // The latest edits, then play from the scrubber's place,
                 // between the play bar and the tab's tools
                 video.set_frame_view(obj.frame_view());
-                preview.set_margin_top(64);
+                preview.set_margin_top(52);
                 preview.set_margin_bottom(obj.edit_crop().pills_height() + 24);
                 scale.set_range(0., video.duration().max(0.01));
                 preview.set_visible(true);

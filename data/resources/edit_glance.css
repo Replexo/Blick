@@ -1,25 +1,54 @@
-/* Dark editor with floating pill controls */
+/* Editor with floating pill controls, dark or light like the rest of
+   the app */
 .glance-editor {
   --glance-canvas: #0f0f11;
   --glance-bar: #18181b;
+  --glance-bar-line: #26262a;
   /* Translucent over the blurred picture, see LpFrost */
   --glance-pill: rgb(28 28 32 / 0.6);
   --glance-pill-border: rgb(255 255 255 / 0.08);
   --glance-raised: #2a2a30;
+  --glance-button: #26262b;
   --glance-fg: #f2f2f4;
   --glance-dim: #b4b4bb;
+  --glance-toggle: #a9a9b0;
+  --glance-hover: rgb(255 255 255 / 0.07);
+  --glance-sep: #34343a;
+  --glance-card: #1c1c20;
+  --glance-name-bg: rgb(15 15 17 / 0.55);
+  --glance-ring: white;
   background-color: var(--glance-canvas);
   color: var(--glance-fg);
+}
+
+@media (prefers-color-scheme: light) {
+  .glance-editor {
+    --glance-canvas: #fafafb;
+    --glance-bar: #ffffff;
+    --glance-bar-line: #dedee2;
+    --glance-pill: rgb(255 255 255 / 0.82);
+    --glance-pill-border: rgb(0 0 0 / 0.1);
+    --glance-raised: #e3e3e7;
+    --glance-button: #ececef;
+    --glance-fg: #1d1d20;
+    --glance-dim: #5e5e66;
+    --glance-toggle: #6a6a73;
+    --glance-hover: rgb(0 0 0 / 0.06);
+    --glance-sep: #d6d6da;
+    --glance-card: #ffffff;
+    --glance-name-bg: rgb(255 255 255 / 0.75);
+    --glance-ring: #1d1d20;
+  }
 }
 
 .glance-editor headerbar {
   background-color: var(--glance-bar);
   color: var(--glance-fg);
-  box-shadow: inset 0 -1px #26262a;
+  box-shadow: inset 0 -1px var(--glance-bar-line);
 }
 
 .glance-editor headerbar button.cancel {
-  background-color: #26262b;
+  background-color: var(--glance-button);
   color: var(--glance-fg);
 }
 
@@ -28,7 +57,7 @@
 }
 
 .glance-editor toggle-group > toggle {
-  color: #a9a9b0;
+  color: var(--glance-toggle);
 }
 
 .glance-editor toggle-group > toggle:checked {
@@ -40,12 +69,12 @@
   background-color: var(--glance-pill);
   border: 1px solid var(--glance-pill-border);
   border-radius: 9999px;
-  padding: 4px 6px;
+  padding: 3px 4px;
 }
 
 .glance-pill button {
-  min-width: 30px;
-  min-height: 30px;
+  min-width: 28px;
+  min-height: 28px;
   padding: 0 6px;
   border-radius: 9999px;
   background: none;
@@ -58,7 +87,7 @@
 }
 
 .glance-pill button:hover {
-  background-color: rgb(255 255 255 / 0.07);
+  background-color: var(--glance-hover);
   color: var(--glance-fg);
 }
 
@@ -89,7 +118,7 @@
 .glance-pill separator {
   min-width: 1px;
   margin: 6px 4px;
-  background-color: #34343a;
+  background-color: var(--glance-sep);
 }
 
 .glance-name {
@@ -97,7 +126,7 @@
   font-weight: bold;
   padding: 2px 10px;
   border-radius: 9999px;
-  background-color: rgb(15 15 17 / 0.55);
+  background-color: var(--glance-name-bg);
 }
 
 .changed-dot {
@@ -116,17 +145,17 @@
 }
 
 .glance-pill button.swatch-button {
-  min-width: 30px;
+  min-width: 28px;
   padding: 0;
 }
 
 .glance-pill button.swatch-button.selected {
-  box-shadow: inset 0 0 0 2px white;
+  box-shadow: inset 0 0 0 2px var(--glance-ring);
 }
 
 .glance-pill menubutton.custom-color > button {
-  min-width: 30px;
-  min-height: 30px;
+  min-width: 28px;
+  min-height: 28px;
   padding: 0;
 }
 
@@ -151,7 +180,7 @@
   padding: 12px;
   border-radius: 18px;
   /* Popovers are their own surface, so nothing behind them is blurred */
-  background-color: #1c1c20;
+  background-color: var(--glance-card);
   border: 1px solid var(--glance-pill-border);
   color: var(--glance-fg);
   box-shadow: none;
