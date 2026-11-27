@@ -178,6 +178,14 @@ mod imp {
         pub(super) size_row: RefCell<Option<gtk::Box>>,
         pub(super) delay_row: RefCell<Option<gtk::Box>>,
         pub(super) delay_label: gtk::Label,
+        /// The menu page with the subtitles' look
+        pub(super) style_page: RefCell<Option<gtk::Box>>,
+        /// Height of subtitles above the video's bottom, as a part of its height
+        pub(super) subtitle_lift: Cell<f64>,
+        pub(super) settings_handler: RefCell<Option<glib::SignalHandlerId>>,
+        /// Coloured lines of the subtitle file, by their plain text, as the
+        /// parser drops their colours
+        pub(super) subtitle_colors: RefCell<std::collections::HashMap<String, String>>,
     }
 
     #[glib::object_subclass]
@@ -210,9 +218,41 @@ mod imp {
             self.rate.set(1.);
             self.subtitle_scale.set(SUBTITLE_SIZES[1].1);
             self.build_controls();
+
+            // The subtitles' look, shared by all videos and kept
+            let settings = crate::application::LpApplication::default().settings();
+            update_subtitle_css(&settings);
+            self.subtitle_lift.set(settings.double("subtitle-position"));
+            self.apply_subtitle_size(&settings.string("subtitle-size"));
+            let obj = self.obj();
+            let handler = settings.connect_changed(
+                None,
+                clone!(
+                    #[weak]
+                    obj,
+                    move |settings, key| {
+                        if !key.starts_with("subtitle-") {
+                            return;
+                        }
+                        let imp = obj.imp();
+                        update_subtitle_css(settings);
+                        imp.subtitle_lift.set(settings.double("subtitle-position"));
+                        imp.apply_subtitle_size(&settings.string("subtitle-size"));
+                        if let Some(overlay) = imp.overlay.upgrade() {
+                            overlay.queue_allocate();
+                        }
+                    }
+                ),
+            );
+            self.settings_handler.replace(Some(handler));
         }
 
         fn dispose(&self) {
+            if let Some(handler) = self.settings_handler.take() {
+                crate::application::LpApplication::default()
+                    .settings()
+                    .disconnect(handler);
+            }
             self.save_position();
             let _ = std::fs::remove_file(frame_path(self.file.borrow().as_ref()));
             self.uninhibit();
@@ -756,6 +796,9 @@ mod imp {
                         return;
                     };
                     action.set_state(&name.to_variant());
+                    let _ = crate::application::LpApplication::default()
+                        .settings()
+                        .set_string("subtitle-size", &name);
                     obj.imp().apply_subtitle_size(&name);
                 }
             ));
@@ -814,18 +857,13 @@ mod imp {
                 toggle.set_label(Some(&label));
                 size_group.add(toggle);
             }
-            size_group.set_active_name(Some("medium"));
-            size_group.connect_active_name_notify(clone!(
-                #[weak]
-                obj,
-                move |group| {
-                    if let Some(name) = group.active_name() {
-                        obj.imp().actions.activate_action("subtitle-size", Some(&name.to_variant()));
-                    }
-                }
-            ));
+            crate::application::LpApplication::default()
+                .settings()
+                .bind("subtitle-size", &size_group, "active-name")
+                .build();
             self.size_row
                 .replace(Some(setting_row(&gettext("Size"), &size_group)));
+            self.style_page.replace(Some(self.build_style_page()));
 
             // The menu: subtitle tracks and settings, and a page for audio
             // tracks; filled whenever it opens
@@ -856,6 +894,180 @@ mod imp {
             button.set_popover(Some(&popover));
             button.set_tooltip_text(Some(&gettext("Subtitles")));
             button
+        }
+
+        /// The menu page for the subtitles' look: colour, font, edge,
+        /// background and height, all kept in the settings
+        fn build_style_page(&self) -> gtk::Box {
+            let obj = self.obj();
+            let settings = crate::application::LpApplication::default().settings();
+            let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            let back = menu_row(&gettext("Style"), None, true);
+            back.add_css_class("menu-back");
+            back.connect_clicked(clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().settings_stack.set_visible_child_name("main")
+            ));
+            page.append(&back);
+            page.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+
+            // Colour: a few swatches and any other colour
+            let swatches = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+            let mut first: Option<gtk::ToggleButton> = None;
+            let mut buttons = Vec::new();
+            for (name, color, label) in [
+                ("white", "#ffffff", gettext("White")),
+                ("yellow", "#ffe14d", gettext("Yellow")),
+                ("cyan", "#5ce1ff", gettext("Cyan")),
+                ("green", "#7dff6b", gettext("Green")),
+                ("pink", "#ff8ad8", gettext("Pink")),
+            ] {
+                let button = gtk::ToggleButton::new();
+                button.add_css_class("subtitle-swatch");
+                button.set_valign(gtk::Align::Center);
+                button.add_css_class(&format!("swatch-{name}"));
+                button.set_tooltip_text(Some(&label));
+                button.set_group(first.as_ref());
+                first.get_or_insert_with(|| button.clone());
+                let settings = settings.clone();
+                button.connect_toggled(move |button| {
+                    if button.is_active() && settings.string("subtitle-color") != color {
+                        let _ = settings.set_string("subtitle-color", color);
+                    }
+                });
+                swatches.append(&button);
+                buttons.push((color, button));
+            }
+            let custom = gtk::ColorDialogButton::new(Some(gtk::ColorDialog::new()));
+            custom.set_tooltip_text(Some(&gettext("Other Colour")));
+            custom.add_css_class("subtitle-custom-color");
+            custom.set_valign(gtk::Align::Center);
+            custom.set_hexpand(true);
+            custom.set_halign(gtk::Align::End);
+            custom.connect_rgba_notify(clone!(
+                #[strong]
+                settings,
+                move |button| {
+                    let rgba = button.rgba();
+                    let hex = format!(
+                        "#{:02x}{:02x}{:02x}",
+                        (rgba.red() * 255.).round() as u8,
+                        (rgba.green() * 255.).round() as u8,
+                        (rgba.blue() * 255.).round() as u8
+                    );
+                    if settings.string("subtitle-color") != hex {
+                        let _ = settings.set_string("subtitle-color", &hex);
+                    }
+                }
+            ));
+            swatches.append(&custom);
+            let show_color = clone!(
+                #[weak]
+                custom,
+                move |settings: &gio::Settings| {
+                    let color = settings.string("subtitle-color");
+                    for (value, button) in &buttons {
+                        button.set_active(color.eq_ignore_ascii_case(value));
+                    }
+                    if let Ok(rgba) = gdk::RGBA::parse(color.as_str())
+                        && custom.rgba() != rgba
+                    {
+                        custom.set_rgba(&rgba);
+                    }
+                }
+            );
+            show_color(&settings);
+            settings.connect_changed(Some("subtitle-color"), move |settings, _| show_color(settings));
+            page.append(&stacked_row(&gettext("Colour"), &swatches));
+
+            let opacity = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.25, 1., 0.05);
+            settings.bind("subtitle-opacity", &opacity.adjustment(), "value").build();
+            page.append(&stacked_row(&gettext("Text Opacity"), &opacity));
+
+            let edge = toggles(&[
+                ("none", gettext("None")),
+                ("outline", gettext("Outline")),
+                ("shadow", gettext("Shadow")),
+            ]);
+            settings.bind("subtitle-edge", &edge, "active-name").build();
+            page.append(&stacked_row(&gettext("Edge"), &edge));
+
+            let background = toggles(&[
+                ("none", gettext("None")),
+                // Translators: A see-through box behind subtitles
+                ("translucent", gettext("Box")),
+                ("solid", gettext("Solid")),
+            ]);
+            settings.bind("subtitle-background", &background, "active-name").build();
+            page.append(&stacked_row(&gettext("Background"), &background));
+
+            let position = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0., 0.85, 0.01);
+            settings.bind("subtitle-position", &position.adjustment(), "value").build();
+            page.append(&stacked_row(&gettext("Height"), &position));
+
+            page.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+
+            // Font family, with the system font when none is chosen
+            let dialog = gtk::FontDialog::new();
+            let font = gtk::FontDialogButton::new(Some(dialog));
+            font.set_level(gtk::FontLevel::Family);
+            font.set_use_font(true);
+            let family = settings.string("subtitle-font");
+            let desc = if family.is_empty() {
+                gtk::Settings::default()
+                    .and_then(|x| x.gtk_font_name())
+                    .map(|name| gtk::pango::FontDescription::from_string(&name))
+                    .unwrap_or_else(|| gtk::pango::FontDescription::from_string("Sans"))
+            } else {
+                gtk::pango::FontDescription::from_string(&family)
+            };
+            font.set_font_desc(&desc);
+            font.connect_font_desc_notify(clone!(
+                #[strong]
+                settings,
+                move |button| {
+                    if let Some(family) = button.font_desc().and_then(|x| x.family()) {
+                        let current = settings.string("subtitle-font");
+                        if current != family {
+                            let _ = settings.set_string("subtitle-font", &family);
+                        }
+                    }
+                }
+            ));
+            page.append(&setting_row(&gettext("Font"), &font));
+
+            let bold = gtk::Switch::new();
+            settings.bind("subtitle-bold", &bold, "active").build();
+            page.append(&setting_row(&gettext("Bold"), &bold));
+
+            page.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+            let reset = menu_row(&gettext("Reset Style"), None, false);
+            reset.connect_clicked(clone!(
+                #[strong]
+                settings,
+                #[weak]
+                font,
+                move |_| {
+                    for key in [
+                        "subtitle-color",
+                        "subtitle-opacity",
+                        "subtitle-font",
+                        "subtitle-bold",
+                        "subtitle-edge",
+                        "subtitle-background",
+                        "subtitle-position",
+                    ] {
+                        settings.reset(key);
+                    }
+                    if let Some(name) = gtk::Settings::default().and_then(|x| x.gtk_font_name()) {
+                        font.set_font_desc(&gtk::pango::FontDescription::from_string(&name));
+                    }
+                    settings.reset("subtitle-font");
+                }
+            ));
+            page.append(&reset);
+            page
         }
 
         /// Speed button showing the current speed, with a list of speeds
@@ -995,6 +1207,9 @@ mod imp {
             // Main page: subtitle tracks, a file, size and delay, then the
             // audio tracks when there is a choice
             let main = page("main", None);
+            if let Some(style) = self.style_page.borrow().as_ref() {
+                stack.add_named(style, Some("style"));
+            }
             main.append(&choice(&gettext("Off"), "subtitle", String::new(), subtitle.is_empty()));
             for (id, label) in texts {
                 let chosen = id == subtitle;
@@ -1019,6 +1234,7 @@ mod imp {
             {
                 main.append(&row);
             }
+            main.append(&opens(&gettext("Style"), "", "style"));
             if audios.len() > 1 {
                 main.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
                 main.append(&opens(
@@ -1115,8 +1331,19 @@ mod imp {
                 self.subtitle_label.set_visible(false);
                 return;
             }
-            if markup {
+            let plain = if markup {
+                gtk::pango::parse_markup(&text, '\0')
+                    .map(|(_, plain, _)| plain.to_string())
+                    .unwrap_or_default()
+            } else {
+                text.clone()
+            };
+            if let Some(colored) = self.subtitle_colors.borrow().get(&plain_key(&plain)) {
+                self.subtitle_label.set_markup(colored);
+            } else if markup {
                 self.subtitle_label.set_markup(&text);
+            } else if let Some(markup) = tags_to_markup(&text) {
+                self.subtitle_label.set_markup(&markup);
             } else {
                 self.subtitle_label.set_text(&text);
             }
@@ -1144,6 +1371,29 @@ mod imp {
                 ),
             );
             self.subtitle_timeout.replace(Some(source));
+        }
+
+        /// Keeps the coloured lines of the subtitle file `file`
+        pub(super) fn read_subtitle_colors(&self, file: &gio::File) {
+            self.subtitle_colors.borrow_mut().clear();
+            let Some(path) = file.path() else {
+                return;
+            };
+            let obj = self.obj();
+            glib::spawn_future_local(clone!(
+                #[weak]
+                obj,
+                async move {
+                    let colors = gio::spawn_blocking(move || {
+                        std::fs::read(&path)
+                            .map(|bytes| colored_lines(&String::from_utf8_lossy(&bytes)))
+                            .unwrap_or_default()
+                    })
+                    .await
+                    .unwrap_or_default();
+                    obj.imp().subtitle_colors.replace(colors);
+                }
+            ));
         }
 
         pub(super) fn hide_subtitle(&self) {
@@ -1182,7 +1432,8 @@ mod imp {
             let (_, label_height, _, _) = self
                 .subtitle_label
                 .measure(gtk::Orientation::Vertical, label_width);
-            let mut bottom = (height as f64 + video_height) / 2. - video_height * 0.06;
+            let mut bottom = (height as f64 + video_height) / 2.
+                - video_height * self.subtitle_lift.get();
             // Above the controls while they show
             if self.controls_shown.get()
                 && let Some(overlay) = self.overlay.upgrade()
@@ -1190,7 +1441,7 @@ mod imp {
             {
                 bottom = bottom.min(bounds.y() as f64 - 12.);
             }
-            let y = bottom - label_height as f64;
+            let y = (bottom - label_height as f64).max(0.);
             gdk::Rectangle::new((width - label_width) / 2, y as i32, label_width, label_height)
         }
 
@@ -1805,6 +2056,7 @@ impl LpVideoPlayer {
         if let Some(subtitle) = &subtitle {
             imp.subtitle_file.replace(Some(subtitle.clone()));
             imp.select_new_subtitle.set(true);
+            imp.read_subtitle_colors(subtitle);
         }
         let uri = file.uri().to_string();
         let subtitle = subtitle.map(|file| file.uri().to_string());
@@ -2165,6 +2417,7 @@ impl LpVideoPlayer {
         imp.playing.set(false);
         imp.subtitle_file.replace(Some(file.clone()));
         imp.select_new_subtitle.set(true);
+        imp.read_subtitle_colors(file);
         let (playbin, uri) = (playbin.clone(), file.uri().to_string());
         in_background(move || {
             let _ = playbin.set_state(gst::State::Ready);
@@ -2782,6 +3035,185 @@ fn check_row(label: &str, chosen: bool) -> gtk::Button {
     row
 }
 
+/// A row of the settings menu with its title above a wide control
+fn stacked_row(title: &str, control: &impl IsA<gtk::Widget>) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    row.add_css_class("setting-row");
+    row.add_css_class("stacked");
+    let label = gtk::Label::new(Some(title));
+    label.set_xalign(0.);
+    row.append(&label);
+    control.as_ref().set_hexpand(true);
+    row.append(control);
+    row
+}
+
+/// A round toggle group of `(name, label)` choices
+fn toggles(choices: &[(&str, String)]) -> adw::ToggleGroup {
+    let group = adw::ToggleGroup::new();
+    group.add_css_class("round");
+    group.set_homogeneous(true);
+    for (name, label) in choices {
+        let toggle = adw::Toggle::new();
+        toggle.set_name(Some(name));
+        toggle.set_label(Some(label));
+        group.add(toggle);
+    }
+    group
+}
+
+thread_local! {
+    /// The subtitles' look from the settings, for all videos
+    static SUBTITLE_CSS: gtk::CssProvider = {
+        let provider = gtk::CssProvider::new();
+        if let Some(display) = gdk::Display::default() {
+            gtk::style_context_add_provider_for_display(
+                &display,
+                &provider,
+                gtk::STYLE_PROVIDER_PRIORITY_USER,
+            );
+        }
+        provider
+    };
+}
+
+/// Styles subtitles as the settings say
+fn update_subtitle_css(settings: &gio::Settings) {
+    let mut color = gdk::RGBA::parse(settings.string("subtitle-color").as_str())
+        .unwrap_or(gdk::RGBA::WHITE);
+    color.set_alpha(settings.double("subtitle-opacity") as f32);
+    let shadow = match settings.string("subtitle-edge").as_str() {
+        "none" => "none",
+        "outline" => {
+            "-1px -1px 0 black, 1px -1px 0 black, -1px 1px 0 black, 1px 1px 0 black, \
+             0 0 2px black"
+        }
+        _ => "0 0 4px rgb(0 0 0 / 80%), 0 1px 2px rgb(0 0 0 / 90%)",
+    };
+    let background = match settings.string("subtitle-background").as_str() {
+        "translucent" => "rgb(0 0 0 / 60%)",
+        "solid" => "black",
+        _ => "transparent",
+    };
+    let family = settings.string("subtitle-font").replace(['"', '\\', ';', '}'], "");
+    let font = if family.is_empty() {
+        String::new()
+    } else {
+        format!("font-family: \"{family}\";")
+    };
+    let weight = if settings.boolean("subtitle-bold") { 700 } else { 400 };
+    let css = format!(
+        "label.video-subtitle {{ color: {color}; text-shadow: {shadow}; \
+         background-color: {background}; font-weight: {weight}; {font} }}"
+    );
+    SUBTITLE_CSS.with(|provider| provider.load_from_string(&css));
+}
+
+/// Text with its spaces evened out, to find a subtitle line by
+fn plain_key(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The lines of a SubRip file that have colours, as Pango markup by their
+/// plain text
+fn colored_lines(srt: &str) -> std::collections::HashMap<String, String> {
+    let srt = srt.trim_start_matches('\u{feff}').replace('\r', "");
+    srt.split("\n\n")
+        .filter_map(|block| {
+            let text = block
+                .lines()
+                .skip_while(|line| !line.contains("-->"))
+                .skip(1)
+                .collect::<Vec<_>>()
+                .join("\n");
+            if !text.to_lowercase().contains("<font") {
+                return None;
+            }
+            let markup = tags_to_markup(&text)?;
+            let (_, plain, _) = gtk::pango::parse_markup(&markup, '\0').ok()?;
+            Some((plain_key(&plain), markup))
+        })
+        .collect()
+}
+
+/// Pango markup for subtitle text with SubRip tags, such as
+/// `<font color="yellow">` and `<i>`, when it has any
+fn tags_to_markup(text: &str) -> Option<String> {
+    if !text.contains('<') && !text.contains("{\\") {
+        return None;
+    }
+    let mut markup = String::new();
+    let mut open: Vec<&str> = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        let next = rest.find(['<', '{']).unwrap_or(rest.len());
+        markup.push_str(&glib::markup_escape_text(&rest[..next]));
+        rest = &rest[next..];
+        if rest.is_empty() {
+            break;
+        }
+        // Override blocks of SubStation Alpha, such as {\an8}, are dropped
+        if rest.starts_with("{\\") {
+            match rest.find('}') {
+                Some(end) => rest = &rest[end + 1..],
+                None => {
+                    markup.push_str(&glib::markup_escape_text(rest));
+                    break;
+                }
+            }
+            continue;
+        }
+        if rest.starts_with('{') {
+            markup.push('{');
+            rest = &rest[1..];
+            continue;
+        }
+        let Some(end) = rest.find('>') else {
+            markup.push_str(&glib::markup_escape_text(rest));
+            break;
+        };
+        let tag = rest[1..end].trim().to_lowercase();
+        rest = &rest[end + 1..];
+        match tag.as_str() {
+            "i" | "b" | "u" | "s" => {
+                open.push(match tag.as_str() {
+                    "i" => "i",
+                    "b" => "b",
+                    "u" => "u",
+                    _ => "s",
+                });
+                markup.push_str(&format!("<{tag}>"));
+            }
+            "/i" | "/b" | "/u" | "/s" | "/font" => {
+                let name = if tag == "/font" { "span" } else { &tag[1..] };
+                if let Some(index) = open.iter().rposition(|x| *x == name) {
+                    for closed in open.drain(index..).rev() {
+                        markup.push_str(&format!("</{closed}>"));
+                    }
+                }
+            }
+            _ if tag.starts_with("font") => {
+                let color = tag
+                    .split("color=")
+                    .nth(1)
+                    .map(|x| x.trim_start_matches(['"', '\'']))
+                    .and_then(|x| x.split(['"', '\'', ' ']).next())
+                    .filter(|x| gdk::RGBA::parse(*x).is_ok());
+                match color {
+                    Some(color) => markup.push_str(&format!("<span foreground=\"{color}\">")),
+                    None => markup.push_str("<span>"),
+                }
+                open.push("span");
+            }
+            _ => {}
+        }
+    }
+    for closed in open.into_iter().rev() {
+        markup.push_str(&format!("</{closed}>"));
+    }
+    gtk::pango::parse_markup(&markup, '\0').is_ok().then_some(markup)
+}
+
 /// A row of the settings menu with a control at the end
 fn setting_row(title: &str, control: &impl IsA<gtk::Widget>) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -2804,6 +3236,17 @@ mod tests {
         assert_eq!(format_time(gst::ClockTime::from_seconds(5)), "0:05");
         assert_eq!(format_time(gst::ClockTime::from_seconds(65)), "1:05");
         assert_eq!(format_time(gst::ClockTime::from_seconds(3725)), "1:02:05");
+    }
+
+    #[test]
+    fn subrip_tags() {
+        assert_eq!(tags_to_markup("plain"), None);
+        assert_eq!(
+            tags_to_markup("<font color=\"#ffff00\">Hi</font> & <i>you</i>").as_deref(),
+            Some("<span foreground=\"#ffff00\">Hi</span> &amp; <i>you</i>")
+        );
+        assert_eq!(tags_to_markup("{\\an8}Top").as_deref(), Some("Top"));
+        assert_eq!(tags_to_markup("<i>open").as_deref(), Some("<i>open</i>"));
     }
 }
 

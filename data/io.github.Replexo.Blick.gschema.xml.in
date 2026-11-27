@@ -39,6 +39,43 @@
       <default>true</default>
       <summary>Look up posters and episode names of films and shows on the internet</summary>
     </key>
+    <key name="subtitle-size" type="s">
+      <choices><choice value="small"/><choice value="medium"/><choice value="large"/></choices>
+      <default>"medium"</default>
+      <summary>Size of video subtitles</summary>
+    </key>
+    <key name="subtitle-color" type="s">
+      <default>"#ffffff"</default>
+      <summary>Colour of video subtitles, unless the subtitle file gives one</summary>
+    </key>
+    <key name="subtitle-opacity" type="d">
+      <range min="0.25" max="1"/>
+      <default>1</default>
+      <summary>Opacity of the subtitle text</summary>
+    </key>
+    <key name="subtitle-font" type="s">
+      <default>""</default>
+      <summary>Font family of subtitles, empty for the system font</summary>
+    </key>
+    <key name="subtitle-bold" type="b">
+      <default>true</default>
+      <summary>Whether subtitles are bold</summary>
+    </key>
+    <key name="subtitle-edge" type="s">
+      <choices><choice value="none"/><choice value="outline"/><choice value="shadow"/></choices>
+      <default>"shadow"</default>
+      <summary>Edge around the subtitle text</summary>
+    </key>
+    <key name="subtitle-background" type="s">
+      <choices><choice value="none"/><choice value="translucent"/><choice value="solid"/></choices>
+      <default>"none"</default>
+      <summary>Box behind the subtitle text</summary>
+    </key>
+    <key name="subtitle-position" type="d">
+      <range min="0" max="0.85"/>
+      <default>0.06</default>
+      <summary>Height of subtitles above the bottom of the video, as a part of its height</summary>
+    </key>
     <key name="sidebar-more-open" type="b">
       <default>false</default>
       <summary>Whether the gallery sidebar's More group is open</summary>
