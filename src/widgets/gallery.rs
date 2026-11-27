@@ -620,6 +620,39 @@ mod imp {
                 }
             ));
 
+            // The mouse's back button and Alt+Left go back, as in a browser
+            let back_click = gtk::GestureClick::new();
+            back_click.set_button(8);
+            back_click.set_propagation_phase(gtk::PropagationPhase::Capture);
+            back_click.connect_pressed(glib::clone!(
+                #[weak]
+                obj,
+                move |gesture, _, _, _| {
+                    if obj.imp().go_back() {
+                        gesture.set_state(gtk::EventSequenceState::Claimed);
+                    }
+                }
+            ));
+            obj.add_controller(back_click);
+            let back_keys = gtk::ShortcutController::new();
+            back_keys.add_shortcut(gtk::Shortcut::new(
+                gtk::ShortcutTrigger::parse_string("<Alt>Left"),
+                Some(gtk::CallbackAction::new(glib::clone!(
+                    #[weak]
+                    obj,
+                    #[upgrade_or]
+                    glib::Propagation::Proceed,
+                    move |_, _| {
+                        if obj.imp().go_back() {
+                            glib::Propagation::Stop
+                        } else {
+                            glib::Propagation::Proceed
+                        }
+                    }
+                ))),
+            ));
+            obj.add_controller(back_keys);
+
             let header = adw::HeaderBar::new();
             header.pack_start(&self.back_button);
             header.pack_start(&sidebar_toggle);
@@ -1440,6 +1473,7 @@ mod imp {
                                 && *picture.widget_name() == *path.to_string_lossy()
                             {
                                 picture.set_paintable(Some(&texture));
+                                fade_in(&picture, 150);
                             }
                             return;
                         }
@@ -2003,6 +2037,7 @@ mod imp {
                 // Pinned albums sit under All Albums
                 if matches!(source, Source::Album(_)) {
                     row_box.set_margin_start(28);
+                    row.add_css_class("pinned-album");
                 }
                 // The More group shows its rows only when opened
                 if index >= first_more && !more_open && *source != selected {
@@ -2079,6 +2114,20 @@ mod imp {
             self.show_source(source);
             self.back_to.replace(Some(parent));
             self.back_button.set_visible(true);
+        }
+
+        /// Back from a photo to the grid, or from an album or show to the
+        /// page it was opened from; whether there was somewhere to go
+        fn go_back(&self) -> bool {
+            if self.pages.visible_child_name().as_deref() == Some("viewer") {
+                let _ = self.obj().activate_action("win.show-gallery", None);
+                true
+            } else if self.back_button.is_visible() {
+                self.back_button.emit_clicked();
+                true
+            } else {
+                false
+            }
         }
 
         /// Hides the sidebar while a film or show is open; it comes back
@@ -3743,6 +3792,7 @@ mod imp {
                     let texture = poster(video, title, duration, show).await;
                     if let (Some(picture), Some(texture)) = (picture.upgrade(), texture) {
                         picture.set_paintable(Some(&texture));
+                        fade_in(&picture, 200);
                     }
                 }
             });
@@ -4739,4 +4789,15 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
         let _ = saved.save_to_png(&own);
     });
     Some(texture)
+}
+
+/// Fades `widget` in over `duration` milliseconds, as a picture that has
+/// just loaded; at once when animations are off
+fn fade_in(widget: &impl IsA<gtk::Widget>, duration: u32) {
+    let widget = widget.as_ref();
+    widget.set_opacity(0.);
+    let target = adw::PropertyAnimationTarget::new(widget, "opacity");
+    let animation = adw::TimedAnimation::new(widget, 0., 1., duration, target);
+    animation.set_easing(adw::Easing::EaseOutCubic);
+    animation.play();
 }

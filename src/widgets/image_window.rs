@@ -81,6 +81,9 @@ mod imp {
         pub(super) sidebar_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub(super) favorite_button: TemplateChild<gtk::Button>,
+        /// The photo the heart was last shown for, so moving to another
+        /// favourite does not beat
+        pub(super) favorite_file: RefCell<Option<gio::File>>,
         #[template_child]
         pub(super) next_episode_button: TemplateChild<gtk::Button>,
         pub(super) rooted: Cell<bool>,
@@ -1122,11 +1125,27 @@ impl LpImageWindow {
         if let Some(window) = self.root().and_downcast::<crate::widgets::LpWindow>() {
             glib::idle_add_local_once(move || window.update_media_actions());
         }
-        imp.favorite_button.set_icon_name(if favorite {
+        let icon = if favorite {
             "glance-heart-filled-symbolic"
         } else {
             "glance-heart-symbolic"
-        });
+        };
+        // A small beat when the photo becomes a favourite
+        let was = imp.favorite_button.icon_name();
+        if favorite
+            && imp.favorite_button.is_mapped()
+            && was.as_deref() == Some("glance-heart-symbolic")
+            && imp.image_view.current_file() == imp.favorite_file.borrow().clone()
+        {
+            let button = imp.favorite_button.get();
+            button.remove_css_class("heart-beat");
+            button.add_css_class("heart-beat");
+            glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
+                button.remove_css_class("heart-beat");
+            });
+        }
+        imp.favorite_file.replace(imp.image_view.current_file());
+        imp.favorite_button.set_icon_name(icon);
     }
 
     fn update_video_header(&self) {
