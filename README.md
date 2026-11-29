@@ -39,7 +39,21 @@ Blick runs on any Linux desktop and comes as a Flatpak, an AppImage, and package
 
 ## Install
 
-Download the file for your system from the [latest release](https://github.com/Replexo/Blick/releases/latest):
+On Fedora 43 and newer, from [COPR](https://copr.fedorainfracloud.org/coprs/replexo/blick/), with updates:
+
+```sh
+sudo dnf copr enable replexo/blick
+sudo dnf install blick
+```
+
+On Ubuntu 26.04 and newer, from the [PPA](https://launchpad.net/~replexo/+archive/ubuntu/blick), with updates:
+
+```sh
+sudo add-apt-repository ppa:replexo/blick
+sudo apt install blick
+```
+
+Or download the file for your system from the [latest release](https://github.com/Replexo/Blick/releases/latest):
 
 | System | File | Install |
 |---|---|---|
