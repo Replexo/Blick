@@ -1,7 +1,7 @@
 project(
   'blick',
   'rust',
-  version: '1.3',
+  version: '1.4',
   meson_version: '>= 0.59.0',
   default_options: [
     'warning_level=2',
@@ -16,6 +16,8 @@ dependency('libadwaita-1', version: '>=1.8.0')
 dependency('gweather4', version: '>=4.0.0')
 # Required by glycin crate
 dependency('libseccomp', version: '>= 2.5.0')
+# Small copies inside HEIC photos, for quick thumbnails
+dependency('libheif', version: '>= 1.17.0')
 
 # Optional dependencies
 gtk4_x11 = dependency('gtk4-x11', required: get_option('x11'))

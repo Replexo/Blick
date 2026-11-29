@@ -78,6 +78,8 @@ mod imp {
         pub(super) bus_watch: RefCell<Option<gst::bus::BusWatchGuard>>,
 
         pub(super) picture: gtk::Picture,
+        /// The gallery's thumbnail, shown until the first frame is decoded
+        pub(super) placeholder: gtk::Picture,
         pub(super) controls: gtk::Revealer,
         pub(super) title_label: gtk::Label,
         pub(super) sound_button: gtk::MenuButton,
@@ -97,6 +99,8 @@ mod imp {
         pub(super) size_hint: Cell<Option<(i32, i32)>>,
         /// Asked to play or pause before the pipeline was ready
         pub(super) pending_playing: Cell<Option<bool>>,
+        /// The pipeline was asked for, once the video is shown
+        pub(super) pipeline_started: Cell<bool>,
         /// Counts seeks, so only the newest one runs
         pub(super) seek_generation: Arc<AtomicU64>,
         /// Room kept below the controls for the folder strip
@@ -161,6 +165,8 @@ mod imp {
         /// Where the pointer is on the seek bar, and if a frame is loading
         pub(super) preview_wanted: Cell<Option<gst::ClockTime>>,
         pub(super) preview_loading: Cell<bool>,
+        /// Chapter starts and titles, from the file's table of contents
+        pub(super) chapters: RefCell<Vec<(gst::ClockTime, String)>>,
 
         /// Tracks of the video and which are chosen; no text stream means
         /// subtitles are off
@@ -280,6 +286,8 @@ mod imp {
             let obj = self.obj();
 
             self.picture.set_content_fit(gtk::ContentFit::Contain);
+            self.placeholder.set_content_fit(gtk::ContentFit::Contain);
+            self.placeholder.set_can_target(false);
             self.picture.set_hexpand(true);
             self.picture.set_vexpand(true);
             self.picture.add_css_class("video");
@@ -684,7 +692,13 @@ mod imp {
             let position =
                 gst::ClockTime::from_nseconds((duration.nseconds() as f64 * fraction) as u64);
 
-            self.preview_label.set_label(&format_time(position));
+            let time = format_time(position);
+            match self.chapter_at(position) {
+                Some(title) if !title.is_empty() => {
+                    self.preview_label.set_label(&format!("{title} · {time}"))
+                }
+                _ => self.preview_label.set_label(&time),
+            }
             // A hidden widget measures as 0 wide, so it shows first
             self.preview.set_visible(true);
             // Centred above the pointer, inside the page
@@ -1340,6 +1354,9 @@ mod imp {
             };
             if let Some(colored) = self.subtitle_colors.borrow().get(&plain_key(&plain)) {
                 self.subtitle_label.set_markup(colored);
+            } else if let Some(markup) = tags_to_markup(&plain) {
+                // Tags that came through as text, escaped in the markup
+                self.subtitle_label.set_markup(&markup);
             } else if markup {
                 self.subtitle_label.set_markup(&text);
             } else if let Some(markup) = tags_to_markup(&text) {
@@ -1506,6 +1523,28 @@ mod imp {
             });
             add(gdk::Key::comma, |obj| obj.step_frame(false));
             add(gdk::Key::period, |obj| obj.step_frame(true));
+            // VLC's keys for the next and previous chapter
+            for (key, upper, forward) in [(gdk::Key::n, gdk::Key::N, true), (gdk::Key::p, gdk::Key::P, false)] {
+                shortcuts.add_shortcut(gtk::Shortcut::new(
+                    Some(gtk::AlternativeTrigger::new(
+                        gtk::KeyvalTrigger::new(key, gdk::ModifierType::SHIFT_MASK),
+                        gtk::KeyvalTrigger::new(upper, gdk::ModifierType::SHIFT_MASK),
+                    )),
+                    Some(gtk::CallbackAction::new(clone!(
+                        #[weak]
+                        obj,
+                        #[upgrade_or]
+                        glib::Propagation::Proceed,
+                        move |_, _| {
+                            if obj.is_active() && obj.jump_chapter(forward) {
+                                glib::Propagation::Stop
+                            } else {
+                                glib::Propagation::Proceed
+                            }
+                        }
+                    ))),
+                ));
+            }
 
             self.controls.add_controller(shortcuts);
         }
@@ -1646,10 +1685,63 @@ mod imp {
                     self.duration_label.set_label(&format_time(duration));
                 }
                 self.updating.set(true);
-                self.seek.set_range(0., duration.mseconds() as f64 / 1000.);
+                let range = duration.mseconds() as f64 / 1000.;
+                if self.seek.adjustment().upper() != range {
+                    self.seek.set_range(0., range);
+                    self.mark_chapters();
+                }
                 self.seek.set_value(position.mseconds() as f64 / 1000.);
                 self.updating.set(false);
             }
+        }
+
+        /// Reads the chapters from a table of contents
+        fn set_chapters(&self, toc: &gst::TocRef) {
+            fn collect(entries: &[gst::TocEntry], out: &mut Vec<(gst::ClockTime, String)>) {
+                for entry in entries {
+                    if entry.entry_type() == gst::TocEntryType::Chapter
+                        && let Some((start, _)) = entry.start_stop_times()
+                    {
+                        let title = entry
+                            .tags()
+                            .and_then(|tags| tags.get::<gst::tags::Title>().map(|t| t.get().to_string()))
+                            .unwrap_or_default();
+                        out.push((gst::ClockTime::from_nseconds(start.max(0) as u64), title));
+                    }
+                    collect(&entry.sub_entries(), out);
+                }
+            }
+            let mut chapters = Vec::new();
+            collect(&toc.entries(), &mut chapters);
+            chapters.sort_by_key(|(start, _)| *start);
+            chapters.dedup_by_key(|(start, _)| *start);
+            if chapters.len() < 2 {
+                chapters.clear();
+            }
+            self.chapters.replace(chapters);
+            self.mark_chapters();
+        }
+
+        /// A small mark on the seek bar where each chapter starts
+        fn mark_chapters(&self) {
+            self.seek.clear_marks();
+            let upper = self.seek.adjustment().upper();
+            for (start, _) in self.chapters.borrow().iter().skip(1) {
+                let value = start.mseconds() as f64 / 1000.;
+                if value < upper {
+                    self.seek.add_mark(value, gtk::PositionType::Top, None);
+                }
+            }
+        }
+
+        /// The title of the chapter `position` falls in
+        fn chapter_at(&self, position: gst::ClockTime) -> Option<String> {
+            self.chapters
+                .borrow()
+                .iter()
+                .rev()
+                .find(|(start, _)| *start <= position)
+                .map(|(_, title)| title.clone())
         }
 
         fn update_duration(&self) {
@@ -1720,6 +1812,10 @@ mod imp {
                     }
                 }
                 gst::MessageView::DurationChanged(_) => self.update_duration(),
+                gst::MessageView::Toc(msg) => {
+                    let (toc, _) = msg.toc();
+                    self.set_chapters(&toc);
+                }
                 gst::MessageView::StreamCollection(msg) => {
                     self.streams.replace(Some(msg.stream_collection()));
                     if self.select_new_subtitle.replace(false) {
@@ -1792,7 +1888,10 @@ mod imp {
                 return;
             };
             let duration = duration.seconds_f64();
-            if position > RESUME_MARGIN && position < duration - RESUME_MARGIN {
+            // Clips start over; only films and episodes go on where they were
+            let long_form = duration >= f64::from(crate::library::MOVIE_SECONDS)
+                || obj.file().and_then(|f| f.path()).is_some_and(|p| crate::library::episode(&p).is_some());
+            if long_form && position > RESUME_MARGIN && position < duration - RESUME_MARGIN {
                 tracing::debug!("Resuming video at {position} s");
                 obj.seek_to(gst::ClockTime::from_seconds_f64(position));
             }
@@ -1900,7 +1999,16 @@ mod imp {
             if !matches!(saved, Ok(true)) {
                 return;
             }
-            image.load_video_frame(&gio::File::for_path(&path)).await;
+            if !image.load_video_frame(&gio::File::for_path(&path)).await {
+                return;
+            }
+            // Drawn in the image's next frame, before the video goes
+            let (sender, receiver) = async_channel::bounded(1);
+            image.add_tick_callback(move |_, _| {
+                let _ = sender.try_send(());
+                glib::ControlFlow::Break
+            });
+            let _ = receiver.recv().await;
             if !self.playing.get() && self.position() == position {
                 self.frame_position.set(position);
                 // The image shows the same frame and takes the input
@@ -1959,6 +2067,15 @@ impl LpVideoPlayer {
             });
         }
 
+        // The thumbnail at once, instead of black until the first frame
+        if let Some(texture) = file
+            .path()
+            .and_then(|path| crate::widgets::gallery::Thumbnails::shared().cached(&path))
+        {
+            imp.placeholder.set_paintable(Some(&texture));
+            overlay.add_overlay(&imp.placeholder);
+            overlay.set_measure_overlay(&imp.placeholder, false);
+        }
         overlay.add_overlay(&imp.picture);
         overlay.add_overlay(&imp.controls);
         overlay.add_overlay(&imp.subtitle_label);
@@ -2026,29 +2143,27 @@ impl LpVideoPlayer {
         }
 
         // Setting up the sink takes a while the first time, so only once
-        // the page shows, after the window opened
-        if imp.picture.is_mapped() {
-            obj.start_pipeline(file);
-        } else {
-            let handler = std::rc::Rc::new(RefCell::new(None));
-            let id = imp.picture.connect_map(clone!(
-                #[weak]
-                obj,
-                #[strong]
-                handler,
-                #[strong]
-                file,
-                move |picture| {
-                    if let Some(id) = handler.take() {
-                        picture.disconnect(id);
-                    }
-                    obj.start_pipeline(&file);
-                }
-            ));
-            handler.replace(Some(id));
-        }
+        // the page shows, after the window opened; the pages next to it,
+        // made ahead, wait until they are shown, so only one video decodes
+        imp.picture.connect_map(clone!(
+            #[weak]
+            obj,
+            move |_| obj.start_pipeline_when_shown()
+        ));
+        obj.start_pipeline_when_shown();
 
         obj
+    }
+
+    fn start_pipeline_when_shown(&self) {
+        let imp = self.imp();
+        if imp.pipeline_started.get() || !imp.active.get() || !imp.picture.is_mapped() {
+            return;
+        }
+        imp.pipeline_started.set(true);
+        if let Some(file) = self.file() {
+            self.start_pipeline(&file);
+        }
     }
 
     fn start_pipeline(&self, file: &gio::File) {
@@ -2079,6 +2194,12 @@ impl LpVideoPlayer {
         let sink = gst::ElementFactory::make("gtk4paintablesink").build()?;
         let paintable = sink.property::<gdk::Paintable>("paintable");
         imp.picture.set_paintable(Some(&paintable));
+        // The first frame replaces the thumbnail
+        paintable.connect_invalidate_contents(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |_| obj.imp().placeholder.set_visible(false)
+        ));
         // The window opens at the video's size once it is known
         paintable.connect_invalidate_size(clone!(
             #[weak(rename_to = obj)]
@@ -2131,7 +2252,13 @@ impl LpVideoPlayer {
                         .property("video-sink", &video_sink)
                         .build()?;
                     // Turned as the video's rotation metadata says, like phone videos
-                    if let Ok(flip) = gst::ElementFactory::make("videoflip").build() {
+                    // Only for files turned by their metadata: the flip
+                    // copies every decoded frame back to memory, which
+                    // stutters on long high-quality films
+                    let flip = is_rotated(uri.as_str())
+                        .then(|| gst::ElementFactory::make("videoflip").build().ok())
+                        .flatten();
+                    if let Some(flip) = flip {
                         flip.set_property_from_str("video-direction", "auto");
                         playbin.set_property("video-filter", &flip);
                     }
@@ -2165,6 +2292,7 @@ impl LpVideoPlayer {
                         }
                         playbin.set_property("text-sink", &text_sink);
                     }
+                    guard_against_broken_frames(&playbin);
                     // Keep the pitch when playing faster or slower
                     if let Ok(scaletempo) = gst::ElementFactory::make("scaletempo").build() {
                         playbin.set_property("audio-filter", &scaletempo);
@@ -2231,6 +2359,9 @@ impl LpVideoPlayer {
         if let Some(playbin) = imp.playbin.get() {
             set_state_in_background(playbin, gst::State::Null);
         }
+        if imp.placeholder.parent().is_some() {
+            overlay.remove_overlay(&imp.placeholder);
+        }
         overlay.remove_overlay(&imp.picture);
         overlay.remove_overlay(&imp.controls);
         overlay.remove_overlay(&imp.preview);
@@ -2261,6 +2392,7 @@ impl LpVideoPlayer {
             imp.mute_button.set_active(MUTED.get());
             imp.apply_volume();
             crate::mpris::set_player(Some(self));
+            self.start_pipeline_when_shown();
             if !imp.started.replace(true) {
                 self.set_playing(true);
             }
@@ -2507,6 +2639,40 @@ impl LpVideoPlayer {
         }
     }
 
+    /// Jumps to the next chapter, or to the start of this one or the one
+    /// before, as players do; false when the video has no chapters
+    pub fn jump_chapter(&self, forward: bool) -> bool {
+        let imp = self.imp();
+        let Some(position) = imp.position() else {
+            return false;
+        };
+        let target = {
+            let chapters = imp.chapters.borrow();
+            if chapters.is_empty() {
+                return false;
+            }
+            if forward {
+                chapters.iter().map(|(start, _)| *start).find(|start| *start > position)
+            } else {
+                // Within 3 s of a start goes one further back
+                let back = position.saturating_sub(gst::ClockTime::from_seconds(3));
+                Some(
+                    chapters
+                        .iter()
+                        .map(|(start, _)| *start)
+                        .filter(|start| *start <= back)
+                        .next_back()
+                        .unwrap_or(gst::ClockTime::ZERO),
+                )
+            }
+        };
+        if let Some(target) = target {
+            self.seek_to(target);
+            imp.show_controls();
+        }
+        true
+    }
+
     /// Shows the next or previous frame, pausing first
     pub fn step_frame(&self, forward: bool) {
         let imp = self.imp();
@@ -2630,6 +2796,11 @@ impl LpVideoPlayer {
         )
     }
 
+    /// Whether the controls show right now
+    pub fn controls_shown(&self) -> bool {
+        self.imp().controls_shown.get()
+    }
+
     /// Shows the controls, as moving the pointer does
     pub fn show_controls(&self) {
         self.imp().show_controls();
@@ -2675,17 +2846,135 @@ pub async fn video_frame(
     .upcast())
 }
 
+/// Some files mark ordinary frames as keyframes, so after a seek they decode
+/// to green or grey garbage until the next real one, in every GStreamer
+/// player. H.265 frames are skipped until a real starting frame, and frames a
+/// decoder knows are broken are dropped.
+fn guard_against_broken_frames(playbin: &gst::Element) {
+    playbin.connect("element-setup", false, |args| {
+        let element = args.get(1)?.get::<gst::Element>().ok()?;
+        if element.has_property("discard-corrupted-frames") {
+            element.set_property("discard-corrupted-frames", true);
+        }
+        if element.factory().is_some_and(|factory| factory.name() == "h265parse") {
+            skip_to_hevc_sync(&element);
+        }
+        None
+    });
+}
+
+/// Drops parsed H.265 frames after a seek until one starts with an IRAP
+/// picture, at most a few seconds' worth
+fn skip_to_hevc_sync(parser: &gst::Element) {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+    let Some(pad) = parser.static_pad("src") else {
+        return;
+    };
+    let skipping = Arc::new(AtomicBool::new(true));
+    let dropped = Arc::new(AtomicU32::new(0));
+    pad.add_probe(
+        gst::PadProbeType::BUFFER | gst::PadProbeType::EVENT_FLUSH,
+        move |pad, info| {
+            match &info.data {
+                Some(gst::PadProbeData::Event(event)) => {
+                    if event.type_() == gst::EventType::FlushStop {
+                        skipping.store(true, Ordering::Relaxed);
+                        dropped.store(0, Ordering::Relaxed);
+                    }
+                }
+                Some(gst::PadProbeData::Buffer(buffer)) if skipping.load(Ordering::Relaxed) => {
+                    let caps = pad.current_caps();
+                    let structure = caps.as_ref().and_then(|caps| caps.structure(0));
+                    let byte_stream = structure
+                        .and_then(|s| s.get::<&str>("stream-format").ok())
+                        .is_none_or(|format| format == "byte-stream");
+                    let length_size = structure
+                        .and_then(|s| s.get::<gst::Buffer>("codec_data").ok())
+                        .and_then(|data| {
+                            let map = data.map_readable().ok()?;
+                            map.get(21).map(|b| usize::from(b & 3) + 1)
+                        })
+                        .unwrap_or(4);
+                    let nal = buffer
+                        .map_readable()
+                        .ok()
+                        .and_then(|map| first_hevc_picture(&map, byte_stream, length_size));
+                    // IDR, CRA and BLA pictures start cleanly
+                    let sync = nal.is_none_or(|kind| (16..=21).contains(&kind));
+                    if sync || dropped.fetch_add(1, Ordering::Relaxed) >= 300 {
+                        skipping.store(false, Ordering::Relaxed);
+                    } else {
+                        return gst::PadProbeReturn::Drop;
+                    }
+                }
+                _ => {}
+            }
+            gst::PadProbeReturn::Ok
+        },
+    );
+}
+
+/// The type of the first picture NAL unit in an H.265 access unit, from
+/// start codes or from length prefixes
+fn first_hevc_picture(data: &[u8], byte_stream: bool, length_size: usize) -> Option<u8> {
+    let mut i = 0;
+    while i < data.len() {
+        let header = if byte_stream {
+            let start = data[i..].windows(3).position(|w| w == [0, 0, 1])? + i + 3;
+            i = start;
+            start
+        } else {
+            let length = data
+                .get(i..i.saturating_add(length_size))?
+                .iter()
+                .fold(0_usize, |sum, byte| sum << 8 | usize::from(*byte));
+            let header = i.saturating_add(length_size);
+            i = header.saturating_add(length.max(1));
+            header
+        };
+        let kind = (data.get(header)? >> 1) & 0x3f;
+        if kind < 32 {
+            return Some(kind);
+        }
+    }
+    None
+}
+
+/// Loads GStreamer's playback plugins and sets up the video sink's OpenGL
+/// once ahead of time, so the first video opened plays without a stall
+pub fn warm_up() {
+    thread_local! {
+        static WARM: Cell<bool> = const { Cell::new(false) };
+    }
+    if WARM.replace(true) {
+        return;
+    }
+    gio::spawn_blocking(|| {
+        for name in ["playbin3", "glsinkbin", "videoflip", "scaletempo", "decodebin3"] {
+            let _ = gst::ElementFactory::make(name).build();
+        }
+    });
+    // The sink belongs to the main thread
+    glib::idle_add_local_once(|| {
+        if let Ok(sink) = gst::ElementFactory::make("gtk4paintablesink").build() {
+            let _ = sink.property::<gdk::Paintable>("paintable");
+        }
+    });
+}
+
 /// Pixels, width, height and stride of an RGBA frame
 fn grab_frame(
     uri: &str,
     position: Option<gst::ClockTime>,
     width: u32,
 ) -> anyhow::Result<(Vec<u8>, i32, i32, usize)> {
-    // Scaled to RGBA before the sink, so the last sample is ready to use
+    // Scaled to RGBA before the sink, so the last sample is ready to use;
+    // scaled first, so only the small frame is converted
     let video_sink = gst::parse::bin_from_description(
         &format!(
-            "videoconvert ! videoscale ! video/x-raw,format=RGBA,width={width},pixel-aspect-ratio=1/1 \
-             ! fakesink name=sink enable-last-sample=true"
+            "videoscale ! video/x-raw,width={width},pixel-aspect-ratio=1/1 ! videoconvert \
+             ! video/x-raw,format=RGBA ! fakesink name=sink enable-last-sample=true"
         ),
         true,
     )?;
@@ -2697,6 +2986,9 @@ fn grab_frame(
         .property("audio-sink", gst::ElementFactory::make("fakesink").build()?)
         .property("video-sink", &video_sink)
         .build()?;
+    // Only the picture: no sound or subtitles to decode
+    playbin.set_property_from_str("flags", "video");
+    guard_against_broken_frames(&playbin);
 
     let result = (|| {
         let timeout = gst::ClockTime::from_seconds(5);
@@ -2704,15 +2996,22 @@ fn grab_frame(
         let (state, ..) = playbin.state(timeout);
         state?;
 
+        // The exact frame: the nearest keyframe can lie before or after
+        // the pointer, so moving along the seek bar would jump back. A
+        // thumbnail takes the nearest keyframe, which needs no decoding up to
+        // the exact frame.
+        let flags = if position.is_some() {
+            gst::SeekFlags::ACCURATE
+        } else {
+            gst::SeekFlags::KEY_UNIT | gst::SeekFlags::SNAP_NEAREST
+        };
         let position = position.or_else(|| {
             playbin
                 .query_duration::<gst::ClockTime>()
                 .map(|duration| duration / 10)
         });
         if let Some(position) = position {
-            // The exact frame: the nearest keyframe can lie before or after
-            // the pointer, so moving along the seek bar would jump back
-            playbin.seek_simple(gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE, position)?;
+            playbin.seek_simple(gst::SeekFlags::FLUSH | flags, position)?;
             let (state, ..) = playbin.state(timeout);
             state?;
         }
@@ -3192,6 +3491,30 @@ fn plain_key(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Whether a video says it should be shown turned, like phone videos; only
+/// MP4 and QuickTime files carry that
+fn is_rotated(uri: &str) -> bool {
+    use gst_pbutils::prelude::*;
+    let lower = uri.to_lowercase();
+    if ![".mp4", ".mov", ".m4v", ".3gp"].iter().any(|ext| lower.ends_with(ext)) {
+        return false;
+    }
+    let Ok(discoverer) = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(3)) else {
+        return true;
+    };
+    let Ok(info) = discoverer.discover_uri(uri) else {
+        return true;
+    };
+    let turned = |tags: Option<gst::TagList>| {
+        tags.and_then(|tags| {
+            tags.get::<gst::tags::ImageOrientation>()
+                .map(|value| value.get() != "rotate-0")
+        })
+        .unwrap_or(false)
+    };
+    turned(info.tags()) || info.video_streams().into_iter().any(|stream| turned(stream.tags()))
+}
+
 /// The lines of a SubRip file that have colours, as Pango markup by their
 /// plain text
 fn colored_lines(srt: &str) -> std::collections::HashMap<String, String> {
@@ -3327,5 +3650,6 @@ mod tests {
         assert_eq!(tags_to_markup("<i>open").as_deref(), Some("<i>open</i>"));
     }
 }
+
 
 

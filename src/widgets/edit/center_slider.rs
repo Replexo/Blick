@@ -53,6 +53,9 @@ mod imp {
         /// straighten dial; dragging turns it instead of jumping
         #[property(get, set = Self::set_dial, default = false)]
         dial: Cell<bool>,
+        /// Upright, the low end at the bottom
+        #[property(get, set = Self::set_vertical, default = false)]
+        vertical: Cell<bool>,
         drag_start: Cell<f64>,
         /// The value when a drag on the dial began
         dial_start: Cell<f64>,
@@ -95,9 +98,10 @@ mod imp {
             drag.connect_drag_begin(glib::clone!(
                 #[weak]
                 obj,
-                move |_, x, _| {
+                move |_, x, y| {
                     obj.grab_focus();
                     let imp = obj.imp();
+                    let x = imp.along(x, y);
                     imp.drag_start.set(x);
                     imp.dial_start.set(obj.value());
                     if !obj.dial() {
@@ -108,8 +112,9 @@ mod imp {
             drag.connect_drag_update(glib::clone!(
                 #[weak]
                 obj,
-                move |_, offset_x, _| {
+                move |_, offset_x, offset_y| {
                     let imp = obj.imp();
+                    let offset_x = if obj.vertical() { -offset_y } else { offset_x };
                     if obj.dial() {
                         // The ruler moves with the pointer; the whole width
                         // is one full side of the range
@@ -197,10 +202,17 @@ mod imp {
         }
 
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
+            // Upright, the long side is the height
+            let along = if self.vertical.get() {
+                gtk::Orientation::Vertical
+            } else {
+                gtk::Orientation::Horizontal
+            };
             match orientation {
-                gtk::Orientation::Horizontal => {
-                    // The width request is the size to use, not just a minimum
-                    let width = self.obj().width_request();
+                o if o == along => {
+                    // The size request is the size to use, not just a minimum
+                    let obj = self.obj();
+                    let width = if self.vertical.get() { obj.height_request() } else { obj.width_request() };
                     if width > 0 {
                         (width.min(120), width, -1, -1)
                     } else {
@@ -220,7 +232,13 @@ mod imp {
                 self.snapshot_dial(snapshot);
                 return;
             }
-            let height = obj.height() as f32;
+            // Upright: drawn lying down, turned a quarter
+            if self.vertical.get() {
+                snapshot.save();
+                snapshot.translate(&graphene::Point::new(0., obj.height() as f32));
+                snapshot.rotate(-90.);
+            }
+            let height = self.thickness();
             let (start, end) = self.track_range();
             let middle = (start + end) / 2.;
             let knob = self.knob_x();
@@ -281,16 +299,55 @@ mod imp {
 
             let knob_rect = |size: f32| pill(knob - size / 2., y - size / 2., size, size);
             fill(&knob_rect(KNOB_SIZE + 2. * HALO), &halo);
+            // Upright, it stands on a light pill over any photo: a shadow
+            // and an accent ring keep the knob in sight
+            if self.vertical.get() {
+                snapshot.append_outset_shadow(
+                    &knob_rect(KNOB_SIZE),
+                    &gdk::RGBA::new(0., 0., 0., 0.25),
+                    0.,
+                    1.,
+                    0.,
+                    3.,
+                );
+            }
             fill(&knob_rect(KNOB_SIZE), &white);
+            if self.vertical.get() {
+                snapshot.append_border(&knob_rect(KNOB_SIZE), &[2.; 4], &[accent; 4]);
+            }
 
             if obj.has_visible_focus() {
                 let ring = knob_rect(KNOB_SIZE + 2. * HALO);
                 snapshot.append_border(&ring, &[2.; 4], &[accent; 4]);
             }
+            if self.vertical.get() {
+                snapshot.restore();
+            }
         }
     }
 
     impl LpCenterSlider {
+        fn set_vertical(&self, vertical: bool) {
+            self.vertical.set(vertical);
+            self.obj().queue_resize();
+        }
+
+        /// Length of the track's side, along which the value runs
+        fn length(&self) -> f32 {
+            let obj = self.obj();
+            (if self.vertical.get() { obj.height() } else { obj.width() }) as f32
+        }
+
+        fn thickness(&self) -> f32 {
+            let obj = self.obj();
+            (if self.vertical.get() { obj.width() } else { obj.height() }) as f32
+        }
+
+        /// A point's place along the track, from the low end
+        fn along(&self, x: f64, y: f64) -> f64 {
+            if self.vertical.get() { self.length() as f64 - y } else { x }
+        }
+
         fn set_dial(&self, dial: bool) {
             self.dial.set(dial);
             self.obj().set_cursor_from_name(Some(if dial { "ew-resize" } else { "pointer" }));
@@ -356,7 +413,7 @@ mod imp {
 
         /// Horizontal range the knob centre can move in
         fn track_range(&self) -> (f32, f32) {
-            let width = self.obj().width() as f32;
+            let width = self.length();
             let inset = KNOB_SIZE / 2. + HALO;
             (inset, (width - inset).max(inset))
         }

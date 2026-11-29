@@ -78,6 +78,17 @@
   </categories>
 
   <releases>
+    <release version="1.4" date="2026-11-29">
+      <description>
+        <p>The library makes thumbnails in the background, loads them faster and keeps them much smaller, and zooming grows the thumbnails smoothly.</p>
+        <p>Videos open at once, with chapters, the next episode of a show, and clean pictures after jumping in H.265 videos.</p>
+        <p>The editor shows the photo across the whole window, with the markup options in a column at the right.</p>
+        <p>Blur hides what is in a box, softly or pixelated.</p>
+        <p>Revert to Original undoes a saved edit; keeping the originals can be turned off.</p>
+        <p>Duplicates can keep the best copy and select the rest.</p>
+        <p>iPhone Live Photos show once, and places far from towns get a name.</p>
+      </description>
+    </release>
     <release version="1.3" date="2026-11-25">
       <description>
         <p>Videos play like in GNOME's video player, with subtitles, audio tracks, speed and repeat.</p>

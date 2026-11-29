@@ -170,8 +170,8 @@ pub struct Shape {
     pub size: f64,
     /// Maps shape coordinates to original image coordinates
     pub matrix: cairo::Matrix,
-    /// Rectangles and ellipses are filled instead of outlined, and text
-    /// gets a box behind it
+    /// Rectangles and ellipses are filled instead of outlined, text gets a
+    /// box behind it, and blurs are pixelated
     pub filled: bool,
     /// Font of text
     pub font: Font,
@@ -421,31 +421,52 @@ pub fn font_size(width: u32, height: u32) -> f64 {
     (width.max(height) as f64 * 0.035).max(12.)
 }
 
-/// The blurred boxes of `shapes` with `matrix` from shape to target
-/// coordinates: left, top, right and bottom, and the blur's standard
-/// deviation in target pixels
-pub fn blur_regions(shapes: &[Shape], matrix: cairo::Matrix) -> Vec<(f64, f64, f64, f64, f64)> {
+/// A blurred part of the picture, in target coordinates
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlurArea {
+    /// Left, top, right and bottom
+    pub bounds: (f64, f64, f64, f64),
+    /// Standard deviation of the blur, in target pixels
+    pub sigma: f64,
+    /// Large squares of one colour instead of a blur
+    pub pixelate: bool,
+}
+
+impl BlurArea {
+    /// Side of the squares of a pixelated area, in target pixels
+    pub fn block(&self) -> f64 {
+        (self.sigma * 2.).max(2.)
+    }
+}
+
+/// The blurred boxes of `shapes`, with `matrix` from shape to target
+/// coordinates
+pub fn blur_regions(shapes: &[Shape], matrix: cairo::Matrix) -> Vec<BlurArea> {
     shapes
         .iter()
         .filter_map(|shape| {
+            let m = cairo::Matrix::multiply(&shape.matrix, &matrix);
+            let scale = (m.xx() * m.yy() - m.xy() * m.yx()).abs().sqrt();
+            let sigma = (shape.size * scale / 2.).max(0.5);
             let Kind::Blur { from, to } = shape.kind else {
                 return None;
             };
-            let m = cairo::Matrix::multiply(&shape.matrix, &matrix);
-            let corners = [from, (to.0, from.1), to, (from.0, to.1)].map(|(x, y)| m.transform_point(x, y));
+            let points = [from, (to.0, from.1), to, (from.0, to.1)];
+            let corners: Vec<(f64, f64)> = points.iter().map(|(x, y)| m.transform_point(*x, *y)).collect();
             let x0 = corners.iter().map(|p| p.0).fold(f64::MAX, f64::min);
             let y0 = corners.iter().map(|p| p.1).fold(f64::MAX, f64::min);
             let x1 = corners.iter().map(|p| p.0).fold(f64::MIN, f64::max);
             let y1 = corners.iter().map(|p| p.1).fold(f64::MIN, f64::max);
-            let scale = (m.xx() * m.yy() - m.xy() * m.yx()).abs().sqrt();
-            Some((x0, y0, x1, y1, (shape.size * scale / 2.).max(0.5)))
+            Some(BlurArea { bounds: (x0, y0, x1, y1), sigma, pixelate: shape.filled })
         })
         .collect()
 }
 
 /// Blurs the pixels of `image` inside the box, reading a margin around it
 /// so the edges blur into what is next to them
-fn blur_region(image: &mut RgbaImage, (x0, y0, x1, y1): (f64, f64, f64, f64), sigma: f64) {
+fn blur_region(image: &mut RgbaImage, area: &BlurArea) {
+    let (x0, y0, x1, y1) = area.bounds;
+    let sigma = area.sigma;
     let (width, height) = image.dimensions();
     let clamp_x = |x: f64| (x.max(0.) as u32).min(width);
     let clamp_y = |y: f64| (y.max(0.) as u32).min(height);
@@ -457,12 +478,50 @@ fn blur_region(image: &mut RgbaImage, (x0, y0, x1, y1): (f64, f64, f64, f64), si
     let (mx0, my0) = (clamp_x(bx0 as f64 - margin), clamp_y(by0 as f64 - margin));
     let (mx1, my1) = (clamp_x(bx1 as f64 + margin), clamp_y(by1 as f64 + margin));
     let part = image::imageops::crop_imm(image, mx0, my0, mx1 - mx0, my1 - my0).to_image();
-    let blurred = image::imageops::fast_blur(&part, sigma as f32);
+    let blurred = if area.pixelate {
+        pixelated(&part, (bx0 - mx0, by0 - my0, bx1 - mx0, by1 - my0), area.block().round() as u32)
+    } else {
+        image::imageops::fast_blur(&part, sigma as f32)
+    };
     for y in by0..by1 {
         for x in bx0..bx1 {
             image.put_pixel(x, y, *blurred.get_pixel(x - mx0, y - my0));
         }
     }
+}
+
+/// `part` with the box `(x0, y0, x1, y1)` in it made of squares of `block`
+/// pixels, each the average colour of what it covers
+fn pixelated(part: &RgbaImage, (x0, y0, x1, y1): (u32, u32, u32, u32), block: u32) -> RgbaImage {
+    let mut out = part.clone();
+    let block = block.max(1);
+    let mut by = y0;
+    while by < y1 {
+        let ey = (by + block).min(y1);
+        let mut bx = x0;
+        while bx < x1 {
+            let ex = (bx + block).min(x1);
+            let mut sum = [0u64; 4];
+            for y in by..ey {
+                for x in bx..ex {
+                    let p = part.get_pixel(x, y);
+                    for c in 0..4 {
+                        sum[c] += p[c] as u64;
+                    }
+                }
+            }
+            let n = ((ex - bx) * (ey - by)) as u64;
+            let avg = image::Rgba(sum.map(|v| (v / n) as u8));
+            for y in by..ey {
+                for x in bx..ex {
+                    out.put_pixel(x, y, avg);
+                }
+            }
+            bx = ex;
+        }
+        by = ey;
+    }
+    out
 }
 
 /// Draws `shapes` with `cr` set up in image coordinates
@@ -705,8 +764,8 @@ pub fn flatten(
     }
 
     // Blurred boxes first, so markup drawn over them stays sharp
-    for (x0, y0, x1, y1, sigma) in blur_regions(shapes, matrix) {
-        blur_region(image, (x0, y0, x1, y1), sigma);
+    for area in blur_regions(shapes, matrix) {
+        blur_region(image, &area);
     }
 
     // Area the shapes cover, to only touch those pixels
@@ -1145,3 +1204,4 @@ mod tests {
     }
 
 }
+

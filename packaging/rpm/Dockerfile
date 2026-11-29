@@ -5,7 +5,7 @@ RUN dnf install -y \
         desktop-file-utils libappstream-glib rpm-build rpmdevtools \
         glib2-devel gtk4-devel libadwaita-devel libshumate-devel libgweather4-devel \
         libseccomp-devel lcms2-devel fontconfig-devel libsoup3-devel \
-        tesseract-devel leptonica-devel \
+        tesseract-devel leptonica-devel libheif-devel \
         gstreamer1-devel gstreamer1-plugins-base-devel \
     && dnf clean all
 RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable

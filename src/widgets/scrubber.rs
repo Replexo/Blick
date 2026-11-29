@@ -31,7 +31,7 @@ use gtk::subclass::prelude::*;
 use crate::deps::*;
 
 /// The strip's width
-pub const WIDTH: i32 = 64;
+pub const WIDTH: i32 = 38;
 const PAD: f32 = 14.;
 
 /// Called with the place in the grid a click or drag points at
@@ -94,7 +94,7 @@ mod imp {
             // Each month a dot
             for month in months.iter() {
                 let y = strip_y(height, month.top / range);
-                snapshot.append_color(&faint, &graphene::Rect::new(width - 9., y, 3., 2.));
+                snapshot.append_color(&faint, &graphene::Rect::new(width - 7., y, 3., 2.));
             }
             // Each year its label, where it has room
             let label_height = widget.create_pango_layout(Some("2000")).pixel_size().1 as f32;
@@ -111,11 +111,12 @@ mod imp {
                     continue;
                 }
                 last_label = y;
-                let layout = widget.create_pango_layout(Some(&month.year.to_string()));
+                let layout = widget.create_pango_layout(None);
+                layout.set_markup(&format!("<span size=\"small\">{}</span>", month.year));
                 let (text_width, text_height) = layout.pixel_size();
                 snapshot.save();
                 snapshot.translate(&graphene::Point::new(
-                    width - 14. - text_width as f32,
+                    width - 11. - text_width as f32,
                     (y - text_height as f32 / 2.).max(0.),
                 ));
                 snapshot.append_layout(&layout, &dim);
@@ -123,7 +124,7 @@ mod imp {
             }
             // Where the grid is
             let y = strip_y(height, self.value.get() / range);
-            snapshot.append_color(&accent, &graphene::Rect::new(width - 22., y - 1., 22., 3.));
+            snapshot.append_color(&accent, &graphene::Rect::new(width - 18., y - 1., 18., 3.));
 
             // The month pointed at, left of the strip over the grid
             if let Some(y) = self.hover.get() {

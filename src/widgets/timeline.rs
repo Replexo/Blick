@@ -55,10 +55,13 @@ mod imp {
         /// The rows built, by index
         pub(super) built: RefCell<HashMap<usize, gtk::Widget>>,
         pub(super) adjustment_handler: RefCell<Option<glib::SignalHandlerId>>,
-        /// Scale drawn while the thumbnails grow or shrink
-        pub(super) zoom_scale: Cell<f64>,
         pub(super) last_width: Cell<i32>,
         pub(super) on_width: RefCell<Option<Box<dyn Fn()>>>,
+        /// While the zoom changes: where each thumbnail was, by its path,
+        /// and the zoom's ratio, so each one grows or shrinks from there
+        /// to its new place
+        pub(super) zoom_from: RefCell<Option<(HashMap<String, graphene::Rect>, f64)>>,
+        pub(super) zoom_progress: Cell<f64>,
     }
 
     impl Default for LpTimeline {
@@ -72,9 +75,10 @@ mod imp {
                 builder: Default::default(),
                 built: Default::default(),
                 adjustment_handler: Default::default(),
-                zoom_scale: Cell::new(1.),
                 last_width: Cell::new(0),
                 on_width: Default::default(),
+                zoom_from: Default::default(),
+                zoom_progress: Cell::new(1.),
             }
         }
     }
@@ -103,14 +107,68 @@ mod imp {
 
     impl WidgetImpl for LpTimeline {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
-            let scale = self.zoom_scale.get() as f32;
-            if (scale - 1.).abs() > f32::EPSILON {
-                snapshot.save();
-                snapshot.scale(scale, scale);
+            let from = self.zoom_from.borrow();
+            let Some((old, ratio)) = from.as_ref() else {
+                drop(from);
                 self.parent_snapshot(snapshot);
-                snapshot.restore();
-            } else {
-                self.parent_snapshot(snapshot);
+                return;
+            };
+            // Like the iPhone: every thumbnail moves and grows or shrinks
+            // from where it was to where it goes; titles keep their size
+            let obj = self.obj();
+            let t = self.zoom_progress.get().clamp(0., 1.) as f32;
+            let lerp = |a: f32, b: f32| a + (b - a) * t;
+            let mut child = obj.first_child();
+            while let Some(row) = child {
+                let mut tiles = Vec::new();
+                collect_tiles(&row, &mut tiles);
+                // Titles slide to their new place at their own size
+                if tiles.is_empty() {
+                    let key = row_key(&row);
+                    match (row.compute_bounds(&*obj), key.and_then(|key| old.get(&key).copied())) {
+                        (Some(to), from) => {
+                            let r = *ratio as f32;
+                            let start_y = from.map_or(to.y() / r, |from| from.y());
+                            snapshot.save();
+                            snapshot.translate(&graphene::Point::new(0., lerp(start_y, to.y()) - to.y()));
+                            obj.snapshot_child(&row, snapshot);
+                            snapshot.restore();
+                        }
+                        _ => obj.snapshot_child(&row, snapshot),
+                    }
+                }
+                for tile in tiles {
+                    let Some(to) = tile.compute_bounds(&*obj) else {
+                        continue;
+                    };
+                    let name = tile.widget_name().to_string();
+                    // One not shown before comes from where it would have
+                    // been at the old size
+                    let start = old.get(&name).copied().unwrap_or_else(|| {
+                        let r = *ratio as f32;
+                        graphene::Rect::new(to.x() / r, to.y() / r, to.width() / r, to.height() / r)
+                    });
+                    let rect = graphene::Rect::new(
+                        lerp(start.x(), to.x()),
+                        lerp(start.y(), to.y()),
+                        lerp(start.width(), to.width()),
+                        lerp(start.height(), to.height()),
+                    );
+                    // The row drawn clipped to this thumbnail, moved and
+                    // scaled from its new place to where it is on the way
+                    snapshot.save();
+                    snapshot.translate(&graphene::Point::new(rect.x(), rect.y()));
+                    snapshot.scale(
+                        rect.width() / to.width().max(1.),
+                        rect.height() / to.height().max(1.),
+                    );
+                    snapshot.translate(&graphene::Point::new(-to.x(), -to.y()));
+                    snapshot.push_clip(&to);
+                    obj.snapshot_child(&row, snapshot);
+                    snapshot.pop();
+                    snapshot.restore();
+                }
+                child = row.next_sibling();
             }
         }
 
@@ -274,15 +332,46 @@ impl LpTimeline {
     }
 
     /// Calls `f` when the width changes
+    /// Notes where each thumbnail is now, so the zoom to `ratio` times
+    /// the size moves and scales each one to its new place
+    pub fn start_zoom(&self, ratio: f64) {
+        let imp = self.imp();
+        let mut old = HashMap::new();
+        let mut child = self.first_child();
+        while let Some(row) = child {
+            let mut tiles = Vec::new();
+            collect_tiles(&row, &mut tiles);
+            if tiles.is_empty()
+                && let (Some(key), Some(bounds)) = (row_key(&row), row.compute_bounds(self))
+            {
+                old.insert(key, bounds);
+            }
+            for tile in tiles {
+                if let Some(bounds) = tile.compute_bounds(self) {
+                    old.insert(tile.widget_name().to_string(), bounds);
+                }
+            }
+            child = row.next_sibling();
+        }
+        imp.zoom_from.replace(Some((old, ratio)));
+        imp.zoom_progress.set(0.);
+        self.queue_draw();
+    }
+
+    /// How far the zoom is, from 0 to 1, where it ends
+    pub fn set_zoom_progress(&self, progress: f64) {
+        let imp = self.imp();
+        imp.zoom_progress.set(progress);
+        if progress >= 1. {
+            imp.zoom_from.replace(None);
+        }
+        self.queue_draw();
+    }
+
     pub fn connect_width_changed(&self, f: impl Fn() + 'static) {
         self.imp().on_width.replace(Some(Box::new(f)));
     }
 
-    /// Draws the rows larger or smaller, for the zoom's animation
-    pub fn set_zoom_scale(&self, scale: f64) {
-        self.imp().zoom_scale.set(scale);
-        self.queue_draw();
-    }
 
     /// Height of all rows
     pub fn total_height(&self) -> i32 {
@@ -315,4 +404,35 @@ impl LpTimeline {
     pub fn built_rows(&self) -> Vec<gtk::Widget> {
         self.imp().built.borrow().values().cloned().collect()
     }
+}
+
+/// The thumbnails inside `widget`, which the gallery marks
+fn collect_tiles(widget: &gtk::Widget, out: &mut Vec<gtk::Widget>) {
+    if widget.has_css_class("gallery-tile") {
+        out.push(widget.clone());
+        return;
+    }
+    let mut child = widget.first_child();
+    while let Some(current) = child {
+        collect_tiles(&current, out);
+        child = current.next_sibling();
+    }
+}
+
+/// A name for a row without thumbnails, such as a month title, from its text
+fn row_key(widget: &gtk::Widget) -> Option<String> {
+    fn texts(widget: &gtk::Widget, out: &mut String) {
+        if let Some(label) = widget.downcast_ref::<gtk::Label>() {
+            out.push_str(&label.label());
+            out.push('|');
+        }
+        let mut child = widget.first_child();
+        while let Some(current) = child {
+            texts(&current, out);
+            child = current.next_sibling();
+        }
+    }
+    let mut out = String::from("title:");
+    texts(widget, &mut out);
+    (out.len() > 6).then_some(out)
 }

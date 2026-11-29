@@ -817,6 +817,12 @@ mod imp {
             let obj = self.obj();
             self.save.popdown();
 
+            // Nothing changed: the photo as it is, without rendering it again
+            if !self.is_save_sensitive() {
+                obj.window_inspect(|window| window.image_window().copy_image());
+                return;
+            }
+
             let Some(_guard) = self.begin_save() else {
                 return;
             };
@@ -935,6 +941,19 @@ mod imp {
                 self.set_saving_status(None);
                 Self::remove_tmp_file(&tmp_file).await;
                 return Err(());
+            }
+
+            // The original is kept aside the first time, so the edit can be
+            // undone with Revert to Original
+            if !super::is_document_portal_path(&current_path)
+                && crate::application::LpApplication::default().settings().boolean("keep-originals")
+            {
+                let keep_path = current_path.clone();
+                if let Ok(Err(err)) =
+                    gio::spawn_blocking(move || crate::library::keep_original(&keep_path)).await
+                {
+                    tracing::warn!("Could not keep the original: {err}");
+                }
             }
 
             // The trash portal can't be used for files shared via the document portal
@@ -1241,7 +1260,8 @@ mod imp {
                 enabled && self.can_trash.get() && !obj.original_image().copy_only(),
             );
             obj.action_set_enabled("edit.save-copy", enabled);
-            obj.action_set_enabled("edit.copy", enabled && self.video.get().is_none());
+            // Without edits it copies the photo as it is
+            obj.action_set_enabled("edit.copy", !force_disabled && self.video.get().is_none());
             obj.action_set_enabled("edit.save-smaller", self.video.get().is_some());
             obj.action_set_enabled("edit.save-frame", self.video.get().is_some());
         }
@@ -1343,212 +1363,12 @@ impl LpEditWindow {
             switcher.add(copy);
         }
         switcher.set_active_name(Some("video"));
-        if let Some(video) = imp.video.get() {
-            self.add_video_play_bar(video);
-        }
         self.edit_crop().markup_tools().set_blur_available(false);
 
         // Saving goes to ffmpeg; these only make sense for videos
         imp.save_smaller.set_visible(true);
         imp.save_frame.set_visible(true);
         imp.update_save_state(false);
-    }
-
-    /// A play button and scrubber over the photo tabs of a video: playing
-    /// shows the clip with the tabs' edits, and pausing goes back to
-    /// editing the frame it stopped on
-    fn add_video_play_bar(&self, video: &crate::widgets::LpVideoEditor) {
-        use std::rc::Rc;
-        let imp = self.imp();
-        let play = gtk::Button::from_icon_name("glance-play-symbolic");
-        play.set_tooltip_text(Some(&gettext("Play")));
-        play.add_css_class("flat");
-        play.add_css_class("circular");
-        let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0., 1., 0.01);
-        scale.set_draw_value(false);
-        scale.set_width_request(130);
-        scale.set_hexpand(true);
-        let time = gtk::Label::new(Some("0:00"));
-        time.add_css_class("numeric");
-        time.add_css_class("caption");
-        time.set_width_chars(5);
-        let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        bar.add_css_class("glance-pill");
-        bar.add_css_class("video-play-pill");
-        // In the top row, between the size label and the undo pill, so it
-        // takes no room from the picture
-        bar.set_halign(gtk::Align::Center);
-        bar.set_valign(gtk::Align::Start);
-        bar.set_margin_top(12);
-        bar.set_spacing(2);
-        bar.append(&play);
-        bar.append(&scale);
-        bar.append(&time);
-        bar.set_visible(false);
-
-        let preview = gtk::Picture::new();
-        preview.set_paintable(video.preview_paintable().as_ref());
-        preview.set_content_fit(gtk::ContentFit::Contain);
-        preview.add_css_class("video-play-preview");
-        preview.set_can_target(false);
-        preview.set_visible(false);
-        imp.content_overlay.add_overlay(&preview);
-        imp.content_overlay.add_overlay(&bar);
-
-        let tick: Rc<std::cell::RefCell<Option<glib::SourceId>>> = Rc::default();
-        let settle: Rc<std::cell::RefCell<Option<glib::SourceId>>> = Rc::default();
-        let show_time = {
-            let time = time.clone();
-            move |seconds: f64| time.set_label(&crate::widgets::video_player::format_time(gst::ClockTime::from_seconds_f64(seconds.max(0.))))
-        };
-        // The frame to edit, once the player has moved there
-        let edit_frame = {
-            let settle = settle.clone();
-            let obj = self.downgrade();
-            move || {
-                if let Some(source) = settle.take() {
-                    source.remove();
-                }
-                let obj = obj.clone();
-                let settle_inner = settle.clone();
-                let source = glib::timeout_add_local_once(std::time::Duration::from_millis(250), move || {
-                    settle_inner.take();
-                    if let Some(obj) = obj.upgrade() {
-                        obj.show_trimmer_frame();
-                    }
-                });
-                settle.replace(Some(source));
-            }
-        };
-        let stop: Rc<dyn Fn()> = Rc::new({
-            let (video, play, preview, tick, edit_frame) =
-                (video.clone(), play.clone(), preview.clone(), tick.clone(), edit_frame.clone());
-            move || {
-                if let Some(source) = tick.take() {
-                    source.remove();
-                }
-                video.pause();
-                preview.set_visible(false);
-                play.set_icon_name("glance-play-symbolic");
-                play.set_tooltip_text(Some(&gettext("Play")));
-                edit_frame();
-            }
-        });
-        play.connect_clicked(glib::clone!(
-            #[weak(rename_to = obj)]
-            self,
-            #[strong]
-            video,
-            #[strong]
-            stop,
-            #[weak]
-            preview,
-            #[weak]
-            scale,
-            #[strong]
-            tick,
-            #[strong]
-            show_time,
-            move |play| {
-                if tick.borrow().is_some() {
-                    stop();
-                    return;
-                }
-                // The latest edits, then play from the scrubber's place,
-                // between the play bar and the tab's tools
-                video.set_frame_view(obj.frame_view());
-                preview.set_margin_top(52);
-                preview.set_margin_bottom(obj.edit_crop().pills_height() + 24);
-                scale.set_range(0., video.duration().max(0.01));
-                preview.set_visible(true);
-                video.set_playing(true);
-                play.set_icon_name("glance-pause-symbolic");
-                play.set_tooltip_text(Some(&gettext("Pause")));
-                let source = glib::timeout_add_local(
-                    std::time::Duration::from_millis(50),
-                    glib::clone!(
-                        #[strong]
-                        video,
-                        #[strong]
-                        stop,
-                        #[strong]
-                        show_time,
-                        #[strong(rename_to = tick_inner)]
-                        tick,
-                        #[weak]
-                        scale,
-                        #[upgrade_or]
-                        glib::ControlFlow::Break,
-                        move || {
-                            let position = video.position();
-                            scale.set_value(position);
-                            show_time(position);
-                            // It stops by itself at the end of the kept part
-                            if !video.is_playing() {
-                                // This source ends itself; it must not be
-                                // removed again
-                                tick_inner.take();
-                                glib::idle_add_local_once(glib::clone!(
-                                    #[strong]
-                                    stop,
-                                    move || stop()
-                                ));
-                                return glib::ControlFlow::Break;
-                            }
-                            glib::ControlFlow::Continue
-                        }
-                    ),
-                );
-                tick.replace(Some(source));
-            }
-        ));
-        scale.connect_change_value(glib::clone!(
-            #[strong]
-            video,
-            #[strong]
-            tick,
-            #[strong]
-            show_time,
-            #[strong]
-            edit_frame,
-            move |scale, _, value| {
-                let value = value.clamp(0., scale.adjustment().upper());
-                video.seek(value);
-                show_time(value);
-                if tick.borrow().is_none() {
-                    edit_frame();
-                }
-                glib::Propagation::Proceed
-            }
-        ));
-        // Only on the photo tabs; leaving one stops playing
-        imp.mode_switcher.connect_active_name_notify(glib::clone!(
-            #[strong]
-            video,
-            #[weak]
-            bar,
-            #[weak]
-            scale,
-            #[strong]
-            stop,
-            #[strong]
-            tick,
-            #[strong]
-            show_time,
-            move |switcher| {
-                let photo_tab = switcher.active_name().as_deref() != Some("video");
-                if tick.borrow().is_some() {
-                    stop();
-                }
-                bar.set_visible(photo_tab);
-                if photo_tab {
-                    scale.set_range(0., video.duration().max(0.01));
-                    let position = video.position();
-                    scale.set_value(position);
-                    show_time(position);
-                }
-            }
-        ));
     }
 
     /// The Video tab and the other tabs' edits, to save a video

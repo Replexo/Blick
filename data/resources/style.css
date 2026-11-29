@@ -41,7 +41,7 @@
   padding-right: 0;
 }
 
-.fullscreen revealer:not(.raised) .fullscreen-osd {
+.fullscreen revealer:not(.raised) .fullscreen-osd:not(.video-header) {
   color: rgba(255, 255, 255, 0.9);
   background-color: var(--osd-background-color);
 }
@@ -126,10 +126,18 @@ menubutton.suggested-action button {
 /* Videos play on black, in the light style too, under the bars as well */
 .video-player,
 .video-player toolbarview,
-.video-player toolbarview > .top-bar,
 .video-player toolbarview > .bottom-bar,
 .video-player imageview {
   background-color: black;
+}
+/* The header floats over the video, see-through like the controls */
+.video-player toolbarview > .top-bar {
+  background: none;
+  box-shadow: none;
+}
+/* The controls' shade lies over the video, so it stays see-through */
+.video-player.shade {
+  background-color: transparent;
 }
 
 /* Preferences: the style as small pictures of the window */

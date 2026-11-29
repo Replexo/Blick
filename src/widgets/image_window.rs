@@ -912,6 +912,12 @@ impl LpImageWindow {
         }
     }
 
+    /// The main menu button, whose menu the gallery's sidebar borrows
+    /// while the viewer shows inside the gallery
+    pub fn primary_menu_button(&self) -> gtk::MenuButton {
+        self.imp().primary_menu.get()
+    }
+
     pub fn image_view(&self) -> LpImageView {
         self.imp().image_view.clone()
     }
@@ -1125,11 +1131,13 @@ impl LpImageWindow {
                 .is_some_and(|(window, path)| window.gallery().is_favorite(&path));
         imp.favorite_button.set_visible(in_gallery && !media);
         self.update_title();
-        // An episode with one after it: a button to go on to the next
+        // An episode whose next file is the next episode of the same show:
+        // a button to go on to it; not for a show's last episode, nor an
+        // episode opened among other videos
         let next_episode = imp.image_view.current_file().and_then(|file| {
-            let path = file.path()?;
-            crate::library::episode(&path)?;
-            imp.image_view.has_next_file().then_some(())
+            let this = crate::library::episode(&file.path()?)?;
+            let next = crate::library::episode(&imp.image_view.next_file()?.path()?)?;
+            (next.show == this.show).then_some(())
         });
         imp.next_episode_button.set_visible(next_episode.is_some());
         // Later, as this also runs while the window is still being built
@@ -1183,6 +1191,13 @@ impl LpImageWindow {
                     move |_, shown| obj.fade_header(if shown { 1. } else { 0. })
                 ));
                 imp.header_video.replace(Some((video.downgrade(), handler)));
+                // In step with the player at once, not after the next move
+                if let Some(fade) = imp.header_fade.get() {
+                    fade.skip();
+                }
+                imp.headerbar
+                    .set_opacity(if video.controls_shown() { 1. } else { 0. });
+                imp.headerbar.set_can_target(video.controls_shown());
             }
         }
 

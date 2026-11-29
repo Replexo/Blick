@@ -1,39 +1,36 @@
 <p align="center">
-  <img src="data/icons/hicolor/scalable/apps/io.github.Replexo.Blick.svg" width="80" alt="Blick icon">
+  <img src="data/icons/hicolor/scalable/apps/io.github.Replexo.Blick.svg" width="80" height="80" alt="Blick icon">
 </p>
 
 <div align="center">
 
 # Blick
 
-**Image viewer, video player and photo editor for Linux**
-
-*Previously Glance*
+**Photo library, video player and photo editor for Linux**
 
 [![Latest release](https://img.shields.io/github/v/release/Replexo/Blick?label=release)](https://github.com/Replexo/Blick/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](COPYING.md)
 [![GTK 4 and libadwaita](https://img.shields.io/badge/GTK%204-libadwaita-4a86cf)](https://gtk.org)
 
-<img src="data/screenshots/promo.webp" width="800" alt="Blick marking up, adjusting and cropping a photo, then trimming a video, on Linux">
+<img src="data/screenshots/preview.webp" width="800" alt="Blick showing its photo library, map, TV shows and dark style, then editing a photo and trimming a video, on Linux">
 
 </div>
 
-Blick is a fast image viewer, video player and photo and video editor for Linux and GNOME. Open a picture, annotate it, adjust its colours, crop it, copy the text in it, and save, all in the same window. Videos play in the same window and can be trimmed, muted, rotated and saved smaller. It is a fork of [Loupe](https://gitlab.gnome.org/GNOME/loupe), the GNOME image viewer, so browsing stays fast, sandboxed and touch-friendly.
-
-Blick was called **Glance** up to version 1.2. Installing Blick replaces Glance: the files Glance opened open in Blick, and the Flatpak takes Glance's settings along.
+Blick is a photo library, video player and photo and video editor for Linux and GNOME. Browse all your photos and videos by year and month, on a map or in albums, watch your films and shows, and annotate, adjust, crop and trim them, all in one window. It is a fork of [Loupe](https://gitlab.gnome.org/GNOME/loupe), the GNOME image viewer, so browsing stays fast, sandboxed and touch-friendly.
 
 Blick runs on any Linux desktop and comes as a Flatpak, an AppImage, and packages for Debian and Ubuntu, Fedora and Arch Linux.
 
 ## Features
 
-- **Viewer:** everything from Loupe, plus a floating strip of the photos in the folder.
-- **Video player:** subtitles, audio tracks, speed, repeat and resume, in the style of GNOME's video player.
-- **Video editing:** frame-accurate trimming, mute, rotate and smaller copies, plus Crop, Adjust and Markup.
-- **Markup:** brush, highlighter, shapes, arrows and text, in any colour, all editable later.
-- **Adjust:** brightness, contrast, highlights, shadows and saturation.
-- **Crop:** aspect ratios, rotate, flip, resize, straighten and perspective.
-- **Live text:** select and copy text from any image or paused video, offline with Tesseract.
-- **Undo and redo** across every edit, and **Save a Copy** or **Replace Original**.
+- **Photo library:** every photo and video by year, month or day, with albums, favourites, On This Day, screenshots, duplicates and a recycle bin.
+- **Map and places:** photos on a world map and grouped by the town they were taken in.
+- **Phones and cameras:** import new photos from a connected phone, camera or memory card.
+- **Films and TV shows:** your own local video files, shown with posters, seasons and episodes; resume where you stopped, and the next episode plays on its own.
+- **Video player:** subtitles, audio tracks, chapters, speed and repeat, in the style of GNOME's video player.
+- **Photo editor:** markup with shapes, arrows, text, blur and pixelate; brightness, contrast, highlights, shadows and saturation; crop, straighten and perspective.
+- **Video editor:** frame-accurate trimming, mute, rotate and smaller copies, plus Crop, Adjust and Markup.
+- **Revert to Original:** undo a saved edit later, with undo and redo across every change.
+- **Live text:** select and copy text from any image or paused video, offline.
 - **Translated** into Spanish, German, French, Brazilian Portuguese, Russian, Polish and Turkish.
 
 <p align="center">
@@ -46,19 +43,15 @@ Download the file for your system from the [latest release](https://github.com/R
 
 | System | File | Install |
 |---|---|---|
-| Any Linux (Flatpak) | [`Blick-1.3-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.3-x86_64.flatpak) | `flatpak install --user Blick-1.3-x86_64.flatpak` |
-| Any Linux (AppImage) | [`Blick-1.3-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.3-x86_64.AppImage) | `chmod +x Blick-1.3-x86_64.AppImage`, then run it |
-| Ubuntu 25.10 and newer | [`blick_1.3_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.3_amd64.deb) | `sudo apt install ./blick_1.3_amd64.deb` |
-| Fedora 43 and newer | [`blick-1.3-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.3-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.3-1.fc43.x86_64.rpm` |
-| Arch Linux | [`blick-1.3-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.3-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.3-1-x86_64.pkg.tar.zst` |
+| Any Linux (Flatpak) | [`Blick-1.4-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.4-x86_64.flatpak) | `flatpak install --user Blick-1.4-x86_64.flatpak` |
+| Any Linux (AppImage) | [`Blick-1.4-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.4-x86_64.AppImage) | `chmod +x Blick-1.4-x86_64.AppImage`, then run it |
+| Ubuntu 25.10 and newer | [`blick_1.4_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.4_amd64.deb) | `sudo apt install ./blick_1.4_amd64.deb` |
+| Fedora 43 and newer | [`blick-1.4-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.4-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.4-1.fc43.x86_64.rpm` |
+| Arch Linux | [`blick-1.4-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.4-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.4-1-x86_64.pkg.tar.zst` |
 
 The Flatpak uses the GNOME 51 runtime, which Flatpak downloads from [Flathub](https://flathub.org/setup) if you don't have it yet. Blick is coming to Flathub itself soon, with automatic updates. You can check your download against `SHA256SUMS` on the release page.
 
 To build it yourself instead, see [Build from source](#build-from-source).
-
-### Coming from Glance
-
-Install Blick, start it once, and it takes over the files Glance opened. Remove Glance afterwards, for example with `flatpak uninstall io.github.Replexo.Glance` or your package manager.
 
 ## Keyboard shortcuts
 
@@ -84,7 +77,7 @@ All shortcuts are listed under **Keyboard Shortcuts** in the main menu.
 
 ## Build from source
 
-You need GTK 4.20, libadwaita 1.8, libgweather 4, libseccomp, the glycin loaders, Tesseract 5 with Leptonica, and Rust 1.93 or newer.
+You need GTK 4.20, libadwaita 1.8, libgweather 4, libseccomp, libheif 1.17, the glycin loaders, Tesseract 5 with Leptonica, and Rust 1.93 or newer.
 
 ```sh
 meson setup builddir
@@ -107,7 +100,7 @@ meson setup builddir -Dprofile=dev -Dapp_id_suffix=.Devel
 
 ### Privacy and network access
 
-Blick only goes online to check GitHub for updates. Your photos and videos never leave your computer, and there are no accounts or analytics. To keep the Flatpak offline, run `flatpak override --user --unshare=network io.github.Replexo.Blick`. Once Blick is on Flathub, which handles updates itself, the update check and the network access will be removed.
+Your photos and videos never leave your computer, and there are no accounts or analytics. Blick goes online only to check GitHub for updates, to load map tiles from OpenStreetMap, and to look up posters and episode names, sending only a film's or show's name; Preferences → Privacy turns the lookups off. To keep the Flatpak offline, run `flatpak override --user --unshare=network io.github.Replexo.Blick`. Once Blick is on Flathub, which handles updates itself, the update check and the network access will be removed.
 
 ## Contributing
 

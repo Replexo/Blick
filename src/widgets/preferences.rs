@@ -148,7 +148,7 @@ fn general_page(dialog: &adw::PreferencesDialog) -> adw::PreferencesPage {
     let default = adw::PreferencesGroup::new();
     default.set_title(&gettext("Default App"));
     let row = adw::ActionRow::new();
-    row.set_title(&gettext("Default Image Viewer"));
+    row.set_title(&gettext("Default Photo Viewer and Video Player"));
     row.set_subtitle(&gettext("Open photos and videos from Files in Blick"));
     let make = gtk::Button::with_label(&gettext("Make Default"));
     make.set_valign(gtk::Align::Center);
@@ -311,10 +311,32 @@ fn privacy_page(dialog: &adw::PreferencesDialog) -> adw::PreferencesPage {
 
     let storage = adw::PreferencesGroup::new();
     storage.set_title(&gettext("Storage"));
+    // An edit that hides something, saved over the photo, leaves the hidden
+    // part in the kept original; this turns keeping them off
+    let keep = adw::SwitchRow::new();
+    keep.set_title(&gettext("Keep Originals of Edited Photos"));
+    keep.set_subtitle(&gettext(
+        "Lets Revert to Original undo an edit. The originals stay on this computer, so a blurred face is still in them",
+    ));
+    LpApplication::default()
+        .settings()
+        .bind("keep-originals", &keep, "active")
+        .build();
+    storage.add(&keep);
     let cache = glib::user_cache_dir().join("blick");
-    for (title, dirs) in [
-        (gettext("Thumbnails"), vec![cache.join("thumbnails"), cache.join("frames")]),
-        (gettext("Posters and Episode Names"), vec![cache.join("posters-2"), cache.join("media-info")]),
+    let remade = gettext("They are made again when needed, which takes a moment the next time.");
+    for (title, dirs, body) in [
+        (gettext("Thumbnails"), vec![cache.join("thumbnails"), cache.join("frames")], remade.clone()),
+        (
+            gettext("Posters and Episode Names"),
+            vec![cache.join("posters-2"), cache.join("media-info")],
+            remade,
+        ),
+        (
+            gettext("Originals of Edited Photos"),
+            vec![crate::library::originals_dir()],
+            gettext("Edited photos can no longer be reverted to the original."),
+        ),
     ] {
         let row = adw::ActionRow::new();
         row.set_title(&title);
@@ -333,7 +355,7 @@ fn privacy_page(dialog: &adw::PreferencesDialog) -> adw::PreferencesPage {
             move |clear| {
                 let confirm = adw::AlertDialog::new(
                     Some(&gettext_f("Clear {}?", [title.clone()])),
-                    Some(&gettext("They are made again when needed, which takes a moment the next time.")),
+                    Some(&body),
                 );
                 confirm.add_response("cancel", &gettext("_Cancel"));
                 confirm.add_response("clear", &gettext("_Clear"));

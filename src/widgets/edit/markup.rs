@@ -348,9 +348,15 @@ mod imp {
         #[template_child]
         pub(super) size_label: TemplateChild<gtk::Label>,
         #[template_child]
+        pub(super) size_unit: TemplateChild<gtk::Label>,
+        #[template_child]
         pub(super) fill_sep: TemplateChild<gtk::Widget>,
         #[template_child]
         pub(super) fill_row: TemplateChild<gtk::Widget>,
+        #[template_child]
+        pub(super) blur_sep: TemplateChild<gtk::Widget>,
+        #[template_child]
+        pub(super) blur_row: TemplateChild<gtk::Widget>,
         #[template_child]
         pub(super) fill_outline_icon: TemplateChild<gtk::DrawingArea>,
         #[template_child]
@@ -695,6 +701,13 @@ mod imp {
             };
             let size = size.round().max(1.) as i64;
             self.size_label.set_label(&size.to_string());
+            // What the number is, under it
+            self.size_unit.set_label(&match tool {
+                Tool::Text => gettext("px"),
+                Tool::Blur => gettext("blur"),
+                Tool::Eraser => gettext("size"),
+                _ => gettext("width"),
+            });
 
             let font = font_label(self.font.borrow().as_str());
             let (name, label) = match tool {
@@ -921,6 +934,8 @@ impl LpEditMarkup {
         imp.preview_stack.set_visible_child_name(page);
         imp.fill_sep.set_visible(shape);
         imp.fill_row.set_visible(shape);
+        imp.blur_sep.set_visible(tool == Tool::Blur);
+        imp.blur_row.set_visible(tool == Tool::Blur);
         imp.fill_outline_icon.queue_draw();
         imp.fill_filled_icon.queue_draw();
         imp.font_sep.set_visible(text);
@@ -977,24 +992,17 @@ impl LpEditMarkup {
         imp.update_options();
     }
 
-    /// Height of the bar with the options row, whether that is shown or not.
-    /// The picture is fitted above it, so it does not jump when the row
-    /// shows or hides.
+    /// Height of the tools bar; the options stand at the right instead
     pub fn reserved_height(&self, for_size: i32) -> i32 {
-        let imp = self.imp();
-        let (_, natural, _, _) = self.measure(gtk::Orientation::Vertical, for_size);
-        if imp.slot.is_visible() {
-            return natural;
-        }
-        // The pills of a hidden slot are not measured with it
-        let slot = imp
-            .pages()
-            .iter()
-            .map(|page| page.measure(gtk::Orientation::Vertical, -1).1)
-            .max()
-            .unwrap_or(0);
-        natural + 10 + slot
+        self.measure(gtk::Orientation::Vertical, for_size).1
     }
+
+    /// The column of options and colours, which the crop page stands at
+    /// the right edge of the picture
+    pub fn side_panel(&self) -> gtk::Widget {
+        self.imp().slot.get().upcast()
+    }
+
 
     /// Closes the colours or the options pill, whichever is shown, and
     /// moves the focus to its chip. Returns whether one was shown.

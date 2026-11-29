@@ -54,6 +54,11 @@
         <attribute name="action">win.save-frame</attribute>
         <attribute name="hidden-when">action-disabled</attribute>
       </item>
+      <item>
+        <attribute name="label" translatable="yes">_Revert to Original</attribute>
+        <attribute name="action">win.revert-original</attribute>
+        <attribute name="hidden-when">action-disabled</attribute>
+      </item>
     </section>
     <section>
       <attribute name="label" translatable="yes">Rotate</attribute>
@@ -71,14 +76,6 @@
         <attribute name="action">win.set-background</attribute>
       </item>
       <item>
-        <attribute name="label" translatable="yes">_Make Default Image Viewer</attribute>
-        <attribute name="action">app.make-default</attribute>
-      </item>
-      <item>
-        <attribute name="label" translatable="yes">Make Default _Video Player</attribute>
-        <attribute name="action">app.make-default-video</attribute>
-      </item>
-      <item>
         <attribute name="label" translatable="yes">_Delete</attribute>
         <attribute name="action">win.trash</attribute>
       </item>
@@ -87,10 +84,6 @@
       <item>
         <attribute name="label" translatable="yes">_Preferences</attribute>
         <attribute name="action">app.preferences</attribute>
-      </item>
-      <item>
-        <attribute name="label" translatable="yes">_Help</attribute>
-        <attribute name="action">app.help</attribute>
       </item>
       <item>
         <attribute name="label" translatable="yes">_Keyboard Shortcuts</attribute>

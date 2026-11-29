@@ -50,6 +50,8 @@ pub struct Item {
     pub size: Option<(u32, u32)>,
     /// Length of a video, in seconds
     pub duration: Option<u32>,
+    /// An iPhone Live Photo, whose video is a .MOV next to it
+    pub live: bool,
 }
 
 /// The folders the library is made of
@@ -110,7 +112,10 @@ pub fn cached() -> Vec<Item> {
             let path = PathBuf::from(parts.next()?);
             let modified = parts.next()?.parse().ok()?;
             let date = parts.next()?.parse().ok()?;
-            let video = parts.next()? == "1";
+            // 2 marks a Live Photo's still
+            let kind = parts.next()?;
+            let video = kind == "1";
+            let live = kind == "2";
             let size = match (parts.next(), parts.next()) {
                 (Some(width), Some(height)) => width.parse().ok().zip(height.parse().ok()),
                 _ => None,
@@ -121,7 +126,7 @@ pub fn cached() -> Vec<Item> {
                 (Some(lat), Some(lon)) => lat.parse().ok().zip(lon.parse().ok()),
                 _ => None,
             };
-            Some(Item { path, date, video, location, modified, size, duration })
+            Some(Item { path, date, video, location, modified, size, duration, live })
         })
         .collect()
 }
@@ -149,7 +154,7 @@ fn save(items: &[Item]) {
             "{path}\t{}\t{}\t{}\t{width}\t{height}\t{}{location}",
             item.modified,
             item.date,
-            u8::from(item.video),
+            if item.video { 1 } else if item.live { 2 } else { 0 },
             item.duration.unwrap_or(0)
         );
     }
@@ -252,12 +257,90 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 modified,
                 size,
                 duration,
+                live: false,
             });
         }
+    }
+    // An iPhone Live Photo's video sits next to it as a .MOV with the
+    // same name; the photo plays it, so it does not show twice
+    let movs: std::collections::HashSet<PathBuf> = items
+        .iter()
+        .filter(|item| item.video && is_mov(&item.path))
+        .map(|item| item.path.with_extension(""))
+        .collect();
+    let mut stills = std::collections::HashSet::new();
+    for item in &mut items {
+        item.live = !item.video && is_live_still(&item.path) && movs.contains(&item.path.with_extension(""));
+        if item.live {
+            stills.insert(item.path.with_extension(""));
+        }
+    }
+    if !stills.is_empty() {
+        items.retain(|item| !(item.video && is_mov(&item.path) && stills.contains(&item.path.with_extension(""))));
     }
     // Newest first
     items.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.path.cmp(&a.path)));
     items
+}
+
+fn lower_extension(path: &Path) -> String {
+    path.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default()
+}
+
+fn is_mov(path: &Path) -> bool {
+    lower_extension(path) == "mov"
+}
+
+/// A photo type a Live Photo's still comes in
+fn is_live_still(path: &Path) -> bool {
+    matches!(lower_extension(path).as_str(), "heic" | "heif" | "jpg" | "jpeg")
+}
+
+/// Where the originals of edited photos are kept, so an edit can be
+/// undone later, as Apple Photos' Revert to Original does
+pub fn originals_dir() -> PathBuf {
+    glib::user_data_dir().join("blick").join("originals")
+}
+
+/// The kept original of the photo at `path`, if it was edited
+pub fn kept_original(path: &Path) -> Option<PathBuf> {
+    let kept = original_slot(path)?;
+    kept.is_file().then_some(kept)
+}
+
+fn original_slot(path: &Path) -> Option<PathBuf> {
+    let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let hash = glib::compute_checksum_for_string(glib::ChecksumType::Sha1, real.to_string_lossy().as_ref())?;
+    let extension = lower_extension(&real);
+    Some(originals_dir().join(if extension.is_empty() { hash.to_string() } else { format!("{hash}.{extension}") }))
+}
+
+/// Copies the photo at `path` aside before its first edit is saved over
+/// it; later edits keep the first original
+pub fn keep_original(path: &Path) -> std::io::Result<()> {
+    let slot = original_slot(path).ok_or_else(|| std::io::Error::other("no name for the original"))?;
+    if slot.is_file() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(originals_dir())?;
+    let partial = slot.with_extension("part");
+    std::fs::copy(path, &partial)?;
+    std::fs::rename(&partial, &slot)
+}
+
+/// Forgets the kept original of `path`
+pub fn forget_original(path: &Path) {
+    if let Some(slot) = original_slot(path) {
+        let _ = std::fs::remove_file(slot);
+    }
+}
+
+/// The .MOV of an iPhone Live Photo, next to the photo
+pub fn live_photo_video(path: &Path) -> Option<PathBuf> {
+    if !is_live_still(path) {
+        return None;
+    }
+    ["MOV", "mov"].into_iter().map(|extension| path.with_extension(extension)).find(|x| x.is_file())
 }
 
 fn marked_path(name: &str) -> PathBuf {
@@ -368,6 +451,8 @@ pub fn albums() -> Vec<PathBuf> {
         // Home folders count only when they hold photos or videos
         .filter(|path| path.parent() != Some(home.as_path()) || holds_media(path))
         .filter(|path| !roots().contains(path))
+        // Pictures holds the albums; it is not one itself
+        .filter(|path| !parents.contains(path))
         .collect();
     albums.dedup();
     albums.sort_by_key(|path| path.file_name().map(|name| name.to_string_lossy().to_lowercase()));
@@ -557,6 +642,7 @@ pub fn trashed() -> Vec<Trashed> {
                     modified: deleted,
                     size: None,
                     duration: None,
+                    live: false,
                 },
                 original,
                 info,
@@ -570,6 +656,9 @@ pub fn trashed() -> Vec<Trashed> {
 /// Whether the photo at `path` carries a short video, as Google's and
 /// Samsung's motion photos do
 pub fn is_motion_photo(path: &Path) -> bool {
+    if live_photo_video(path).is_some() {
+        return true;
+    }
     let extension = path
         .extension()
         .map(|x| x.to_string_lossy().to_lowercase())
@@ -590,6 +679,9 @@ pub fn is_motion_photo(path: &Path) -> bool {
 
 /// The video inside a motion photo, written to the cache
 pub fn motion_video(path: &Path) -> Option<PathBuf> {
+    if let Some(video) = live_photo_video(path) {
+        return Some(video);
+    }
     let bytes = std::fs::read(path).ok()?;
     // The MP4 follows the JPEG and starts with its "ftyp" box
     let start = bytes
@@ -607,7 +699,7 @@ pub fn motion_video(path: &Path) -> Option<PathBuf> {
 
 /// The town a place belongs to, with its country, from GeoNames' towns of
 /// more than 15 000 people: the largest within 25 km, so a district counts
-/// as its city, else the nearest within 50 km
+/// as its city, else the nearest within 50 km, else within 150 km
 pub fn place_name((lat, lon): (f64, f64)) -> Option<String> {
     static PLACES: std::sync::OnceLock<Vec<(String, f32, f32, u32)>> = std::sync::OnceLock::new();
     let places = PLACES.get_or_init(|| {
@@ -635,17 +727,20 @@ pub fn place_name((lat, lon): (f64, f64)) -> Option<String> {
     // Distances in km
     let near: Vec<(&String, f32, u32)> = places
         .iter()
-        .filter(|(_, plat, _, _)| (plat - lat).abs() < 0.5)
+        .filter(|(_, plat, _, _)| (plat - lat).abs() < 1.5)
         .map(|(name, plat, plon, people)| {
             let dx = (plon - lon) * scale;
             let dy = plat - lat;
             (name, (dx * dx + dy * dy).sqrt() * 111., *people)
         })
-        .filter(|(_, km, _)| *km < 50.)
+        .filter(|(_, km, _)| *km < 150.)
         .collect();
+    // A village or an island far from any town goes with the nearest town
+    // within 150 km rather than showing as numbers
     near.iter()
         .filter(|(_, km, _)| *km < 25.)
         .max_by_key(|(_, _, people)| *people)
+        .or_else(|| near.iter().filter(|(_, km, _)| *km < 50.).min_by(|a, b| a.1.total_cmp(&b.1)))
         .or_else(|| near.iter().min_by(|a, b| a.1.total_cmp(&b.1)))
         .map(|(name, _, _)| (*name).clone())
 }
@@ -782,7 +877,7 @@ pub fn embedded_cover(video: &Path) -> Option<Vec<u8>> {
 }
 
 /// Videos this long are films, not clips
-const MOVIE_SECONDS: u32 = 40 * 60;
+pub const MOVIE_SECONDS: u32 = 40 * 60;
 
 /// Whether `item` is a film: a long video that is not an episode
 pub fn is_movie(item: &Item) -> bool {
@@ -898,9 +993,13 @@ pub fn is_kind(item: &Item, kind: Kind) -> bool {
         Kind::Animated => extension == "gif",
         Kind::Raw => extension == "dng",
         // Google and Samsung name them so
+        // or keep an iPhone Live Photo's video next to it
         Kind::MotionPhoto => {
             !item.video
-                && (name.starts_with("mvimg_") || name.contains(".mp.") || name.ends_with("_mp.jpg"))
+                && (name.starts_with("mvimg_")
+                    || name.contains(".mp.")
+                    || name.ends_with("_mp.jpg")
+                    || item.live)
         }
     }
 }

@@ -185,6 +185,13 @@ mod imp {
         /// The grid, or a photo or video opened from it
         pub(super) pages: gtk::Stack,
         pub(super) viewer: adw::Bin,
+        /// The sidebar's own menu, for the grid
+        pub(super) grid_menu: RefCell<Option<gio::Menu>>,
+        /// The viewer whose menu the sidebar shows while it is open here,
+        /// so there is one menu instead of two
+        pub(super) borrowed_menu: RefCell<Option<(crate::widgets::LpImageWindow, gtk::Popover)>>,
+        /// Opens the viewer's menu from the sidebar, in place of `menu_button`
+        pub(super) viewer_menu_button: gtk::Button,
         pub(super) sidebar: gtk::ListBox,
         pub(super) sources: RefCell<Vec<Source>>,
         /// Group headings of the sidebar, by row: a line, and a title for
@@ -201,7 +208,6 @@ mod imp {
         pub(super) rows: RefCell<Rc<Vec<Row>>>,
         pub(super) list: RefCell<Option<LpTimeline>>,
         pub(super) scrubber: LpScrubber,
-        pub(super) scrubber_hide: RefCell<Option<glib::SourceId>>,
 
         pub(super) albums: gtk::FlowBox,
         pub(super) title_stack: gtk::Stack,
@@ -209,6 +215,10 @@ mod imp {
         pub(super) zoom_box: gtk::Box,
         pub(super) new_album_button: gtk::Button,
         pub(super) import_button: gtk::Button,
+        /// On the Duplicates page: selects every copy but the best
+        pub(super) select_copies_button: gtk::Button,
+        /// Bumped by each scan, so only the newest idle thumbnail run goes on
+        pub(super) warm_generation: Cell<u32>,
         pub(super) add_photos_button: gtk::Button,
         pub(super) search_bar: gtk::SearchBar,
         pub(super) search: gtk::SearchEntry,
@@ -269,6 +279,8 @@ mod imp {
         /// Episode names from the internet, by show
         pub(super) episode_names: RefCell<HashMap<String, HashMap<(u32, u32), String>>>,
         pub(super) volumes: RefCell<Option<gio::VolumeMonitor>>,
+        /// iPhones whose whole storage was asked to be opened, for DCIM
+        pub(super) afc_opened: RefCell<HashSet<String>>,
 
         pub(super) open: RefCell<Option<OpenCallback>>,
     }
@@ -294,6 +306,10 @@ mod imp {
             self.archived.replace(library::marked("archive"));
             self.hidden.replace(library::marked("hidden"));
             self.build();
+            // Ready to play a video soon after the gallery shows
+            glib::timeout_add_local_once(std::time::Duration::from_secs(2), || {
+                crate::widgets::video_player::warm_up();
+            });
         }
     }
 
@@ -318,7 +334,13 @@ mod imp {
                     if source == Some(Source::More) {
                         let open = settings().boolean("sidebar-more-open");
                         let _ = settings().set_boolean("sidebar-more-open", !open);
+                        let index = row.index();
                         imp.fill_sidebar();
+                        // The rows are new: focus stays on More, so the keys
+                        // go on into the group
+                        if let Some(row) = imp.sidebar.row_at_index(index) {
+                            row.grab_focus();
+                        }
                         return;
                     }
                     if let Some(source) = source {
@@ -343,6 +365,11 @@ mod imp {
                 obj,
                 move |sidebar, row| {
                     let imp = obj.imp();
+                    // Moving with the keys moves the highlight too; it goes
+                    // back to the shown entry when focus leaves
+                    if sidebar.state_flags().contains(gtk::StateFlags::FOCUS_WITHIN) {
+                        return;
+                    }
                     let current = imp.source.borrow().clone();
                     let index = imp.sources.borrow().iter().position(|source| Some(source) == current.as_ref());
                     if let Some(index) = index
@@ -353,6 +380,20 @@ mod imp {
                     }
                 }
             ));
+            let focus = gtk::EventControllerFocus::new();
+            focus.connect_leave(glib::clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    let imp = obj.imp();
+                    let current = imp.source.borrow().clone();
+                    let index = imp.sources.borrow().iter().position(|source| Some(source) == current.as_ref());
+                    if let Some(row) = index.and_then(|index| imp.sidebar.row_at_index(index as i32)) {
+                        imp.sidebar.select_row(Some(&row));
+                    }
+                }
+            ));
+            self.sidebar.add_controller(focus);
             // An album dropped on the sidebar is pinned there
             let drop = gtk::DropTarget::new(String::static_type(), gdk::DragAction::COPY);
             drop.connect_drop(glib::clone!(
@@ -468,8 +509,30 @@ mod imp {
             let sidebar_header = adw::HeaderBar::new();
             sidebar_header.pack_start(&self.search_button);
             sidebar_header.pack_end(&self.menu_button);
-            // No name between search and the menu: the page names itself
-            sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("", "")));
+            sidebar_header.pack_end(&self.viewer_menu_button);
+            self.viewer_menu_button.set_icon_name("glance-more-symbolic");
+            self.viewer_menu_button.set_tooltip_text(Some(&gettext("Main Menu")));
+            self.viewer_menu_button.set_visible(false);
+            self.viewer_menu_button.connect_clicked(glib::clone!(
+                #[weak]
+                obj,
+                move |button| {
+                    let imp = obj.imp();
+                    let borrowed = imp.borrowed_menu.borrow().clone();
+                    if let Some((viewer, popover)) = borrowed
+                        && let Some(bounds) = button.compute_bounds(&viewer)
+                    {
+                        popover.set_pointing_to(Some(&gdk::Rectangle::new(
+                            bounds.x() as i32,
+                            bounds.y() as i32,
+                            bounds.width() as i32,
+                            bounds.height() as i32,
+                        )));
+                        popover.popup();
+                    }
+                }
+            ));
+            sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Blick", "")));
             let sidebar_view = adw::ToolbarView::new();
             sidebar_view.add_top_bar(&sidebar_header);
             sidebar_view.set_content(Some(&sidebar_scroll));
@@ -538,7 +601,13 @@ mod imp {
             let menu_button = &self.menu_button;
             menu_button.set_icon_name("glance-more-symbolic");
             menu_button.set_menu_model(Some(&menu));
+            self.grid_menu.replace(Some(menu));
             menu_button.set_primary(true);
+            self.pages.connect_visible_child_name_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().sync_menu()
+            ));
             menu_button.set_tooltip_text(Some(&gettext("Main Menu")));
 
             let sidebar_toggle = gtk::ToggleButton::new();
@@ -654,6 +723,15 @@ mod imp {
                 content
             }));
             self.import_button.set_action_name(Some("gallery.import"));
+            self.select_copies_button.set_label(&gettext("Select Extra Copies"));
+            self.select_copies_button
+                .set_tooltip_text(Some(&gettext("Keeps the best copy of each and selects the rest")));
+            self.select_copies_button.set_visible(false);
+            self.select_copies_button.connect_clicked(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().select_extra_copies()
+            ));
             self.import_button.add_css_class("suggested-action");
             self.import_button.set_visible(false);
 
@@ -727,6 +805,7 @@ mod imp {
 
             header.pack_end(&self.new_album_button);
             header.pack_end(&self.import_button);
+            header.pack_end(&self.select_copies_button);
             self.add_photos_button.set_icon_name("glance-add-symbolic");
             self.add_photos_button.set_tooltip_text(Some(&gettext("Add Photos")));
             self.add_photos_button.set_action_name(Some("gallery.add-to-album"));
@@ -778,7 +857,6 @@ mod imp {
                 obj,
                 move |_| {
                     obj.imp().update_scrubber_view();
-                    obj.imp().peek_scrubber();
                     obj.imp().wake_scroll_waiters();
                 }
             ));
@@ -792,28 +870,16 @@ mod imp {
                 all_scroll,
                 move |place| all_scroll.vadjustment().set_value(place)
             ));
-            // The scrubber floats over the grid's edge and shows while
-            // scrolling or when the pointer comes near it
+            // The scrubber in its own column beside the grid, as in Verso,
+            // so it never covers the photos. The grid runs under the whole header and keeps a margin
+            // for the scrubber, so the header's edge spans the window
+            // minus most of the grid's own edge margin, so the years sit close
+            timeline.set_margin_end(scrubber::WIDTH - 8);
             let all = gtk::Overlay::new();
             all.set_child(Some(&all_scroll));
             self.scrubber.add_css_class("gallery-scrubber");
-            self.scrubber.set_margin_top(6);
-            self.scrubber.set_margin_bottom(6);
-            self.scrubber.set_margin_end(4);
-            self.scrubber.set_can_target(false);
+            self.scrubber.set_halign(gtk::Align::End);
             all.add_overlay(&self.scrubber);
-            let near = gtk::EventControllerMotion::new();
-            near.connect_motion(glib::clone!(
-                #[weak]
-                obj,
-                move |controller, x, _| {
-                    let width = controller.widget().map_or(0, |widget| widget.width());
-                    if x > f64::from(width - scrubber::WIDTH - 16) {
-                        obj.imp().peek_scrubber();
-                    }
-                }
-            ));
-            all.add_controller(near);
 
             let empty = adw::StatusPage::new();
             empty.set_icon_name(Some("glance-library-symbolic"));
@@ -1241,31 +1307,22 @@ mod imp {
                     Some(Row::Tiles(items)) => items.first().map(|item| item.path.clone()),
                     _ => None,
                 });
-            // A short growing or shrinking, then the new layout
+            // Each thumbnail moves and grows or shrinks from where it was to
+            // its place in the new layout, like the iPhone; text keeps its size
             let ratio = TILE_SIZES[zoom] as f64 / TILE_SIZES[old] as f64;
+            list.start_zoom(ratio);
+            self.columns.set(0);
+            self.relayout();
+            if let Some(top) = &top {
+                self.scroll_to_row(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| &item.path == top)));
+            }
             let target = adw::CallbackAnimationTarget::new(glib::clone!(
                 #[weak]
                 list,
-                move |value| list.set_zoom_scale(value)
+                move |value| list.set_zoom_progress(value)
             ));
-            let animation = adw::TimedAnimation::new(&list, 1., ratio, 160, target);
+            let animation = adw::TimedAnimation::new(&list, 0., 1., 280, target);
             animation.set_easing(adw::Easing::EaseOutCubic);
-            let obj = self.obj();
-            animation.connect_done(glib::clone!(
-                #[weak]
-                obj,
-                #[weak]
-                list,
-                move |_| {
-                    let imp = obj.imp();
-                    imp.columns.set(0);
-                    imp.relayout();
-                    list.set_zoom_scale(1.);
-                    if let Some(top) = &top {
-                        imp.scroll_to_row(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| &item.path == top)));
-                    }
-                }
-            ));
             animation.play();
         }
 
@@ -1301,7 +1358,12 @@ mod imp {
                     Source::More => false,
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
                     Source::Favorites => favorites.contains(&item.path) && !hidden.contains(&item.path),
-                    Source::Library => show_videos || !item.video,
+                    // Films and episodes have pages of their own
+                    Source::Library => {
+                        (show_videos || !item.video)
+                            && !library::is_movie(item)
+                            && library::episode(&item.path).is_none()
+                    }
                     Source::Albums => true,
                     Source::Videos => {
                         item.video && !library::is_movie(item) && library::episode(&item.path).is_none()
@@ -1355,7 +1417,18 @@ mod imp {
             let source = self.source.borrow().clone().unwrap_or(Source::Library);
             self.new_album_button.set_visible(source == Source::Albums);
             self.import_button.set_visible(matches!(source, Source::Device(_)));
+            self.select_copies_button.set_visible(
+                source == Source::Duplicates && !self.duplicates.borrow().is_empty(),
+            );
             self.add_photos_button.set_visible(matches!(source, Source::Album(_)));
+            // A phone or camera still being read keeps its spinner, so it
+            // never looks empty for the minute that can take
+            if let Source::Device(root) = &source
+                && !self.device_items.borrow().contains_key(root)
+            {
+                self.stack.set_visible_child_name("loading");
+                return;
+            }
             if matches!(source, Source::Movies | Source::Shows) {
                 self.fill_posters();
             } else if matches!(source, Source::Show(_)) {
@@ -1526,7 +1599,20 @@ mod imp {
                 Source::More => gettext("More"),
                 Source::Map => gettext("Map"),
                 Source::Places | Source::Area { .. } => gettext("Places"),
-                Source::Album(dir) | Source::Device(dir) => file_name(dir),
+                Source::Album(dir) => file_name(dir),
+                // The device's own name, like "iPhone", not its address
+                Source::Device(dir) => self
+                    .volumes
+                    .borrow()
+                    .as_ref()
+                    .and_then(|volumes| {
+                        volumes
+                            .mounts()
+                            .into_iter()
+                            .find(|mount| mount.root().path().is_some_and(|root| dir.starts_with(root)))
+                            .map(|mount| mount.name().to_string())
+                    })
+                    .unwrap_or_else(|| file_name(dir)),
             }
         }
 
@@ -2128,39 +2214,6 @@ mod imp {
             self.update_scrubber_view();
         }
 
-        /// Shows the scrubber for a moment; it stays while pointed at
-        fn peek_scrubber(&self) {
-            if !self.scrubber.is_visible() {
-                return;
-            }
-            self.scrubber.add_css_class("shown");
-            self.scrubber.set_can_target(true);
-            if let Some(source) = self.scrubber_hide.take() {
-                source.remove();
-            }
-            let obj = self.obj();
-            let source = glib::timeout_add_local(
-                std::time::Duration::from_millis(1500),
-                glib::clone!(
-                    #[weak]
-                    obj,
-                    #[upgrade_or]
-                    glib::ControlFlow::Break,
-                    move || {
-                        let imp = obj.imp();
-                        if imp.scrubber.is_pointed() {
-                            return glib::ControlFlow::Continue;
-                        }
-                        imp.scrubber_hide.take();
-                        imp.scrubber.remove_css_class("shown");
-                        imp.scrubber.set_can_target(false);
-                        glib::ControlFlow::Break
-                    }
-                ),
-            );
-            self.scrubber_hide.replace(Some(source));
-        }
-
         fn update_scrubber_view(&self) {
             if let Some(adjustment) = self.list.borrow().as_ref().and_then(|list| list.vadjustment()) {
                 self.scrubber.set_view(adjustment.value(), adjustment.page_size());
@@ -2224,7 +2277,37 @@ mod imp {
             let first_device = sources.len();
             let mut device_icons = HashMap::new();
             if let Some(volumes) = self.volumes.borrow().as_ref() {
-                for mount in volumes.mounts() {
+                let mounts = volumes.mounts();
+                // iPhones: GNOME opens only an app's documents over AFC, and
+                // the camera view often lists nothing; the photos are in
+                // DCIM of the whole storage, which is opened here
+                let afc_host = |mount: &gio::Mount| {
+                    let root = mount.root();
+                    (root.uri_scheme().as_deref() == Some("afc")).then(|| {
+                        let uri = root.uri().to_string();
+                        uri["afc://".len()..].split('/').next().unwrap_or_default().to_owned()
+                    })
+                };
+                let mut iphones = HashSet::new();
+                for mount in &mounts {
+                    let Some(host) = afc_host(mount) else { continue };
+                    let id = host.split(':').next().unwrap_or_default().to_owned();
+                    if host.contains(':') {
+                        if self.afc_opened.borrow_mut().insert(id.clone())
+                            && !mounts.iter().any(|other| afc_host(other).as_deref() == Some(id.as_str()))
+                        {
+                            gio::File::for_uri(&format!("afc://{id}/")).mount_enclosing_volume(
+                                gio::MountMountFlags::NONE,
+                                None::<&gio::MountOperation>,
+                                None::<&gio::Cancellable>,
+                                |_| {},
+                            );
+                        }
+                    } else if mount.root().path().is_some_and(|path| path.join("DCIM").is_dir()) {
+                        iphones.insert(id.replace('-', ""));
+                    }
+                }
+                for mount in mounts {
                     if mount.is_shadowed() || !(mount.can_unmount() || mount.can_eject()) {
                         continue;
                     }
@@ -2233,9 +2316,27 @@ mod imp {
                         continue;
                     };
                     let scheme = root.uri_scheme().unwrap_or_default();
+                    if scheme == "afc" {
+                        // Only the whole storage, shown as its photos
+                        let dcim = path.join("DCIM");
+                        if afc_host(&mount).is_some_and(|host| host.contains(':')) || !dcim.is_dir() {
+                            continue;
+                        }
+                        device_icons.insert(dcim.clone(), ("glance-phone-symbolic", mount.name().to_string()));
+                        sources.push(Source::Device(dcim));
+                        continue;
+                    }
+                    // The empty camera view of an iPhone shown above
+                    let uri = root.uri().to_string();
+                    if scheme == "gphoto2" && iphones.iter().any(|id| uri.contains(id.as_str())) {
+                        continue;
+                    }
                     let icon = match scheme.as_str() {
                         "gphoto2" => "glance-camera-symbolic",
-                        "mtp" | "afc" => "glance-phone-symbolic",
+                        "mtp" => "glance-phone-symbolic",
+                        // A phone mounted by other tools, such as ifuse,
+                        // goes by its name
+                        _ if mount.name().to_lowercase().contains("phone") => "glance-phone-symbolic",
                         _ if mount.can_eject() => "glance-usb-symbolic",
                         _ => "glance-storage-symbolic",
                     };
@@ -2512,6 +2613,45 @@ mod imp {
             }));
             self.restoring_view.set(false);
             self.refresh();
+        }
+
+        /// The viewer's menu opens from the sidebar while a photo or video
+        /// shows here, so there is one menu; it stays the viewer's, whose
+        /// actions its items use
+        pub(super) fn sync_menu(&self) {
+            let viewer = (self.pages.visible_child_name().as_deref() == Some("viewer"))
+                .then(|| self.viewer.child().and_downcast::<crate::widgets::LpImageWindow>())
+                .flatten();
+            if let Some(viewer) = viewer {
+                if self.borrowed_menu.borrow().as_ref().is_some_and(|(v, _)| v == &viewer) {
+                    return;
+                }
+                self.give_back_menu();
+                let button = viewer.primary_menu_button();
+                if let Some(popover) = button.popover() {
+                    button.set_popover(None::<&gtk::Popover>);
+                    button.set_visible(false);
+                    popover.set_parent(&viewer);
+                    self.borrowed_menu.replace(Some((viewer, popover)));
+                    self.menu_button.set_visible(false);
+                    self.viewer_menu_button.set_visible(true);
+                }
+            } else {
+                self.give_back_menu();
+            }
+        }
+
+        fn give_back_menu(&self) {
+            let Some((viewer, popover)) = self.borrowed_menu.take() else {
+                return;
+            };
+            popover.popdown();
+            popover.unparent();
+            let button = viewer.primary_menu_button();
+            button.set_popover(Some(&popover));
+            button.set_visible(true);
+            self.viewer_menu_button.set_visible(false);
+            self.menu_button.set_visible(true);
         }
 
         /// The year and month cards, when those views show, once per refresh
@@ -2881,6 +3021,45 @@ mod imp {
             }
         }
 
+        /// Selects all copies but the best of each group of duplicates,
+        /// as Apple Photos' Merge keeps the best one; the Trash button then
+        /// moves them to Recently Deleted, where they can be restored
+        pub(super) fn select_extra_copies(&self) {
+            let extra: HashSet<PathBuf> = self
+                .duplicates
+                .borrow()
+                .iter()
+                .flat_map(|group| {
+                    let best = best_copy(group);
+                    group.iter().filter(move |item| item.path != best).map(|item| item.path.clone())
+                })
+                .collect();
+            if extra.is_empty() {
+                return;
+            }
+            if !self.select_button.is_active() {
+                self.select_button.set_active(true);
+            }
+            if let Some(list) = self.list.borrow().as_ref() {
+                for_each_tile(list.upcast_ref(), &mut |tile| {
+                    if extra.contains(Path::new(tile.widget_name().as_str())) {
+                        tile.add_css_class("selected");
+                    }
+                });
+            }
+            let bytes: u64 = extra
+                .iter()
+                .filter_map(|path| std::fs::metadata(path).ok())
+                .map(|metadata| metadata.len())
+                .sum();
+            self.selection.borrow_mut().extend(extra);
+            self.update_selection_title();
+            self.toast(&gettext_f(
+                "Moving these to the trash frees {}",
+                [glib::format_size(bytes).to_string()],
+            ));
+        }
+
         /// Selects everything shown
         pub(super) fn select_all(&self) {
             if !self.select_button.is_active() {
@@ -3154,6 +3333,8 @@ mod imp {
                         for trashed in imp.trash.borrow().iter().filter(|x| selected.contains(&x.item.path)) {
                             if std::fs::remove_file(&trashed.item.path).is_ok() {
                                 let _ = std::fs::remove_file(&trashed.info);
+                                // Gone for good: its kept original goes too
+                                library::forget_original(&trashed.original);
                             }
                         }
                         imp.leave_selection();
@@ -3946,6 +4127,25 @@ mod imp {
             let layer = shumate::MarkerLayer::new(&viewport);
             map.add_overlay_layer(&layer);
             viewport.set_zoom_level(3.);
+            // Never zoomed out past one world: below the zoom where the
+            // world covers the map, it shows several times over
+            map.add_tick_callback(|map, _| {
+                if let Some(viewport) = map.viewport() {
+                    let tile = map
+                        .map_source()
+                        .map_or(256., |source| source.tile_size() as f64)
+                        .max(1.);
+                    let side = map.width().max(map.height()).max(1) as f64;
+                    let min = (side / tile).log2().ceil().max(0.) as u32;
+                    if viewport.min_zoom_level() != min {
+                        viewport.set_min_zoom_level(min);
+                        if viewport.zoom_level() < min as f64 {
+                            viewport.set_zoom_level(min as f64);
+                        }
+                    }
+                }
+                glib::ControlFlow::Continue
+            });
             // Nearby photos join up as the map zooms out
             viewport.connect_zoom_level_notify(glib::clone!(
                 #[weak]
@@ -4611,6 +4811,20 @@ fn find_duplicates(items: &[Item]) -> Vec<Vec<Item>> {
     groups
 }
 
+/// The copy to keep: the most pixels, then the largest file, then the
+/// oldest, which is most likely the original
+fn best_copy(group: &[Item]) -> PathBuf {
+    group
+        .iter()
+        .max_by_key(|item| {
+            let pixels = item.size.map_or(0, |(w, h)| w as u64 * h as u64);
+            let bytes = std::fs::metadata(&item.path).map_or(0, |m| m.len());
+            (pixels, bytes, std::cmp::Reverse(item.modified))
+        })
+        .map(|item| item.path.clone())
+        .unwrap_or_default()
+}
+
 /// Checksum of the file at `path`, read a piece at a time
 fn file_checksum(path: &Path) -> Option<String> {
     use std::io::Read;
@@ -4635,7 +4849,8 @@ fn thumbnail_print(path: &Path) -> Option<u64> {
     let candidates = [
         cache_file(&cache.join("thumbnails").join("large"), &uri),
         cache_file(&cache.join("thumbnails").join("normal"), &uri),
-        cache_file(&cache.join("blick").join("thumbnails"), &uri),
+        own_thumbnail(&uri, false),
+        own_thumbnail(&uri, true),
     ];
     let texture = candidates
         .iter()
@@ -4997,12 +5212,19 @@ impl LpGallery {
         let mut known = imp.items.borrow().as_ref().clone();
         if known.is_empty() {
             imp.stack.set_visible_child_name("loading");
+            let start = std::time::Instant::now();
             known = library::cached();
+            let read = start.elapsed();
             if !known.is_empty() {
                 imp.items.replace(Rc::new(known.clone()));
                 imp.fill_sidebar();
                 imp.refresh();
             }
+            tracing::debug!(
+                "Cached library: {} items read in {read:?}, shown in {:?}",
+                known.len(),
+                start.elapsed()
+            );
         }
         glib::spawn_future_local(glib::clone!(
             #[weak(rename_to = obj)]
@@ -5023,9 +5245,75 @@ impl LpGallery {
                 } else if imp.items.borrow().is_empty() {
                     imp.refresh();
                 }
+                obj.warm_thumbnails();
             }
         ));
     }
+
+    /// Makes the thumbnails the library lacks while the app is idle, one at
+    /// a time and only while no thumbnail is wanted on screen, so later
+    /// scrolling finds them ready
+    fn warm_thumbnails(&self) {
+        let imp = self.imp();
+        let generation = imp.warm_generation.get().wrapping_add(1);
+        imp.warm_generation.set(generation);
+        let paths: Vec<(PathBuf, bool)> =
+            imp.items.borrow().iter().map(|item| (item.path.clone(), item.video)).collect();
+        let obj = self.downgrade();
+        glib::spawn_future_local(async move {
+            let current = || obj.upgrade().is_some_and(|obj| obj.imp().warm_generation.get() == generation);
+            glib::timeout_future_seconds(5).await;
+            for chunk in paths.chunks(256) {
+                let chunk = chunk.to_vec();
+                let missing = gio::spawn_blocking(move || {
+                    chunk
+                        .into_iter()
+                        .filter(|(path, video)| !has_saved_thumbnail(path, *video))
+                        .map(|(path, _)| path)
+                        .collect::<Vec<_>>()
+                })
+                .await
+                .unwrap_or_default();
+                for path in missing {
+                    // Waits while thumbnails for the screen are loading
+                    loop {
+                        if !current() {
+                            return;
+                        }
+                        let thumbnails = Thumbnails::shared();
+                        if thumbnails.running.get() == 0 && thumbnails.waiting.borrow().is_empty() {
+                            break;
+                        }
+                        glib::timeout_future(std::time::Duration::from_millis(500)).await;
+                    }
+                    let _ = load(path).await;
+                    // A pause, so the app stays quick to respond
+                    glib::timeout_future(std::time::Duration::from_millis(30)).await;
+                }
+                if !current() {
+                    return;
+                }
+            }
+        });
+    }
+}
+
+/// Whether a thumbnail of `path` newer than the file is saved, in Blick's
+/// cache or for photos in the system's
+fn has_saved_thumbnail(path: &Path, video: bool) -> bool {
+    let uri = gio::File::for_path(path).uri().to_string();
+    let Some(modified) = std::fs::metadata(path).and_then(|m| m.modified()).ok() else {
+        return true;
+    };
+    let mut candidates = vec![own_thumbnail(&uri, false), own_thumbnail(&uri, true)];
+    if !video {
+        let cache = glib::user_cache_dir().join("thumbnails");
+        candidates.push(cache_file(&cache.join("large"), &uri));
+        candidates.push(cache_file(&cache.join("normal"), &uri));
+    }
+    candidates.iter().any(|candidate| {
+        std::fs::metadata(candidate).and_then(|m| m.modified()).is_ok_and(|saved| saved >= modified)
+    })
 }
 
 /// Thumbnails from the system's thumbnail cache, else made and kept in
@@ -5038,10 +5326,19 @@ pub struct Thumbnails {
     pending: RefCell<HashMap<PathBuf, Vec<async_channel::Sender<Option<gdk::Texture>>>>>,
     running: Cell<usize>,
     waiting: RefCell<Vec<async_channel::Sender<()>>>,
+    /// Bytes of pixels the thumbnails in memory hold
+    memory_bytes: Cell<usize>,
 }
 
-/// Thumbnails kept in memory: about 100 MB at 256 pixels
-const MEMORY_LIMIT: usize = 400;
+/// Bytes of thumbnails kept in memory: about 250 photos
+const MEMORY_LIMIT: usize = 48 * 1024 * 1024;
+/// Longest side of a thumbnail
+const THUMB_SIZE: i32 = 256;
+
+/// Bytes of pixels `texture` holds in memory
+fn texture_bytes(texture: &gdk::Texture) -> usize {
+    texture.width() as usize * texture.height() as usize * 4
+}
 
 impl Thumbnails {
     /// The one loader the gallery and the folder strip share, so they load
@@ -5053,9 +5350,30 @@ impl Thumbnails {
         SHARED.with(Rc::clone)
     }
 
+    /// The thumbnail of `path` if it is in memory, else Blick's saved one;
+    /// a small file, read at once
+    pub fn cached(&self, path: &Path) -> Option<gdk::Texture> {
+        if let Some(texture) = self.memory.borrow().get(path) {
+            return Some(texture.clone());
+        }
+        let uri = gio::File::for_path(path).uri().to_string();
+        let modified = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+        [own_thumbnail(&uri, false), own_thumbnail(&uri, true)]
+            .into_iter()
+            .find_map(|candidate| {
+                let saved = std::fs::metadata(&candidate).and_then(|m| m.modified()).ok()?;
+                if modified.is_some_and(|modified| saved < modified) {
+                    return None;
+                }
+                gdk::Texture::from_filename(&candidate).ok()
+            })
+    }
+
     /// Drops the thumbnail of `path`, after it changed
     fn forget(&self, path: &Path) {
-        self.memory.borrow_mut().shift_remove(path);
+        if let Some(texture) = self.memory.borrow_mut().shift_remove(path) {
+            self.memory_bytes.set(self.memory_bytes.get().saturating_sub(texture_bytes(&texture)));
+        }
     }
 
     /// The thumbnail of `path`, waited for in turn
@@ -5127,10 +5445,16 @@ impl Thumbnails {
         };
         let mut memory = self.memory.borrow_mut();
         // The least recently used go first
-        while memory.len() >= MEMORY_LIMIT {
-            memory.shift_remove_index(0);
+        let mut bytes = self.memory_bytes.get() + texture_bytes(&texture);
+        while bytes > MEMORY_LIMIT
+            && let Some((_, old)) = memory.shift_remove_index(0)
+        {
+            bytes = bytes.saturating_sub(texture_bytes(&old));
         }
-        memory.insert(path.to_path_buf(), texture.clone());
+        if let Some(old) = memory.insert(path.to_path_buf(), texture.clone()) {
+            bytes = bytes.saturating_sub(texture_bytes(&old));
+        }
+        self.memory_bytes.set(bytes);
         Fetch::Done(Some(texture))
     }
 }
@@ -5277,7 +5601,7 @@ fn brightness(texture: &gdk::Texture) -> f64 {
 async fn glycin_thumbnail(file: gio::File) -> Option<gdk::Texture> {
     let mut image = glycin::Loader::new(file).load().await.ok()?;
     image
-        .specific_frame(glycin::FrameRequest::new().scale(256, 256))
+        .specific_frame(glycin::FrameRequest::new().scale(THUMB_SIZE as u32, THUMB_SIZE as u32))
         .await
         .ok()
         .map(|frame| frame.texture())
@@ -5288,8 +5612,23 @@ async fn glycin_thumbnail(file: gio::File) -> Option<gdk::Texture> {
 /// read, and needs a fraction of the memory
 async fn quick_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
     let (bytes, width, height, stride, alpha) = gio::spawn_blocking(move || {
-        let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&path, 256, 256, true).ok()?;
-        let pixbuf = pixbuf.apply_embedded_orientation().unwrap_or(pixbuf);
+        let heif = path.extension().is_some_and(|x| x.eq_ignore_ascii_case("heic") || x.eq_ignore_ascii_case("heif"));
+        let small = if heif { heif_thumbnail(&path) } else { small_jpeg(&path) };
+        let pixbuf = match small {
+            Some(pixbuf) => {
+                let scale = (f64::from(THUMB_SIZE) / f64::from(pixbuf.width().max(pixbuf.height()))).min(1.);
+                let w = ((f64::from(pixbuf.width()) * scale).round() as i32).max(1);
+                let h = ((f64::from(pixbuf.height()) * scale).round() as i32).max(1);
+                pixbuf.scale_simple(w, h, gtk::gdk_pixbuf::InterpType::Bilinear)?
+            }
+            // A HEIC photo without a small copy is left to glycin
+            None if heif => return None,
+            None => {
+                let pixbuf =
+                    gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&path, THUMB_SIZE, THUMB_SIZE, true).ok()?;
+                pixbuf.apply_embedded_orientation().unwrap_or(pixbuf)
+            }
+        };
         Some((
             pixbuf.read_pixel_bytes(),
             pixbuf.width(),
@@ -5309,23 +5648,157 @@ async fn quick_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
     Some(gdk::MemoryTexture::new(width, height, format, &bytes, stride).upcast())
 }
 
+/// A JPEG read by zune-jpeg, many times faster than through glycin, and
+/// averaged down to between one and two times a thumbnail's size, turned upright
+fn small_jpeg(path: &Path) -> Option<gtk::gdk_pixbuf::Pixbuf> {
+    if !path
+        .extension()
+        .is_some_and(|x| x.eq_ignore_ascii_case("jpg") || x.eq_ignore_ascii_case("jpeg"))
+    {
+        return None;
+    }
+    // A full photo takes tens of megabytes while it is read, so at most two
+    // at a time
+    static READING: (std::sync::Mutex<usize>, std::sync::Condvar) =
+        (std::sync::Mutex::new(0), std::sync::Condvar::new());
+    struct Turn;
+    impl Drop for Turn {
+        fn drop(&mut self) {
+            *READING.0.lock().unwrap() -= 1;
+            READING.1.notify_one();
+        }
+    }
+    let _turn = {
+        let mut reading = READING
+            .1
+            .wait_while(READING.0.lock().unwrap(), |reading| *reading >= 2)
+            .unwrap();
+        *reading += 1;
+        Turn
+    };
+    let data = std::fs::read(path).ok()?;
+    let options = zune_core::options::DecoderOptions::default()
+        .jpeg_set_out_colorspace(zune_core::colorspace::ColorSpace::RGB);
+    let mut decoder = zune_jpeg::JpegDecoder::new_with_options(zune_core::bytestream::ZCursor::new(&data), options);
+    let pixels = decoder.decode().ok()?;
+    let (width, height) = decoder.dimensions()?;
+    if pixels.len() < width * height * 3 {
+        return None;
+    }
+    // Each block of step × step pixels becomes one
+    let mut step = 1;
+    while width.max(height) / (step * 2) >= THUMB_SIZE as usize {
+        step *= 2;
+    }
+    let (w, h) = (width / step, height / step);
+    let mut small = vec![0_u8; w * h * 3];
+    let mut sums = vec![0_u32; w * 3];
+    for y in 0..h {
+        sums.fill(0);
+        for row in y * step..(y + 1) * step {
+            let line = &pixels[row * width * 3..][..w * step * 3];
+            for (x, block) in line.chunks_exact(step * 3).enumerate() {
+                for pixel in block.chunks_exact(3) {
+                    sums[x * 3] += u32::from(pixel[0]);
+                    sums[x * 3 + 1] += u32::from(pixel[1]);
+                    sums[x * 3 + 2] += u32::from(pixel[2]);
+                }
+            }
+        }
+        let count = (step * step) as u32;
+        for (out, sum) in small[y * w * 3..][..w * 3].iter_mut().zip(&sums) {
+            *out = (sum / count) as u8;
+        }
+    }
+    drop(pixels);
+    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_bytes(
+        &glib::Bytes::from_owned(small),
+        gtk::gdk_pixbuf::Colorspace::Rgb,
+        false,
+        8,
+        w as i32,
+        h as i32,
+        w as i32 * 3,
+    );
+    if let Some(orientation) = decoder.exif().and_then(|exif| exif_orientation(exif)) {
+        pixbuf.set_option("orientation", &orientation.to_string());
+    }
+    Some(pixbuf.apply_embedded_orientation().unwrap_or(pixbuf))
+}
+
+/// The small copy that phones and cameras keep inside a HEIC photo, read
+/// with libheif: a fraction of the time of reading the whole photo. None
+/// when there is none, or it is too small for a sharp thumbnail.
+fn heif_thumbnail(path: &Path) -> Option<gtk::gdk_pixbuf::Pixbuf> {
+    use libheif_rs::{ColorSpace, HeifContext, LibHeif, RgbChroma};
+    static LIBHEIF: std::sync::LazyLock<LibHeif> = std::sync::LazyLock::new(LibHeif::new);
+    let context = HeifContext::read_from_file(path.to_str()?).ok()?;
+    let primary = context.primary_image_handle().ok()?;
+    let mut ids = vec![0; primary.number_of_thumbnails()];
+    let count = primary.thumbnail_ids(&mut ids);
+    let thumbnail = ids[..count]
+        .iter()
+        .filter_map(|id| primary.thumbnail(*id).ok())
+        .filter(|handle| handle.width().max(handle.height()) >= 200)
+        .max_by_key(|handle| handle.width() * handle.height())?;
+    // Turned as the photo is, by the rotation the file gives
+    let image = LIBHEIF
+        .decode(&thumbnail, ColorSpace::Rgb(RgbChroma::Rgb), None)
+        .ok()?;
+    let plane = image.planes().interleaved?;
+    let (width, height) = (plane.width as usize, plane.height as usize);
+    let rgb: Vec<u8> = (0..height)
+        .flat_map(|y| plane.data[y * plane.stride..][..width * 3].iter().copied())
+        .collect();
+    Some(gtk::gdk_pixbuf::Pixbuf::from_bytes(
+        &glib::Bytes::from_owned(rgb),
+        gtk::gdk_pixbuf::Colorspace::Rgb,
+        false,
+        8,
+        width as i32,
+        height as i32,
+        width as i32 * 3,
+    ))
+}
+
+/// The orientation tag of EXIF data, 1 to 8
+fn exif_orientation(data: &[u8]) -> Option<u16> {
+    let data = data.strip_prefix(b"Exif\0\0").unwrap_or(data);
+    let little = match data.get(0..2)? {
+        b"II" => true,
+        b"MM" => false,
+        _ => return None,
+    };
+    let u16_at = |i: usize| -> Option<u16> {
+        let b: [u8; 2] = data.get(i..i + 2)?.try_into().ok()?;
+        Some(if little { u16::from_le_bytes(b) } else { u16::from_be_bytes(b) })
+    };
+    let u32_at = |i: usize| -> Option<u32> {
+        let b: [u8; 4] = data.get(i..i + 4)?.try_into().ok()?;
+        Some(if little { u32::from_le_bytes(b) } else { u32::from_be_bytes(b) })
+    };
+    let ifd = u32_at(4)? as usize;
+    let count = usize::from(u16_at(ifd)?);
+    (0..count).find_map(|n| {
+        let entry = ifd + 2 + n * 12;
+        (u16_at(entry)? == 0x112).then(|| u16_at(entry + 8)).flatten()
+    })
+    .filter(|orientation| (1..=8).contains(orientation))
+}
+
 /// A thumbnail of `path`, from a cache when it is newer than the file
 async fn load(path: PathBuf) -> Option<gdk::Texture> {
     let file = gio::File::for_path(&path);
     let uri = file.uri().to_string();
     let cache = glib::user_cache_dir();
-    let own = cache_file(&cache.join("blick").join("thumbnails"), &uri);
+    let own_png = own_thumbnail(&uri, true);
+    let mut candidates = vec![own_thumbnail(&uri, false), own_png.clone()];
     // GNOME's thumbnails of videos have film-strip edges drawn on, so videos
     // use Blick's own frames only
-    let candidates = if crate::widgets::image_page::is_video(&file) {
-        vec![own.clone()]
-    } else {
-        vec![
-            cache_file(&cache.join("thumbnails").join("large"), &uri),
-            cache_file(&cache.join("thumbnails").join("normal"), &uri),
-            own.clone(),
-        ]
-    };
+    if !crate::widgets::image_page::is_video(&file) {
+        candidates.insert(0, cache_file(&cache.join("thumbnails").join("large"), &uri));
+        candidates.insert(1, cache_file(&cache.join("thumbnails").join("normal"), &uri));
+    }
     let source = path.clone();
     let found = gio::spawn_blocking(move || {
         let modified = std::fs::metadata(&source).and_then(|m| m.modified()).ok();
@@ -5334,14 +5807,18 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
             if modified.is_some_and(|modified| cached < modified) {
                 return None;
             }
-            gdk::Texture::from_filename(&candidate).ok()
+            gdk::Texture::from_filename(&candidate).ok().map(|texture| (candidate, texture))
         })
     })
     .await
     .ok()
     .flatten();
-    if found.is_some() {
-        return found;
+    if let Some((candidate, texture)) = found {
+        // Older versions kept PNGs, and photos glycin read at full size
+        if candidate == own_png {
+            return Some(shrink_and_save(texture, uri, true).await);
+        }
+        return Some(texture);
     }
 
     let extension = path
@@ -5350,7 +5827,7 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
         .unwrap_or_default();
     let texture = if crate::widgets::image_page::is_video(&file) {
         crate::widgets::video_player::video_frame(&file, None, 256).await.ok()?
-    } else if matches!(extension.as_str(), "jpg" | "jpeg" | "png") {
+    } else if matches!(extension.as_str(), "jpg" | "jpeg" | "png" | "heic" | "heif") {
         match quick_thumbnail(path.clone()).await {
             Some(texture) => texture,
             None => glycin_thumbnail(file).await?,
@@ -5358,14 +5835,80 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     } else {
         glycin_thumbnail(file).await?
     };
-    let saved = texture.clone();
-    gio::spawn_blocking(move || {
-        if let Some(dir) = own.parent() {
-            let _ = std::fs::create_dir_all(dir);
+    Some(shrink_and_save(texture, uri, false).await)
+}
+
+/// Blick's own cached thumbnail of `uri`: a JPEG, or a PNG when it has
+/// see-through parts
+fn own_thumbnail(uri: &str, png: bool) -> PathBuf {
+    let path = cache_file(&glib::user_cache_dir().join("blick").join("thumbnails"), uri);
+    if png { path } else { path.with_extension("jpg") }
+}
+
+/// `texture` made no larger than a thumbnail, as glycin may read a photo at
+/// full size, and kept in Blick's cache: as a JPEG, a fraction of the size
+/// of a PNG, unless it has see-through parts. `from_png` is set for a PNG
+/// already in the cache, which is replaced only when that saves space.
+async fn shrink_and_save(texture: gdk::Texture, uri: String, from_png: bool) -> gdk::Texture {
+    let (width, height) = (texture.width(), texture.height());
+    let mut downloader = gdk::TextureDownloader::new(&texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (bytes, stride) = downloader.download_bytes();
+    let jpeg = own_thumbnail(&uri, false);
+    let png = own_thumbnail(&uri, true);
+    let small = gio::spawn_blocking(move || {
+        use gtk::gdk_pixbuf::{Colorspace, InterpType, Pixbuf};
+        let alpha = bytes
+            .chunks(stride)
+            .any(|row| row[..width as usize * 4].chunks_exact(4).any(|pixel| pixel[3] < 255));
+        let pixbuf = Pixbuf::from_bytes(&bytes, Colorspace::Rgb, true, 8, width, height, stride as i32);
+        let scale = (f64::from(THUMB_SIZE) / f64::from(width.max(height))).min(1.);
+        let shrunk = scale < 1.;
+        let pixbuf = if shrunk {
+            let w = ((f64::from(width) * scale).round() as i32).max(1);
+            let h = ((f64::from(height) * scale).round() as i32).max(1);
+            pixbuf.scale_simple(w, h, InterpType::Bilinear)?
+        } else {
+            pixbuf
+        };
+        if !(from_png && alpha && !shrunk) {
+            if let Some(dir) = jpeg.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let saved = if alpha {
+                pixbuf.savev(&png, "png", &[])
+            } else {
+                // gdk-pixbuf saves a JPEG with an alpha channel in grey
+                let (w, h, stride) = (pixbuf.width() as usize, pixbuf.height() as usize, pixbuf.rowstride() as usize);
+                let bytes = pixbuf.read_pixel_bytes();
+                let rgb: Vec<u8> = (0..h)
+                    .flat_map(|y| bytes[y * stride..][..w * 4].chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]))
+                    .collect();
+                Pixbuf::from_bytes(&glib::Bytes::from_owned(rgb), Colorspace::Rgb, false, 8, w as i32, h as i32, w as i32 * 3)
+                    .savev(&jpeg, "jpeg", &[("quality", "85")])
+            };
+            if saved.is_ok() && !alpha {
+                let _ = std::fs::remove_file(&png);
+            }
         }
-        let _ = saved.save_to_png(&own);
-    });
-    Some(texture)
+        shrunk.then(|| {
+            (
+                pixbuf.read_pixel_bytes(),
+                pixbuf.width(),
+                pixbuf.height(),
+                pixbuf.rowstride() as usize,
+            )
+        })
+    })
+    .await
+    .ok()
+    .flatten();
+    match small {
+        Some((bytes, width, height, stride)) => {
+            gdk::MemoryTexture::new(width, height, gdk::MemoryFormat::R8g8b8a8, &bytes, stride).upcast()
+        }
+        None => texture,
+    }
 }
 
 /// Fades `widget` in over `duration` milliseconds, as a picture that has
@@ -5398,3 +5941,4 @@ fn card_flow() -> gtk::FlowBox {
     setup_card_flow(&flow);
     flow
 }
+

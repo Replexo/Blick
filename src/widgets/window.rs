@@ -105,6 +105,16 @@ mod imp {
                 window.save_frame().await;
             });
             klass.install_action("win.play-motion", None, |window, _, _| window.play_motion());
+            // The gallery's menu reaches these here; the viewer has its own
+            klass.install_action("win.open", None, |window, _, _| {
+                let _ = window.image_window().activate_action("win.open", None);
+            });
+            klass.install_action("win.about", None, |window, _, _| {
+                let _ = window.image_window().activate_action("win.about", None);
+            });
+            klass.install_action_async("win.revert-original", None, |window, _, _| async move {
+                window.revert_original().await;
+            });
             klass.install_action("win.next-episode", None, |window, _, _| {
                 window.image_view().navigate(crate::util::Direction::Forward, true);
             });
@@ -428,6 +438,46 @@ impl LpWindow {
                 .and_then(|file| file.path())
                 .is_some_and(|path| crate::library::is_motion_photo(&path));
         self.action_set_enabled("win.play-motion", motion);
+        let edited = !video
+            && self
+                .image_view()
+                .current_file()
+                .and_then(|file| file.path())
+                .is_some_and(|path| crate::library::kept_original(&path).is_some());
+        self.action_set_enabled("win.revert-original", edited);
+    }
+
+    /// Puts back the photo as it was before it was first edited; the
+    /// edited one goes to the trash
+    async fn revert_original(&self) {
+        let Some(file) = self.image_view().current_file() else {
+            return;
+        };
+        let Some(path) = file.path() else {
+            return;
+        };
+        let Some(kept) = crate::library::kept_original(&path) else {
+            return;
+        };
+        let target = std::fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
+        // In the trash, the edited version can still be restored
+        let _ = gio::File::for_path(&target).trash_future(glib::Priority::DEFAULT).await;
+        let restored = gio::spawn_blocking(move || -> std::io::Result<()> {
+            if std::fs::rename(&kept, &target).is_err() {
+                std::fs::copy(&kept, &target)?;
+                std::fs::remove_file(&kept)?;
+            }
+            Ok(())
+        })
+        .await;
+        if matches!(restored, Ok(Ok(()))) {
+            crate::library::forget_original(&path);
+            self.show_toast(&gettext("Reverted to the original"), adw::ToastPriority::Normal);
+            self.show_specific_image(file);
+        } else {
+            self.show_toast(&gettext("Could not revert to the original"), adw::ToastPriority::Normal);
+        }
+        self.update_media_actions();
     }
 
     /// Saves the video's current frame as a PNG next to it

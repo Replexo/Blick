@@ -206,11 +206,60 @@
   }
 }
 
-/* Play bar over a video's photo tabs, and the clip it plays */
-.glance-editor .video-play-pill {
-  padding: 2px 10px 2px 2px;
+/* Undo and redo: a small pill in the corner, over the picture */
+.glance-pill.small-pill {
+  padding: 2px 3px;
 }
 
-.glance-editor .video-play-preview {
-  background-color: var(--glance-canvas);
+.glance-pill.small-pill button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 3px;
+}
+
+.glance-pill.small-pill button image {
+  -gtk-icon-size: 14px;
+}
+
+/* Markup options and colours standing at the right edge: as thick as the
+   tools bar, one width for every tool, every control a circle */
+.glance-pill.side-pill {
+  padding: 4px 3px;
+}
+
+.glance-pill.side-pill button,
+.glance-pill.side-pill menubutton > button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+.glance-pill.side-pill separator {
+  min-height: 1px;
+  min-width: 18px;
+  margin: 4px 6px;
+}
+
+.glance-pill.side-pill .preview-circle {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 9999px;
+  background-color: var(--glance-hover);
+}
+
+.glance-pill.side-pill .size-unit {
+  font-size: 9px;
+  font-weight: 500;
+  opacity: 0.65;
+  margin-bottom: 2px;
+}
+
+.glance-pill.side-pill .numeric {
+  font-size: 12px;
+}
+
+.glance-pill.side-pill .color-swatch {
+  min-width: 20px;
+  min-height: 20px;
 }

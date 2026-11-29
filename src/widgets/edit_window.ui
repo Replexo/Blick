@@ -24,12 +24,13 @@
             </child>
             <child type="overlay">
               <object class="GtkBox" id="history_pill">
-                <property name="margin-end">12</property>
-                <property name="margin-top">12</property>
+                <property name="margin-end">10</property>
+                <property name="margin-top">10</property>
                 <property name="halign">end</property>
                 <property name="valign">start</property>
                 <style>
                   <class name="glance-pill"/>
+                  <class name="small-pill"/>
                 </style>
                 <child>
                   <object class="GtkButton" id="compare">

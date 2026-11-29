@@ -219,11 +219,18 @@ impl LpApplication {
                     }
                 })
                 .build(),
+            // A new window opens with the photos or videos chosen first,
+            // not an empty one
             gio::ActionEntryBuilder::new("new-window")
                 .activate(|app: &Self, _, _| {
-                    let win = LpWindow::new(app);
-                    tracing::debug!("Showing new window");
-                    win.present();
+                    let app = app.clone();
+                    glib::spawn_future_local(async move {
+                        let files = pick_media(app.active_window().as_ref()).await;
+                        if !files.is_empty() {
+                            tracing::debug!("Opening {} file(s) in a new window", files.len());
+                            app.open(&files, "");
+                        }
+                    });
                 })
                 .build(),
         ];
@@ -428,12 +435,15 @@ impl LpApplication {
         let css = match chosen_accent(&self.settings().string("accent-color")) {
             Some(accent) => {
                 let rgba = accent.to_rgba();
-                format!(
-                    ":root {{ --accent-bg-color: rgb({} {} {}); }}",
+                // The thumbnail strip keeps it too, also inside the video
+                // player, which uses white for its own accent
+                let color = format!(
+                    "rgb({} {} {})",
                     (rgba.red() * 255.).round(),
                     (rgba.green() * 255.).round(),
                     (rgba.blue() * 255.).round()
-                )
+                );
+                format!(":root {{ --accent-bg-color: {color}; --strip-accent: {color}; }}")
             }
             None => String::new(),
         };
@@ -488,5 +498,34 @@ fn redraw_all(widget: &gtk::Widget) {
     while let Some(widget) = child {
         redraw_all(&widget);
         child = widget.next_sibling();
+    }
+}
+
+/// Photos and videos the person chooses, none when the dialog is closed
+async fn pick_media(parent: Option<&gtk::Window>) -> Vec<gio::File> {
+    let filters = gio::ListStore::new::<gtk::FileFilter>();
+    let media = gtk::FileFilter::new();
+    media.set_name(Some(&gettext("Photos and Videos")));
+    for mime_type in glycin::Loader::supported_mime_types().await {
+        media.add_mime_type(mime_type.as_str());
+    }
+    media.add_mime_type("video/*");
+    let all = gtk::FileFilter::new();
+    all.set_name(Some(&gettext("All files")));
+    all.add_pattern("*");
+    filters.append(&media);
+    filters.append(&all);
+    let dialog = gtk::FileDialog::builder()
+        .title(gettext("Open in New Window"))
+        .filters(&filters)
+        .default_filter(&media)
+        .modal(true)
+        .build();
+    match dialog.open_multiple_future(parent).await {
+        Ok(selected) => selected
+            .into_iter()
+            .filter_map(|file| file.ok().and_then(|object| object.downcast::<gio::File>().ok()))
+            .collect(),
+        Err(_) => Vec::new(),
     }
 }

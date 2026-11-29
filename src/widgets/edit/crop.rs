@@ -196,6 +196,12 @@ mod imp {
         #[template_child]
         aspect_page: TemplateChild<gtk::Box>,
         #[template_child]
+        geometry_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        top_grid: TemplateChild<gtk::Grid>,
+        /// Markup's options column, at the right edge in Markup only
+        markup_side: adw::Bin,
+        #[template_child]
         action_row: TemplateChild<gtk::CenterBox>,
         #[template_child]
         aspect_ratio_buttons: TemplateChild<gtk::Box>,
@@ -374,6 +380,16 @@ mod imp {
             });
             self.setup_zoom();
 
+            // Markup's options stand upright at the right, not over the tools
+            let side = self.markup.side_panel();
+            side.unparent();
+            self.markup_side.set_child(Some(&side));
+            self.markup_side.set_halign(gtk::Align::End);
+            self.markup_side.set_valign(gtk::Align::Center);
+            self.markup_side.set_margin_end(10);
+            self.markup_side.set_visible(false);
+            self.canvas.add_overlay(&self.markup_side);
+
             let actions = gio::SimpleActionGroup::new();
             actions.add_action(&gio::PropertyAction::new(
                 "aspect-ratio",
@@ -517,6 +533,19 @@ mod imp {
             ));
             markup_actions.add_action(&fill_action);
 
+            // Blurs pixelated instead, switched on and off
+            let pixelate_action = gio::SimpleAction::new_stateful("pixelate", None, &false.to_variant());
+            pixelate_action.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |action, _| {
+                    let on = !action.state().and_then(|x| x.get::<bool>()).unwrap_or(false);
+                    obj.imp().markup_canvas.set_blur_pixelate(on);
+                    action.set_state(&on.to_variant());
+                }
+            ));
+            markup_actions.add_action(&pixelate_action);
+
             // Size factor of new shapes and text, from the slider
             let size_action = gio::SimpleAction::new_stateful(
                 "size",
@@ -610,18 +639,37 @@ mod imp {
             markup_actions.add_action(&picked_color_action);
             obj.insert_action_group("edit-markup", Some(&markup_actions));
             self.markup.show_color("blue");
-            // The aspect chip swaps the geometry controls for the ratios
+            // The straighten and aspect buttons each open their pill above
+            // the tools; with neither, the picture has the room
             self.top_fade.show_now(
                 &[
                     self.geometry_page.clone().upcast(),
                     self.aspect_page.clone().upcast(),
                 ],
-                Some(0),
+                None,
             );
+            self.top_grid.set_visible(false);
             self.aspect_button.connect_toggled(glib::clone!(
                 #[weak]
                 obj,
-                move |button| obj.imp().show_aspect(button.is_active())
+                move |button| {
+                    let imp = obj.imp();
+                    if button.is_active() {
+                        imp.geometry_button.set_active(false);
+                    }
+                    imp.show_top_pill();
+                }
+            ));
+            self.geometry_button.connect_toggled(glib::clone!(
+                #[weak]
+                obj,
+                move |button| {
+                    let imp = obj.imp();
+                    if button.is_active() {
+                        imp.aspect_button.set_active(false);
+                    }
+                    imp.show_top_pill();
+                }
             ));
             // Escape closes the ratios or the markup pills before it would close the editor
             // (the editor asks `close_transient` first as well, for when the focus is elsewhere)
@@ -715,7 +763,7 @@ mod imp {
             let needed = match orientation {
                 gtk::Orientation::Horizontal => pills + 24,
                 // Undo pill above, margin below and room for the picture
-                _ => pills + 12 + 60 + 120,
+                _ => pills + 12 + 40 + 120,
             };
             (minimum.max(needed), natural.max(needed), -1, -1)
         }
@@ -851,8 +899,15 @@ mod imp {
                         let (_, width, _, _) = widget.measure(gtk::Orientation::Horizontal, -1);
                         let pills =
                             imp.pills_size(gtk::Orientation::Vertical, width.min(canvas.width()));
-                        imp.image
-                            .set_fit_insets((18., 60., 18., pills as f64 + 12.));
+                        // The picture fills the window, the tools floating
+                        // over it; in Crop it stays clear of them, so the
+                        // handles at its edges are easy to grab
+                        let insets = if imp.mode.borrow().as_str() == "crop" {
+                            (8., 8., 8., pills as f64 + 12.)
+                        } else {
+                            (0., 0., 0., 0.)
+                        };
+                        imp.image.set_fit_insets(insets);
                     }
                     None
                 }
@@ -1277,15 +1332,36 @@ mod imp {
             self.obj().action_set_enabled("edit-crop.reset", enabled);
         }
 
-        /// Fades between the geometry controls and the aspect ratios
-        fn show_aspect(&self, show: bool) {
+        /// Shows the straighten controls or the aspect ratios above the
+        /// tools, whichever button is on, or neither
+        fn show_top_pill(&self) {
+            let target = if self.aspect_button.is_active() {
+                Some(1)
+            } else if self.geometry_button.is_active() {
+                Some(0)
+            } else {
+                None
+            };
+            // The row takes room only while a pill shows, so the picture
+            // has it otherwise
+            if target.is_some() {
+                self.top_grid.set_visible(true);
+            }
+            let obj = self.obj().downgrade();
             self.top_fade.show(
                 &[
                     self.geometry_page.clone().upcast(),
                     self.aspect_page.clone().upcast(),
                 ],
-                Some(usize::from(show)),
-                || {},
+                target,
+                move || {
+                    if let Some(obj) = obj.upgrade() {
+                        let imp = obj.imp();
+                        if !imp.aspect_button.is_active() && !imp.geometry_button.is_active() {
+                            imp.top_grid.set_visible(false);
+                        }
+                    }
+                },
             );
         }
 
@@ -1358,10 +1434,12 @@ mod imp {
             self.size_label.set_visible(is_crop);
             if !is_crop {
                 self.aspect_button.set_active(false);
+                self.geometry_button.set_active(false);
             }
             self.selection.set_visible(is_crop);
             self.selection.set_can_target(is_crop);
             let is_markup = mode == "markup";
+            self.markup_side.set_visible(is_markup);
             self.markup_canvas.set_can_target(is_markup);
             self.markup_canvas.set_focusable(is_markup);
             self.markup_canvas.clear_selection();
@@ -1414,7 +1492,7 @@ impl LpEditCrop {
         let imp = self.imp();
         let width = imp.pills_size(gtk::Orientation::Horizontal, -1) + 24;
         // Undo pill above, margin below and room for the picture
-        let height = imp.pills_size(gtk::Orientation::Vertical, width) + 12 + 60 + 120;
+        let height = imp.pills_size(gtk::Orientation::Vertical, width) + 12 + 40 + 120;
         (width, height)
     }
 

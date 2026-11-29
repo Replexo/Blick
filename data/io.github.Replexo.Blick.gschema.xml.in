@@ -116,6 +116,10 @@
       <default>0</default>
       <summary>When to tell about a new release again, in seconds since 1970</summary>
     </key>
+    <key name="keep-originals" type="b">
+      <default>true</default>
+      <summary>Keep the original of a photo when an edit is saved over it, so it can be reverted</summary>
+    </key>
     <key name="autoplay-next" type="b">
       <default>false</default>
       <summary>Play the next video in the folder when one ends</summary>

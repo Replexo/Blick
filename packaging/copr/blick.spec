@@ -1,6 +1,6 @@
 # Fedora COPR recipe: builds the tagged release from GitHub
 Name:           blick
-Version:        1.3
+Version:        1.4
 Release:        1%{?dist}
 Summary:        View and edit images
 License:        GPL-3.0-or-later
@@ -28,6 +28,7 @@ BuildRequires:  libadwaita-devel
 BuildRequires:  libshumate-devel
 BuildRequires:  libgweather4-devel
 BuildRequires:  libseccomp-devel
+BuildRequires:  libheif-devel
 BuildRequires:  lcms2-devel
 BuildRequires:  fontconfig-devel
 BuildRequires:  libsoup3-devel
@@ -42,6 +43,7 @@ Requires:       gtk4 >= 4.20
 Requires:       libadwaita >= 1.8
 Requires:       libshumate
 Requires:       glycin-loaders
+Requires:       libheif
 Requires:       bubblewrap
 Requires:       tesseract
 Requires:       tesseract-langpack-eng

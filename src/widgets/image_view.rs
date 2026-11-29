@@ -68,6 +68,8 @@ mod imp {
         pub(super) opened_file: RefCell<Option<gio::File>>,
         /// Opened from the gallery rather than from the file manager
         pub(super) opened_in_gallery: Cell<bool>,
+        /// The next video plays when it shows, as the last one ended
+        pub(super) play_next: RefCell<Option<gio::File>>,
         /// Films and episodes from the gallery show without the strip
         pub(super) strip_hidden: Cell<bool>,
 
@@ -495,7 +497,7 @@ impl LpImageView {
     }
 
     /// Shows `current` from the gallery, moving through `files`, the
-    /// gallery's list, instead of its folder; videos start paused
+    /// gallery's list, instead of its folder; the chosen video plays
     pub fn set_images_from_gallery(&self, files: Vec<gio::File>, current: gio::File, strip: bool) {
         let imp = self.imp();
         imp.strip_hidden.set(!strip);
@@ -525,6 +527,11 @@ impl LpImageView {
     }
 
     /// Whether a file comes after the one shown
+    /// The file after the current one
+    pub fn next_file(&self) -> Option<gio::File> {
+        self.current_file().and_then(|file| self.model().after(&file))
+    }
+
     pub fn has_next_file(&self) -> bool {
         self.current_file().is_some_and(|file| self.model().after(&file).is_some())
     }
@@ -561,6 +568,14 @@ impl LpImageView {
         imp.folder_strip.set_files(if show { &files } else { &[] });
         imp.folder_strip.set_current(self.current_file().as_ref());
         imp.folder_strip.set_visible(show);
+        // The folder may load after the file shows: the Next Episode
+        // button looks again at what comes next
+        if let Some(window) = self
+            .ancestor(crate::widgets::LpImageWindow::static_type())
+            .and_downcast::<crate::widgets::LpImageWindow>()
+        {
+            window.update_gallery_buttons();
+        }
         // A video's controls sit above the strip, not under it
         if let Some(video) = self.current_video() {
             let height = if show {
@@ -973,10 +988,18 @@ impl LpImageView {
                 #[weak(rename_to = obj)]
                 self,
                 move |video| {
-                    let autoplay = crate::application::LpApplication::default()
-                        .settings()
-                        .boolean("autoplay-next");
+                    // Episodes always go on to the next one, as in any player
+                    let episode = video
+                        .file()
+                        .and_then(|file| file.path())
+                        .is_some_and(|path| crate::library::episode(&path).is_some());
+                    let autoplay = episode
+                        || crate::application::LpApplication::default()
+                            .settings()
+                            .boolean("autoplay-next");
                     if autoplay && video.is_active() && obj.next_is_video() {
+                        let next = obj.current_file().and_then(|file| obj.model().after(&file));
+                        obj.imp().play_next.replace(next);
                         obj.navigate(Direction::Forward, true);
                     }
                 }
@@ -1114,15 +1137,17 @@ impl LpImageView {
         for page in self.imp().sliding_view.pages().values() {
             let is_current = shown && Some(page) == current.as_ref();
             if let Some(video) = page.video() {
-                // Only the video that was opened plays at once; moving to
-                // one shows it paused
-                // Films and episodes, opened without the strip, play at once
+                // Only the video that was opened plays at once, also from
+                // the gallery; moving to one shows it paused
                 if is_current
                     && !self.imp().strip_hidden.get()
-                    && (self.imp().opened_in_gallery.get()
-                        || !self.opened_file().is_some_and(|opened| opened.equal(&page.file())))
+                    && !self.opened_file().is_some_and(|opened| opened.equal(&page.file()))
+                    && !self.imp().play_next.borrow().as_ref().is_some_and(|next| next.equal(&page.file()))
                 {
                     video.start_paused();
+                }
+                if is_current && self.imp().play_next.borrow().as_ref().is_some_and(|next| next.equal(&page.file())) {
+                    self.imp().play_next.replace(None);
                 }
                 video.set_active(is_current);
             }

@@ -138,7 +138,6 @@
 /* Pinned albums read as entries of All Albums, quieter than the main pages */
 .navigation-sidebar row.pinned-album label {
   font-weight: 400;
-  font-size: 0.93em;
   color: alpha(currentColor, 0.7);
   transition: color 150ms ease-out;
 }
@@ -159,17 +158,6 @@ button.heart-beat image {
   animation: heart-beat 350ms ease-out;
 }
 
-/* The scrubber floats over the grid's edge, shown while scrolling */
-.gallery-scrubber {
-  border-radius: 10px;
-  background-color: color-mix(in srgb, var(--window-bg-color) 82%, transparent);
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-}
-
-.gallery-scrubber.shown {
-  opacity: 1;
-}
 
 /* Albums: the name and count under a square cover */
 .gallery .gallery-cover-picture {

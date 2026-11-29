@@ -375,6 +375,12 @@
                                   </object>
                                 </child>
                                 <child>
+                                  <object class="GtkToggleButton" id="geometry_button">
+                                    <property name="icon-name">glance-straighten-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Straighten and Perspective</property>
+                                  </object>
+                                </child>
+                                <child>
                                   <object class="GtkSeparator">
                                     <property name="orientation">vertical</property>
                                   </object>

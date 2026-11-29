@@ -1,6 +1,6 @@
 # Maintainer: Replexo <196697396+Replexo@users.noreply.github.com>
 pkgname=blick
-pkgver=1.3
+pkgver=1.4
 pkgrel=1
 conflicts=('glance' 'glance-viewer')
 replaces=('glance-viewer')
@@ -9,7 +9,7 @@ pkgdesc='View and edit images, based on GNOME Loupe'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Replexo/Blick'
 license=('GPL-3.0-or-later')
-depends=('gtk4>=4.20' 'libadwaita>=1.8' 'libshumate' 'libgweather-4' 'libseccomp' 'lcms2'
+depends=('gtk4>=4.20' 'libadwaita>=1.8' 'libshumate' 'libgweather-4' 'libseccomp' 'libheif' 'lcms2'
          'fontconfig' 'libsoup3' 'tesseract' 'tesseract-data-eng' 'glycin' 'bubblewrap'
          'gstreamer' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugin-gtk4')
 optdepends=('ffmpeg: video editing'

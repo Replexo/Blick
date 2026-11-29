@@ -50,6 +50,8 @@ mod imp {
         pub(super) size_factor: Cell<f64>,
         /// New rectangles and ellipses are filled
         pub(super) filled: Cell<bool>,
+        /// Blurs are pixelated instead
+        pub(super) blur_pixelate: Cell<bool>,
         /// Shape picked with the select tool, and whether it was moved in
         /// the current drag
         pub(super) selected: Cell<Option<usize>>,
@@ -414,18 +416,23 @@ mod imp {
                     .borrow_mut()
                     .get_or_insert_with(|| gtk::WidgetPaintable::new(Some(&image)))
                     .clone();
-                for (x0, y0, x1, y1, sigma) in markup::blur_regions(&blurs, view) {
+                for blur in markup::blur_regions(&blurs, view) {
+                    let (x0, y0, x1, y1) = blur.bounds;
                     let area = graphene::Rect::new(x0 as f32, y0 as f32, (x1 - x0) as f32, (y1 - y0) as f32);
                     let Some(area) = area.intersection(&picture) else {
                         continue;
                     };
                     snapshot.push_clip(&area);
-                    snapshot.push_blur(sigma * 2.);
-                    snapshot.save();
-                    snapshot.translate(&graphene::Point::new(offset.x(), offset.y()));
-                    paintable.snapshot(snapshot, offset.width() as f64, offset.height() as f64);
-                    snapshot.restore();
-                    snapshot.pop();
+                    if blur.pixelate {
+                        self.snapshot_pixelated(snapshot, &paintable, &offset, &area, blur.block());
+                    } else {
+                        snapshot.push_blur(blur.sigma * 2.);
+                        snapshot.save();
+                        snapshot.translate(&graphene::Point::new(offset.x(), offset.y()));
+                        paintable.snapshot(snapshot, offset.width() as f64, offset.height() as f64);
+                        snapshot.restore();
+                        snapshot.pop();
+                    }
                     snapshot.pop();
                 }
             }
@@ -597,6 +604,43 @@ mod imp {
             })
         }
 
+        /// The picture in `area` as squares of `block` pixels: drawn small
+        /// and shown large without smoothing, like the saved image
+        fn snapshot_pixelated(
+            &self,
+            snapshot: &gtk::Snapshot,
+            paintable: &gtk::WidgetPaintable,
+            offset: &graphene::Rect,
+            area: &graphene::Rect,
+            block: f64,
+        ) {
+            let Some(renderer) = self.obj().native().and_then(|native| native.renderer()) else {
+                return;
+            };
+            let factor = (1. / block) as f32;
+            let small = gtk::Snapshot::new();
+            small.scale(factor, factor);
+            small.translate(&graphene::Point::new(offset.x() - area.x(), offset.y() - area.y()));
+            paintable.snapshot(&small, offset.width() as f64, offset.height() as f64);
+            let Some(node) = small.to_node() else {
+                return;
+            };
+            let viewport = graphene::Rect::new(
+                0.,
+                0.,
+                (area.width() * factor).ceil().max(1.),
+                (area.height() * factor).ceil().max(1.),
+            );
+            let texture = renderer.render_texture(&node, Some(&viewport));
+            let shown = graphene::Rect::new(
+                area.x(),
+                area.y(),
+                viewport.width() / factor,
+                viewport.height() / factor,
+            );
+            snapshot.append_scaled_texture(&texture, gsk::ScalingFilter::Nearest, &shown);
+        }
+
         fn new_shape(&self, kind: Kind) -> Shape {
             let image = self.image();
             let (width, height) = image.image_size();
@@ -617,6 +661,8 @@ mod imp {
             let mut shape = Shape::new(kind, self.color.get(), size * factor);
             shape.filled = if matches!(shape.kind, Kind::Text { .. }) {
                 self.text_background.get()
+            } else if matches!(shape.kind, Kind::Blur { .. }) {
+                self.blur_pixelate.get()
             } else {
                 fillable && self.filled.get()
             };
@@ -1710,6 +1756,11 @@ impl LpMarkupCanvas {
 }
 
 impl LpMarkupCanvas {
+    /// Whether blurs are pixelated instead
+    pub fn set_blur_pixelate(&self, pixelate: bool) {
+        self.imp().blur_pixelate.set(pixelate);
+    }
+
     pub fn set_filled(&self, filled: bool) {
         self.imp().filled.set(filled);
     }

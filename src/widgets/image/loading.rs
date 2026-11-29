@@ -103,6 +103,9 @@ impl imp::LpImage {
             }
             DecoderUpdate::Redraw => {
                 self.set_loaded(true);
+                for waiter in self.draw_waiters.take() {
+                    let _ = waiter.try_send(true);
+                }
                 self.previous_frame_buffer.reset();
 
                 obj.queue_draw();
@@ -148,6 +151,9 @@ impl imp::LpImage {
                 }
             }
             DecoderUpdate::Error(err) => {
+                for waiter in self.draw_waiters.take() {
+                    let _ = waiter.try_send(false);
+                }
                 if obj.is_loaded() {
                     tracing::warn!("Error occured while loading additional data: {err:?}");
                 } else {
@@ -393,12 +399,17 @@ impl LpImage {
 
     /// Shows the paused video frame in `source`, while the image keeps the
     /// video as its file, so file actions still apply to the video
-    pub async fn load_video_frame(&self, source: &gio::File) {
+    /// Shows a paused video frame; true once it is ready to draw, so the
+    /// video over it can be hidden without showing an empty image
+    pub async fn load_video_frame(&self, source: &gio::File) -> bool {
         let imp = self.imp();
         imp.video_frame.set(true);
         imp.metadata.replace(Metadata::default());
         imp.emmit_metadata_changed();
+        let (sender, receiver) = async_channel::bounded(1);
+        imp.draw_waiters.borrow_mut().push(sender);
         self.load_source(source).await;
+        receiver.recv().await.unwrap_or(false)
     }
 
     async fn load_source(&self, file: &gio::File) {

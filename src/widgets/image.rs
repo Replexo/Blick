@@ -188,6 +188,8 @@ mod imp {
         pub(super) animated: Cell<bool>,
         /// Shows a paused video frame, which is never edited
         pub(super) video_frame: Cell<bool>,
+        /// Told when the next loaded image is drawn, true, or failed, false
+        pub(super) draw_waiters: RefCell<Vec<async_channel::Sender<bool>>>,
 
         /// Track changes to this image
         pub(super) file_monitor: RefCell<Option<gio::FileMonitor>>,

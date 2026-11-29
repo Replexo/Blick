@@ -11,6 +11,7 @@ Requires:       gtk4 >= 4.20
 Requires:       libadwaita >= 1.8
 Requires:       libshumate
 Requires:       glycin-loaders
+Requires:       libheif
 Requires:       bubblewrap
 Requires:       tesseract
 Requires:       tesseract-langpack-eng

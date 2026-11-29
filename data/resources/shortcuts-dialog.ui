@@ -380,6 +380,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut window">Previous or Next Chapter</property>
+            <property name="accelerator">&lt;Shift&gt;p &lt;Shift&gt;n</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes" context="shortcut window">Mute</property>
             <property name="accelerator">m</property>
           </object>
