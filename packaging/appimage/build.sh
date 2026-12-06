@@ -54,6 +54,12 @@ mkdir -p AppDir/share/tessdata
 cp /usr/share/tessdata/*.traineddata AppDir/share/tessdata/
 echo 'TESSDATA_PREFIX=${SHARUN_DIR}/share/tessdata' >> AppDir/.env
 
+# Keep a laptop's NVIDIA card asleep: GStreamer's NVIDIA plugins probe CUDA
+# when the plugins are scanned, and GTK's Vulkan renderer opens every GPU.
+# OpenGL draws on the default one, the built-in GPU on such laptops.
+find AppDir \( -name 'libgstnvcodec.so' -o -name 'libgstcuda*.so' -o -name 'libgstvulkan.so' \) -print -delete
+echo 'GSK_RENDERER=gl' >> AppDir/.env
+
 # Packed as SquashFS by upstream appimagetool with the official runtime:
 # the AppImage catalog and most desktop tools read only SquashFS, while
 # quick-sharun's own packer makes DwarFS. Both are fixed versions, checked

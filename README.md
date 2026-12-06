@@ -53,6 +53,12 @@ sudo add-apt-repository ppa:replexo/blick
 sudo apt install blick
 ```
 
+On any Linux with Flatpak, with updates through `flatpak update`:
+
+```sh
+flatpak install --user https://replexo.github.io/Blick/io.github.Replexo.Blick.flatpakref
+```
+
 Or download the file for your system from the [latest release](https://github.com/Replexo/Blick/releases/latest):
 
 | System | File | Install |

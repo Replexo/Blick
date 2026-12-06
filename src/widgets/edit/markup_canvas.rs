@@ -1010,6 +1010,45 @@ mod imp {
                     let grabbed = corners[corner];
                     let p = to_shape.transform_point(pointer.0, pointer.1);
                     let (gx, gy) = (grabbed.0 - anchor.0, grabbed.1 - anchor.1);
+                    // Boxes and circles take the new width and height, unless
+                    // Shift keeps their shape; the line width stays the same
+                    let free = !shift
+                        && gx.abs() > 1e-6
+                        && gy.abs() > 1e-6
+                        && matches!(
+                            start.kind,
+                            Kind::Rectangle { .. } | Kind::Ellipse { .. } | Kind::Blur { .. }
+                        );
+                    if free {
+                        let mut shape = start;
+                        if let Kind::Rectangle { from, to }
+                        | Kind::Ellipse { from, to }
+                        | Kind::Blur { from, to } = &mut shape.kind
+                        {
+                            // The outline sits a little outside the box; the
+                            // box's own corners follow the pointer and stay
+                            // put at the anchor
+                            let inset = (
+                                from.0.min(to.0) - corners[0].0,
+                                from.1.min(to.1) - corners[0].1,
+                            );
+                            let (sx, sy) = (gx.signum(), gy.signum());
+                            let a = (anchor.0 + inset.0 * sx, anchor.1 + inset.1 * sy);
+                            let g = (grabbed.0 - inset.0 * sx - a.0, grabbed.1 - inset.1 * sy - a.1);
+                            if g.0.abs() < 1e-6 || g.1.abs() < 1e-6 {
+                                return;
+                            }
+                            let fx = ((p.0 - inset.0 * sx - a.0) / g.0).max(0.05);
+                            let fy = ((p.1 - inset.1 * sy - a.1) / g.1).max(0.05);
+                            for q in [from, to] {
+                                *q = (a.0 + (q.0 - a.0) * fx, a.1 + (q.1 - a.1) * fy);
+                            }
+                        }
+                        self.obj()
+                            .edit_window()
+                            .replace_markup(index, shape, !self.moved.replace(true));
+                        return;
+                    }
                     let length = gx * gx + gy * gy;
                     if length <= 0. {
                         return;

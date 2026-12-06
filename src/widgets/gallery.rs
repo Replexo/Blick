@@ -38,7 +38,7 @@ use crate::widgets::timeline::LpTimeline;
 use crate::util::gettext::*;
 
 /// Tile sizes for the zoom buttons
-const TILE_SIZES: [i32; 4] = [96, 136, 184, 248];
+const TILE_SIZES: [i32; 6] = [64, 96, 136, 184, 248, 320];
 /// Space between tiles
 const TILE_GAP: i32 = 3;
 /// Height of a month's heading in the timeline
@@ -184,7 +184,9 @@ mod imp {
         pub(super) split: adw::OverlaySplitView,
         /// The grid, or a photo or video opened from it
         pub(super) pages: gtk::Stack,
-        pub(super) viewer: adw::Bin,
+        pub(super) viewer: crate::widgets::LpShrinkBin,
+        pub(super) swipe_animation: RefCell<Option<adw::TimedAnimation>>,
+        pub(super) swipe_pointer: Cell<Option<(f64, f64)>>,
         /// The sidebar's own menu, for the grid
         pub(super) grid_menu: RefCell<Option<gio::Menu>>,
         /// The viewer whose menu the sidebar shows while it is open here,
@@ -301,7 +303,7 @@ mod imp {
     impl ObjectImpl for LpGallery {
         fn constructed(&self) {
             self.parent_constructed();
-            self.zoom.set(1);
+            self.zoom.set(2);
             self.favorites.replace(library::favorites());
             self.archived.replace(library::marked("archive"));
             self.hidden.replace(library::marked("hidden"));
@@ -794,6 +796,47 @@ mod imp {
             ));
             obj.add_controller(back_keys);
 
+            // A two-finger swipe to the right on the touchpad goes back from
+            // an album, show or other page opened from another one. Photos
+            // have their own swipes, to the next and previous one.
+            let swipe = gtk::EventControllerScroll::new(
+                gtk::EventControllerScrollFlags::BOTH_AXES,
+            );
+            swipe.set_propagation_phase(gtk::PropagationPhase::Capture);
+            let swiped = std::rc::Rc::new(std::cell::Cell::new(0f64));
+            swipe.connect_scroll_begin({
+                let swiped = swiped.clone();
+                move |_| swiped.set(0.)
+            });
+            swipe.connect_scroll(glib::clone!(
+                #[weak]
+                obj,
+                #[strong]
+                swiped,
+                #[upgrade_or]
+                glib::Propagation::Proceed,
+                move |controller, dx, dy| {
+                    let imp = obj.imp();
+                    let on_page = imp.back_button.is_visible()
+                        && imp.pages.visible_child_name().as_deref() != Some("viewer");
+                    if !on_page
+                        || controller.unit() != gdk::ScrollUnit::Surface
+                        || dx.abs() <= dy.abs()
+                    {
+                        return glib::Propagation::Proceed;
+                    }
+                    let total = swiped.get() + finger_sign(controller) * dx;
+                    swiped.set(total);
+                    if total > 120. {
+                        swiped.set(f64::NEG_INFINITY);
+                        imp.go_back();
+                        return glib::Propagation::Stop;
+                    }
+                    glib::Propagation::Proceed
+                }
+            ));
+            obj.add_controller(swipe);
+
             let header = adw::HeaderBar::new();
             header.pack_start(&self.back_button);
             header.pack_start(&sidebar_toggle);
@@ -1199,6 +1242,7 @@ mod imp {
             split.set_sidebar(Some(&sidebar_view));
             self.pages.add_named(&content, Some("grid"));
             self.pages.add_named(&self.viewer, Some("viewer"));
+            self.connect_swipe_down();
             self.pages.set_transition_type(gtk::StackTransitionType::Crossfade);
             self.pages.set_transition_duration(150);
             split.set_content(Some(&self.pages));
@@ -2504,6 +2548,116 @@ mod imp {
             self.show_source(source);
             self.back_to.replace(Some(parent));
             self.back_button.set_visible(true);
+        }
+
+        /// A two-finger swipe down on a photo that fits the window shrinks
+        /// it away and goes back to the grid; let go early, it comes back
+        fn connect_swipe_down(&self) {
+            let obj = self.obj();
+            let swipe = gtk::EventControllerScroll::new(
+                gtk::EventControllerScrollFlags::BOTH_AXES,
+            );
+            swipe.set_propagation_phase(gtk::PropagationPhase::Capture);
+            swipe.connect_scroll(glib::clone!(
+                #[weak]
+                obj,
+                #[upgrade_or]
+                glib::Propagation::Proceed,
+                move |controller, dx, dy| {
+                    let imp = obj.imp();
+                    let fits = obj
+                        .root()
+                        .and_downcast::<crate::widgets::LpWindow>()
+                        .and_then(|window| window.image_view().current_image())
+                        .is_none_or(|image| image.is_best_fit());
+                    let started = imp.viewer.progress() > 0.;
+                    // Only over the photo, not the properties beside it
+                    let on_photo = imp.swipe_pointer.get().is_some_and(|(x, y)| {
+                        imp.viewer
+                            .pick(x, y, gtk::PickFlags::DEFAULT)
+                            .and_then(|widget| {
+                                widget.ancestor(crate::widgets::LpImageView::static_type())
+                            })
+                            .is_some()
+                    });
+                    let down = finger_sign(controller) * dy;
+                    if !fits
+                        || (!started && !on_photo)
+                        || controller.unit() != gdk::ScrollUnit::Surface
+                        || controller
+                            .current_event_state()
+                            .contains(gdk::ModifierType::CONTROL_MASK)
+                        || (!started && (down <= 0. || dy.abs() <= dx.abs() * 1.5))
+                    {
+                        return glib::Propagation::Proceed;
+                    }
+                    if let Some(animation) = imp.swipe_animation.take() {
+                        animation.pause();
+                    }
+                    imp.viewer
+                        .set_progress((imp.viewer.progress() + down / 400.).clamp(0., 1.));
+                    glib::Propagation::Stop
+                }
+            ));
+            swipe.connect_scroll_end(glib::clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    let imp = obj.imp();
+                    let from = imp.viewer.progress();
+                    if from <= 0. {
+                        return;
+                    }
+                    let leave = from > 0.3;
+                    let target = adw::CallbackAnimationTarget::new(glib::clone!(
+                        #[weak]
+                        obj,
+                        move |value| obj.imp().viewer.set_progress(value)
+                    ));
+                    let animation = adw::TimedAnimation::new(
+                        &imp.viewer,
+                        from,
+                        if leave { 1. } else { 0. },
+                        200,
+                        target,
+                    );
+                    animation.set_easing(adw::Easing::EaseOutCubic);
+                    animation.connect_done(glib::clone!(
+                        #[weak]
+                        obj,
+                        move |_| {
+                            let imp = obj.imp();
+                            let viewer_shown =
+                                imp.pages.visible_child_name().as_deref() == Some("viewer");
+                            if !viewer_shown {
+                                imp.viewer.set_progress(0.);
+                            } else if leave {
+                                imp.go_back();
+                                // Shown again as usual once the grid is in front
+                                glib::timeout_add_local_once(
+                                    std::time::Duration::from_millis(200),
+                                    glib::clone!(
+                                        #[weak]
+                                        obj,
+                                        move || obj.imp().viewer.set_progress(0.)
+                                    ),
+                                );
+                            }
+                        }
+                    ));
+                    animation.play();
+                    imp.swipe_animation.replace(Some(animation));
+                }
+            ));
+            self.viewer.add_controller(swipe);
+
+            let motion = gtk::EventControllerMotion::new();
+            motion.connect_motion(glib::clone!(
+                #[weak]
+                obj,
+                move |_, x, y| obj.imp().swipe_pointer.set(Some((x, y)))
+            ));
+            self.viewer.add_controller(motion);
         }
 
         /// Back from a photo to the grid, or from an album or show to the
@@ -5942,3 +6096,13 @@ fn card_flow() -> gtk::FlowBox {
     flow
 }
 
+
+/// Turns a touchpad scroll delta into the way the fingers moved: positive
+/// for right or down, with natural scrolling on or off
+fn finger_sign(controller: &gtk::EventControllerScroll) -> f64 {
+    let identical = controller
+        .current_event()
+        .and_then(|event| event.downcast::<gdk::ScrollEvent>().ok())
+        .is_some_and(|event| event.relative_direction() == gdk::ScrollRelativeDirection::Identical);
+    if identical { 1. } else { -1. }
+}

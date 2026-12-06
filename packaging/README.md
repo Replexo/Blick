@@ -25,4 +25,4 @@ nix run github:Replexo/Blick
 nix profile install github:Replexo/Blick
 ```
 
-The Flatpak bundle is built from `build-aux/flatpak/io.github.Replexo.Blick.json`. Keep the update checker off in the Flathub manifest: Flathub doesn't allow apps to update themselves.
+The Flatpak bundle is built from `build-aux/flatpak/io.github.Replexo.Blick.json`. `flatpak-repo.sh` adds each new bundle to the signed Flatpak repository on the gh-pages branch, which GitHub Pages serves for `flatpak update`. Keep the update checker off in the Flathub manifest: Flathub doesn't allow apps to update themselves.
