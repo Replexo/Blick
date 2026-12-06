@@ -187,6 +187,7 @@ mod imp {
         pub(super) viewer: crate::widgets::LpShrinkBin,
         pub(super) swipe_animation: RefCell<Option<adw::TimedAnimation>>,
         pub(super) swipe_pointer: Cell<Option<(f64, f64)>>,
+        pub(super) swipe_header_opacity: Cell<Option<f64>>,
         /// The sidebar's own menu, for the grid
         pub(super) grid_menu: RefCell<Option<gio::Menu>>,
         /// The viewer whose menu the sidebar shows while it is open here,
@@ -2594,8 +2595,7 @@ mod imp {
                     if let Some(animation) = imp.swipe_animation.take() {
                         animation.pause();
                     }
-                    imp.viewer
-                        .set_progress((imp.viewer.progress() + down / 400.).clamp(0., 1.));
+                    imp.set_swipe((imp.viewer.progress() + down / 400.).clamp(0., 1.));
                     glib::Propagation::Stop
                 }
             ));
@@ -2612,7 +2612,7 @@ mod imp {
                     let target = adw::CallbackAnimationTarget::new(glib::clone!(
                         #[weak]
                         obj,
-                        move |value| obj.imp().viewer.set_progress(value)
+                        move |value| obj.imp().set_swipe(value)
                     ));
                     let animation = adw::TimedAnimation::new(
                         &imp.viewer,
@@ -2630,7 +2630,7 @@ mod imp {
                             let viewer_shown =
                                 imp.pages.visible_child_name().as_deref() == Some("viewer");
                             if !viewer_shown {
-                                imp.viewer.set_progress(0.);
+                                imp.set_swipe(0.);
                             } else if leave {
                                 imp.go_back();
                                 // Shown again as usual once the grid is in front
@@ -2639,7 +2639,7 @@ mod imp {
                                     glib::clone!(
                                         #[weak]
                                         obj,
-                                        move || obj.imp().viewer.set_progress(0.)
+                                        move || obj.imp().set_swipe(0.)
                                     ),
                                 );
                             }
@@ -2658,6 +2658,46 @@ mod imp {
                 move |_, x, y| obj.imp().swipe_pointer.set(Some((x, y)))
             ));
             self.viewer.add_controller(motion);
+        }
+
+        /// How far a swipe down shrank the photo; the viewer's top bar fades
+        /// out at once rather than shrink with it
+        fn set_swipe(&self, progress: f64) {
+            let window = self
+                .viewer
+                .child()
+                .and_downcast::<crate::widgets::LpImageWindow>();
+            // Only the photo or video shrinks; the rest fades
+            if progress > 0. && self.viewer.progress() <= 0. {
+                let view = window.as_ref().map(|window| window.image_view());
+                let focus = view.as_ref().and_then(|view| {
+                    view.current_image().map(|image| {
+                        let bounds = image.displayed_bounds();
+                        (image.upcast::<gtk::Widget>(), Some(bounds))
+                    })
+                });
+                self.viewer
+                    .set_focus(focus.as_ref().map(|(widget, clip)| (widget, *clip)));
+            } else if progress <= 0. {
+                self.viewer.set_focus(None);
+            }
+            self.viewer.set_progress(progress);
+            let Some(header) = window.map(|window| window.headerbar()) else {
+                return;
+            };
+            if progress > 0. {
+                let opacity = match self.swipe_header_opacity.get() {
+                    Some(opacity) => opacity,
+                    None => {
+                        let opacity = header.opacity();
+                        self.swipe_header_opacity.set(Some(opacity));
+                        opacity
+                    }
+                };
+                header.set_opacity(opacity * (1. - (progress * 4.).min(1.)));
+            } else if let Some(opacity) = self.swipe_header_opacity.take() {
+                header.set_opacity(opacity);
+            }
         }
 
         /// Back from a photo to the grid, or from an album or show to the
@@ -5218,6 +5258,15 @@ impl LpGallery {
         let imp = self.imp();
         if imp.viewer.child().as_ref() != Some(viewer.upcast_ref()) {
             imp.viewer.set_child(Some(viewer));
+        }
+        // A picture of the grid, which shows behind the photo while a swipe
+        // down shrinks it away
+        if imp.pages.visible_child_name().as_deref() != Some("viewer")
+            && let Some(grid) = imp.pages.child_by_name("grid")
+            && grid.is_mapped()
+        {
+            let picture = gtk::WidgetPaintable::new(Some(&grid)).current_image();
+            imp.viewer.set_backdrop(Some(picture));
         }
         imp.pages.set_visible_child_name("viewer");
     }

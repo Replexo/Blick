@@ -379,6 +379,17 @@ impl LpImage {
         self.imp().round_f32(number)
     }
 
+    /// Where the photo shows in the widget, at the zoom that fits it
+    pub fn displayed_bounds(&self) -> graphene::Rect {
+        let imp = self.imp();
+        graphene::Rect::new(
+            self.image_rendering_x() as f32,
+            self.image_rendering_y() as f32,
+            imp.image_displayed_width() as f32,
+            imp.image_displayed_height() as f32,
+        )
+    }
+
     pub fn image_rendering_x(&self) -> f64 {
         let imp = self.imp();
         let widget_width = imp.widget_width();
