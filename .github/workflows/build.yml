@@ -1,0 +1,54 @@
+name: Build packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["*"]
+
+jobs:
+  linux:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian and Ubuntu
+            targets: deb
+            artifact: deb
+          - name: Fedora
+            targets: rpm
+            artifact: rpm
+          - name: Arch Linux and AppImage
+            targets: arch appimage
+            artifact: arch-appimage
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Build
+        run: ./packaging/build.sh ${{ matrix.targets }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.zst
+            dist/*.AppImage
+            dist/*.zsync
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: Blick-x86_64.flatpak
+          manifest-path: build-aux/flatpak/io.github.Replexo.Blick.json
+          cache-key: flatpak-builder-${{ github.sha }}
