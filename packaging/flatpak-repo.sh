@@ -22,6 +22,8 @@ else
 fi
 
 [ -d "$pages/repo" ] || ostree init --mode=archive-z2 --repo="$pages/repo"
+# Git keeps no empty folders, which ostree needs
+mkdir -p "$pages/repo/refs/remotes" "$pages/repo/refs/mirrors" "$pages/repo/tmp" "$pages/repo/extensions"
 flatpak build-import-bundle --gpg-sign="$key" "$pages/repo" "$bundle"
 flatpak build-update-repo --gpg-sign="$key" --generate-static-deltas --prune \
     --prune-depth=2 --title=Blick "$pages/repo"
