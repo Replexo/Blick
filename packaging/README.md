@@ -26,3 +26,5 @@ nix profile install github:Replexo/Blick
 ```
 
 The Flatpak bundle is built from `build-aux/flatpak/io.github.Replexo.Blick.json`. `flatpak-repo.sh` adds each new bundle to the signed Flatpak repository on the gh-pages branch, which GitHub Pages serves for `flatpak update`. Keep the update checker off in the Flathub manifest: Flathub doesn't allow apps to update themselves.
+
+The Ubuntu PPA gets each tagged release with `ppa/upload.sh VERSION "summary"`, which vendors the crates, builds a signed source package per Ubuntu release in Docker and uploads it to Launchpad. Fedora's COPR builds `copr/blick.spec` from the tag on GitHub.

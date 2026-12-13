@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+# Rust from Ubuntu's versioned toolchain; the crates are vendored in the
+# source, so the build runs offline
+export PATH := /usr/lib/rust-@RUST@/bin:$(PATH)
+export CARGO_NET_OFFLINE = true
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=meson
+
+override_dh_auto_configure:
+	dh_auto_configure -- -Dupdate_check=false
+
+override_dh_auto_test:
+
+# The vendored crates list their Cargo.toml.orig in the checksums
+override_dh_clean:
+	dh_clean -XCargo.toml.orig

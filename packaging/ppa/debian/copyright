@@ -1,0 +1,15 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Blick
+Source: https://github.com/Replexo/Blick
+
+Files: *
+Copyright: Replexo, Christopher Davis, Sophie Herold and the GNOME contributors
+License: GPL-3.0-or-later
+
+Files: vendor/*
+Copyright: The respective Rust crate authors
+License: various, see each crate's license files
+
+License: GPL-3.0-or-later
+ On Debian systems, the full text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
