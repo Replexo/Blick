@@ -228,6 +228,8 @@ mod imp {
         edge_zoom: RefCell<Option<gtk::TickCallbackId>>,
         /// Shows a grid over the selection while straightening
         pub(super) grid: Cell<bool>,
+        /// Shift keeps the selection's shape while resizing
+        shift_held: Cell<bool>,
 
         // Animates changes between different fixed aspect ratios
         aspect_ratio_animation: OnceCell<adw::TimedAnimation>,
@@ -383,8 +385,13 @@ mod imp {
             self.selection_move.connect_drag_update(glib::clone!(
                 #[weak]
                 obj,
-                move |_, x, y| {
+                move |gesture, x, y| {
                     let imp = obj.imp();
+                    imp.shift_held.set(
+                        gesture
+                            .current_event_state()
+                            .contains(gdk::ModifierType::SHIFT_MASK),
+                    );
                     imp.drag_offset.set((x, y));
                     imp.drag_to((x, y));
                 }
@@ -745,7 +752,9 @@ mod imp {
                 resize.initial_selection = initial;
                 let coord = offset;
 
-                let new_area = if let Some(aspect_ratio) = self.aspect_ratio() {
+                // Shift keeps the shape the selection had, if no ratio is set
+                let held = (self.shift_held.get() && height > 0.).then(|| width / height);
+                let new_area = if let Some(aspect_ratio) = self.aspect_ratio().or(held) {
                     // Width for height an vice versa is only needed if corner is dragged
                     // and both dimensions change
                     if resize.handle.h_edge().is_none() {

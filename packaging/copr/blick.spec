@@ -1,6 +1,6 @@
 # Fedora COPR recipe: builds the tagged release from GitHub
 Name:           blick
-Version:        1.4
+Version:        1.5
 Release:        1%{?dist}
 Summary:        View and edit images
 License:        GPL-3.0-or-later

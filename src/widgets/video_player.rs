@@ -176,6 +176,11 @@ mod imp {
         /// Subtitle file loaded next to the video, chosen when it appears
         pub(super) subtitle_file: RefCell<Option<gio::File>>,
         pub(super) select_new_subtitle: Cell<bool>,
+        /// The subtitle file couldn't be read, and the video plays without it
+        pub(super) subtitle_failed: Cell<bool>,
+        /// The video is loading again without them; errors from before are
+        /// left out
+        pub(super) subtitle_retry: Cell<bool>,
         /// Position and playing state to restore after reloading
         pub(super) restore: Cell<Option<(gst::ClockTime, bool)>>,
         /// Pages of the settings menu
@@ -890,7 +895,15 @@ mod imp {
             let popover = gtk::Popover::new();
             popover.add_css_class("menu");
             popover.add_css_class("video-settings");
-            popover.set_child(Some(&self.settings_stack));
+            // Long lists of subtitle or audio languages scroll
+            let scrolled = gtk::ScrolledWindow::builder()
+                .hscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .propagate_natural_width(true)
+                .max_content_height(420)
+                .child(&self.settings_stack)
+                .build();
+            popover.set_child(Some(&scrolled));
             popover.connect_show(clone!(
                 #[weak]
                 obj,
@@ -1796,6 +1809,7 @@ mod imp {
                     }
                 }
                 gst::MessageView::AsyncDone(_) => {
+                    self.subtitle_retry.set(false);
                     self.update_duration();
                     if let Some((position, playing)) = self.restore.take() {
                         obj.seek_to(position);
@@ -1855,7 +1869,35 @@ mod imp {
                             .replace(Some(missing.description().to_string()));
                     }
                 }
+                gst::MessageView::Error(_) if self.subtitle_retry.get() => {}
                 gst::MessageView::Error(err) => {
+                    // Unreadable subtitles shouldn't stop the video: it
+                    // plays again without them
+                    if !self.subtitle_failed.get()
+                        && self.subtitle_file.borrow().is_some()
+                        && let Some(playbin) = self.playbin.get()
+                    {
+                        tracing::warn!("Subtitle error, playing without subtitles: {}", err.error());
+                        self.subtitle_failed.set(true);
+                        self.subtitle_retry.set(true);
+                        self.subtitle_file.replace(None);
+                        self.select_new_subtitle.set(false);
+                        if self.restore.get().is_none() {
+                            self.restore.set(Some((gst::ClockTime::ZERO, self.playing.get())));
+                        }
+                        if let Some(window) = self.picture.root().and_downcast::<crate::widgets::LpWindow>() {
+                            let toast = adw::Toast::new(&gettext("The subtitles could not be read"));
+                            toast.set_timeout(3);
+                            window.add_toast(toast);
+                        }
+                        let playbin = playbin.clone();
+                        in_background(move || {
+                            let _ = playbin.set_state(gst::State::Ready);
+                            playbin.set_property("suburi", None::<&str>);
+                            let _ = playbin.set_state(gst::State::Paused);
+                        });
+                        return;
+                    }
                     let details = format!(
                         "{}\n\n{}",
                         err.error(),
@@ -2218,7 +2260,7 @@ impl LpVideoPlayer {
             imp.read_subtitle_colors(subtitle);
         }
         let uri = file.uri().to_string();
-        let subtitle = subtitle.map(|file| file.uri().to_string());
+        let subtitle = subtitle.as_ref().map(readable_subtitle);
         let video_sink_element = sink.clone();
         // Subtitles come as text and are drawn by GTK, so they stay sharp
         // when the video is shown larger than it is
@@ -2588,8 +2630,10 @@ impl LpVideoPlayer {
         imp.subtitle_file.replace(Some(file.clone()));
         imp.select_new_subtitle.set(true);
         imp.read_subtitle_colors(file);
-        let (playbin, uri) = (playbin.clone(), file.uri().to_string());
+        imp.subtitle_failed.set(false);
+        let (playbin, file) = (playbin.clone(), file.clone());
         in_background(move || {
+            let uri = readable_subtitle(&file);
             let _ = playbin.set_state(gst::State::Ready);
             playbin.set_property("suburi", uri.as_str());
             let _ = playbin.set_state(gst::State::Paused);
@@ -3120,6 +3164,70 @@ fn stream_label(stream: &gst::Stream, number: usize) -> String {
         // Translators: A subtitle or audio track without a name, {} is its number
         (None, None) => gettext_f("Track {}", [number.to_string()]),
     }
+}
+
+/// URI GStreamer can read the subtitles in `file` from. SubRip files in
+/// UTF-16 or an 8-bit encoding, or with text before the first cue, which
+/// GStreamer doesn't recognise, are cleaned up into a copy in the cache.
+pub fn readable_subtitle(file: &gio::File) -> String {
+    let uri = file.uri().to_string();
+    let Some(path) = file.path() else {
+        return uri;
+    };
+    let srt = path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("srt"));
+    let Some(bytes) = srt.then(|| std::fs::read(&path).ok()).flatten() else {
+        return uri;
+    };
+    let utf16 = |big: bool| {
+        let units = bytes[2..]
+            .chunks_exact(2)
+            .map(|pair| {
+                if big {
+                    u16::from_be_bytes([pair[0], pair[1]])
+                } else {
+                    u16::from_le_bytes([pair[0], pair[1]])
+                }
+            })
+            .collect::<Vec<_>>();
+        String::from_utf16_lossy(&units)
+    };
+    let (text, recoded) = if bytes.starts_with(&[0xff, 0xfe]) {
+        (utf16(false), true)
+    } else if bytes.starts_with(&[0xfe, 0xff]) {
+        (utf16(true), true)
+    } else {
+        let body = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&bytes);
+        match std::str::from_utf8(body) {
+            Ok(text) => (text.to_string(), false),
+            // Most other subtitles are in Windows-1252 or Latin-1
+            Err(_) => (body.iter().map(|&byte| char::from(byte)).collect(), true),
+        }
+    };
+    // The first cue: a number, then a line with the times
+    let lines = text.lines().collect::<Vec<_>>();
+    let first = lines.windows(2).position(|pair| {
+        let number = pair[0].trim();
+        !number.is_empty() && number.chars().all(|c| c.is_ascii_digit()) && pair[1].contains("-->")
+    });
+    let Some(first) = first else {
+        return uri;
+    };
+    if first == 0 && !recoded {
+        return uri;
+    }
+    let cleaned = lines[first..].join("\n");
+    let dir = glib::user_cache_dir().join("blick").join("subtitles");
+    let name = format!(
+        "{}.srt",
+        glib::compute_checksum_for_string(glib::ChecksumType::Md5, &uri).unwrap_or_default()
+    );
+    let copy = dir.join(name);
+    if std::fs::create_dir_all(&dir).is_ok() && std::fs::write(&copy, cleaned).is_ok() {
+        return gio::File::for_path(copy).uri().to_string();
+    }
+    uri
 }
 
 /// A subtitle file named like the video: `movie.srt`, or `movie.en.srt`

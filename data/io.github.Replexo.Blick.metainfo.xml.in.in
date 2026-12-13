@@ -78,6 +78,17 @@
   </categories>
 
   <releases>
+    <release version="1.5" date="2026-12-13">
+      <description>
+        <p>Touchpad gestures: swipe down with two fingers to leave a photo, and swipe sideways to go back in the library.</p>
+        <p>Boxes and circles resize by width and height from their corners and edges, with the right arrows, and text being typed can be selected by dragging.</p>
+        <p>Holding Shift while resizing a crop keeps its shape.</p>
+        <p>New text starts smaller.</p>
+        <p>Subtitle files that GStreamer could not read now load, and a broken one no longer stops the video.</p>
+        <p>Long lists of subtitle and audio languages scroll.</p>
+        <p>Blick can be installed from its own Flatpak repository and gets updates with flatpak update.</p>
+      </description>
+    </release>
     <release version="1.4" date="2026-11-29">
       <description>
         <p>The library makes thumbnails in the background, loads them faster and keeps them much smaller, and zooming grows the thumbnails smoothly.</p>

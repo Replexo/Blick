@@ -63,11 +63,11 @@ Or download the file for your system from the [latest release](https://github.co
 
 | System | File | Install |
 |---|---|---|
-| Any Linux (Flatpak) | [`Blick-1.4-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.4-x86_64.flatpak) | `flatpak install --user Blick-1.4-x86_64.flatpak` |
-| Any Linux (AppImage) | [`Blick-1.4-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.4-x86_64.AppImage) | `chmod +x Blick-1.4-x86_64.AppImage`, then run it |
-| Ubuntu 25.10 and newer | [`blick_1.4_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.4_amd64.deb) | `sudo apt install ./blick_1.4_amd64.deb` |
-| Fedora 43 and newer | [`blick-1.4-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.4-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.4-1.fc43.x86_64.rpm` |
-| Arch Linux | [`blick-1.4-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.4-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.4-1-x86_64.pkg.tar.zst` |
+| Any Linux (Flatpak) | [`Blick-1.5-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5-x86_64.flatpak) | `flatpak install --user Blick-1.5-x86_64.flatpak` |
+| Any Linux (AppImage) | [`Blick-1.5-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5-x86_64.AppImage) | `chmod +x Blick-1.5-x86_64.AppImage`, then run it |
+| Ubuntu 25.10 and newer | [`blick_1.5_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.5_amd64.deb) | `sudo apt install ./blick_1.5_amd64.deb` |
+| Fedora 43 and newer | [`blick-1.5-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.5-1.fc43.x86_64.rpm` |
+| Arch Linux | [`blick-1.5-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.5-1-x86_64.pkg.tar.zst` |
 
 The Flatpak uses the GNOME 51 runtime, which Flatpak downloads from [Flathub](https://flathub.org/setup) if you don't have it yet. Blick is coming to Flathub itself soon, with automatic updates. You can check your download against `SHA256SUMS` on the release page.
 
@@ -86,6 +86,7 @@ To build it yourself instead, see [Build from source](#build-from-source).
 | <kbd>T</kbd> | Text |
 | <kbd>E</kbd> (in the editor) | Eraser |
 | <kbd>Shift</kbd> while drawing | Squares, circles and lines at 45° steps |
+| <kbd>Shift</kbd> while resizing a crop | Keep its shape |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Undo / redo |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Replace original / save a copy |
 | <kbd>Space</kbd> | Play or pause a video |

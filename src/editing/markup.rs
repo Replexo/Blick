@@ -418,7 +418,7 @@ fn segment_distance(a: (f64, f64), b: (f64, f64), p: (f64, f64)) -> f64 {
 
 /// Font size for text
 pub fn font_size(width: u32, height: u32) -> f64 {
-    (width.max(height) as f64 * 0.035).max(12.)
+    (width.max(height) as f64 * 0.0175).max(12.)
 }
 
 /// A blurred part of the picture, in target coordinates

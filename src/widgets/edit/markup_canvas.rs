@@ -80,6 +80,8 @@ mod imp {
         pub(super) size_cursor: RefCell<Option<((Tool, i32), gdk::Cursor)>>,
         /// The text being typed is dragged by its outline
         pub(super) moving_text: Cell<bool>,
+        /// A drag in the text being typed selects text
+        pub(super) selecting_text: Cell<bool>,
     }
 
     /// Handles around the selected shape
@@ -88,8 +90,10 @@ mod imp {
         /// Corner, clockwise from the top left; resizes around the opposite
         /// corner
         Corner(usize),
-        /// Edges of the outline and just outside the corners; rotates
-        /// around the centre
+        /// Edge, clockwise from the top; resizes towards it from the
+        /// opposite edge
+        Edge(usize),
+        /// Just outside the corners; rotates around the centre
         Rotate,
         /// Start or end point of a line or arrow; moves that point only
         End(usize),
@@ -785,6 +789,11 @@ mod imp {
                 self.move_typing(offset_x, offset_y);
                 return;
             }
+            if self.selecting_text.get() {
+                let (start_x, start_y) = self.drag_start.get();
+                self.select_typing_to(start_x + offset_x, start_y + offset_y);
+                return;
+            }
             if self.tool.get() == Tool::Select {
                 let (start_x, start_y) = self.drag_start.get();
                 match self.handle.get() {
@@ -831,6 +840,7 @@ mod imp {
 
         fn drag_end(&self) {
             self.moving_text.set(false);
+            self.selecting_text.set(false);
             self.handle.set(None);
             self.handle_start.take();
             let Some(shape) = self.current.take() else {
@@ -948,11 +958,14 @@ mod imp {
             if distance <= 10. {
                 return Some(Handle::Corner(nearest));
             }
-            // Just outside the edges and corners rotates; inside moves
-            let on_edge =
-                (0..4).any(|i| segment_distance(points[i], points[(i + 1) % 4], (x, y)) <= 5.);
+            if let Some(edge) =
+                (0..4).find(|&i| segment_distance(points[i], points[(i + 1) % 4], (x, y)) <= 6.)
+            {
+                return Some(Handle::Edge(edge));
+            }
+            // Just outside the corners rotates; inside moves
             let outside = !inside_quad(&points, (x, y));
-            (outside && (on_edge || distance <= 26.)).then_some(Handle::Rotate)
+            (outside && distance <= 26.).then_some(Handle::Rotate)
         }
 
         /// Resizes, rotates or reshapes the selected shape so the handle
@@ -1005,16 +1018,28 @@ mod imp {
                     local.rotate(angle * sign);
                     local.translate(-centre.0, -centre.1);
                 }
-                Handle::Corner(corner) => {
-                    let anchor = corners[(corner + 2) % 4];
-                    let grabbed = corners[corner];
+                Handle::Corner(_) | Handle::Edge(_) => {
+                    let middle = |a: (f64, f64), b: (f64, f64)| ((a.0 + b.0) / 2., (a.1 + b.1) / 2.);
+                    // Corners change width and height, the left and right
+                    // edges the width only, the top and bottom the height
+                    let (anchor, grabbed, axes) = match handle {
+                        Handle::Edge(edge) => (
+                            middle(corners[(edge + 2) % 4], corners[(edge + 3) % 4]),
+                            middle(corners[edge], corners[(edge + 1) % 4]),
+                            if edge % 2 == 1 { (true, false) } else { (false, true) },
+                        ),
+                        Handle::Corner(corner) => {
+                            (corners[(corner + 2) % 4], corners[corner], (true, true))
+                        }
+                        _ => return,
+                    };
                     let p = to_shape.transform_point(pointer.0, pointer.1);
                     let (gx, gy) = (grabbed.0 - anchor.0, grabbed.1 - anchor.1);
                     // Boxes and circles take the new width and height, unless
                     // Shift keeps their shape; the line width stays the same
                     let free = !shift
-                        && gx.abs() > 1e-6
-                        && gy.abs() > 1e-6
+                        && (!axes.0 || gx.abs() > 1e-6)
+                        && (!axes.1 || gy.abs() > 1e-6)
                         && matches!(
                             start.kind,
                             Kind::Rectangle { .. } | Kind::Ellipse { .. } | Kind::Blur { .. }
@@ -1035,11 +1060,19 @@ mod imp {
                             let (sx, sy) = (gx.signum(), gy.signum());
                             let a = (anchor.0 + inset.0 * sx, anchor.1 + inset.1 * sy);
                             let g = (grabbed.0 - inset.0 * sx - a.0, grabbed.1 - inset.1 * sy - a.1);
-                            if g.0.abs() < 1e-6 || g.1.abs() < 1e-6 {
+                            if (axes.0 && g.0.abs() < 1e-6) || (axes.1 && g.1.abs() < 1e-6) {
                                 return;
                             }
-                            let fx = ((p.0 - inset.0 * sx - a.0) / g.0).max(0.05);
-                            let fy = ((p.1 - inset.1 * sy - a.1) / g.1).max(0.05);
+                            let fx = if axes.0 {
+                                ((p.0 - inset.0 * sx - a.0) / g.0).max(0.05)
+                            } else {
+                                1.
+                            };
+                            let fy = if axes.1 {
+                                ((p.1 - inset.1 * sy - a.1) / g.1).max(0.05)
+                            } else {
+                                1.
+                            };
                             for q in [from, to] {
                                 *q = (a.0 + (q.0 - a.0) * fx, a.1 + (q.1 - a.1) * fy);
                             }
@@ -1090,8 +1123,12 @@ mod imp {
             match self.handle_at(x, y) {
                 Some(Handle::Rotate) => obj.set_cursor(Some(self.rotate_cursor())),
                 Some(Handle::Corner(corner)) => {
-                    obj.set_cursor_from_name(Some(self.corner_cursor(corner)))
+                    obj.set_cursor_from_name(Some(self.resize_cursor(|p| p[corner])))
                 }
+                Some(Handle::Edge(edge)) => obj.set_cursor_from_name(Some(self.resize_cursor(|p| {
+                    let (a, b) = (p[edge], p[(edge + 1) % 4]);
+                    ((a.0 + b.0) / 2., (a.1 + b.1) / 2.)
+                }))),
                 Some(Handle::End(_)) => obj.set_cursor_from_name(Some("crosshair")),
                 None if self.shape_at(x, y).is_some() => obj.set_cursor_from_name(Some("move")),
                 None => obj.set_cursor_from_name(Some("default")),
@@ -1099,8 +1136,8 @@ mod imp {
         }
 
         /// Resize cursor that points from the centre of the selected shape
-        /// towards `corner`
-        fn corner_cursor(&self, corner: usize) -> &'static str {
+        /// towards the point `target` picks from its handles
+        fn resize_cursor(&self, target: impl Fn(&[(f64, f64)]) -> (f64, f64)) -> &'static str {
             let points = self
                 .selected
                 .get()
@@ -1111,7 +1148,8 @@ mod imp {
             };
             let centre_x = points[..4].iter().map(|p| p.0).sum::<f64>() / 4.;
             let centre_y = points[..4].iter().map(|p| p.1).sum::<f64>() / 4.;
-            let (dx, dy) = (points[corner].0 - centre_x, points[corner].1 - centre_y);
+            let point = target(&points);
+            let (dx, dy) = (point.0 - centre_x, point.1 - centre_y);
             // Direction in degrees, where opposite directions are the same
             let angle = dy.atan2(dx).to_degrees().rem_euclid(180.);
             match angle {
@@ -1308,6 +1346,8 @@ mod imp {
                                 typing.select_word(index);
                             } else {
                                 typing.place(index);
+                                // and dragging from here selects
+                                self.selecting_text.set(true);
                             }
                         }
                         self.text_changed();
@@ -1324,6 +1364,7 @@ mod imp {
 
             if let Some(index) = self.text_at(x, y) {
                 self.edit_text(index, x, y);
+                self.selecting_text.set(true);
                 return;
             }
 
@@ -1345,6 +1386,24 @@ mod imp {
             }));
             self.keys.set_im_context(Some(&self.im_context));
             self.im_context.focus_in();
+            self.text_changed();
+        }
+
+        /// Moves the caret of the text being typed to the widget point
+        /// `(x, y)`, keeping the other end of the selection
+        fn select_typing_to(&self, x: f64, y: f64) {
+            let Some((local, _)) = self.typing_point(x, y) else {
+                return;
+            };
+            if let Some(typing) = self.typing.borrow_mut().as_mut() {
+                let Kind::Text { position, .. } = typing.shape.kind else {
+                    return;
+                };
+                let local = (local.0 - position.0, local.1 - position.1);
+                let index =
+                    markup::text_index_at(typing.text(), typing.shape.size, typing.shape.font, local);
+                typing.caret = floor_boundary(typing.text(), index.min(typing.text().len()));
+            }
             self.text_changed();
         }
 
