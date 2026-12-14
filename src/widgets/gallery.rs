@@ -5537,6 +5537,9 @@ pub struct Thumbnails {
 const MEMORY_LIMIT: usize = 48 * 1024 * 1024;
 /// Longest side of a thumbnail
 const THUMB_SIZE: i32 = 256;
+/// Longest side of a video's thumbnail: videos are wide, and a square tile
+/// shows only the middle of the frame, so it needs more pixels to be sharp
+const VIDEO_THUMB_SIZE: i32 = 512;
 
 /// Bytes of pixels `texture` holds in memory
 fn texture_bytes(texture: &gdk::Texture) -> usize {
@@ -6019,7 +6022,7 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     if let Some((candidate, texture)) = found {
         // Older versions kept PNGs, and photos glycin read at full size
         if candidate == own_png {
-            return Some(shrink_and_save(texture, uri, true).await);
+            return Some(shrink_and_save(texture, uri, true, THUMB_SIZE).await);
         }
         return Some(texture);
     }
@@ -6028,8 +6031,9 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
         .extension()
         .map(|x| x.to_string_lossy().to_lowercase())
         .unwrap_or_default();
-    let texture = if crate::widgets::image_page::is_video(&file) {
-        crate::widgets::video_player::video_frame(&file, None, 256).await.ok()?
+    let video = crate::widgets::image_page::is_video(&file);
+    let texture = if video {
+        crate::widgets::video_player::video_frame(&file, None, VIDEO_THUMB_SIZE as u32).await.ok()?
     } else if matches!(extension.as_str(), "jpg" | "jpeg" | "png" | "heic" | "heif") {
         match quick_thumbnail(path.clone()).await {
             Some(texture) => texture,
@@ -6038,13 +6042,19 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     } else {
         glycin_thumbnail(file).await?
     };
-    Some(shrink_and_save(texture, uri, false).await)
+    let size = if video { VIDEO_THUMB_SIZE } else { THUMB_SIZE };
+    Some(shrink_and_save(texture, uri, false, size).await)
 }
 
 /// Blick's own cached thumbnail of `uri`: a JPEG, or a PNG when it has
 /// see-through parts
 fn own_thumbnail(uri: &str, png: bool) -> PathBuf {
-    let path = cache_file(&glib::user_cache_dir().join("blick").join("thumbnails"), uri);
+    // Videos get a new name, as older versions kept them smaller
+    let video = uri
+        .rsplit_once('.')
+        .is_some_and(|(_, extension)| library::VIDEO_EXTENSIONS.contains(&extension.to_ascii_lowercase().as_str()));
+    let key = if video { format!("{uri}#large") } else { uri.to_string() };
+    let path = cache_file(&glib::user_cache_dir().join("blick").join("thumbnails"), &key);
     if png { path } else { path.with_extension("jpg") }
 }
 
@@ -6052,7 +6062,7 @@ fn own_thumbnail(uri: &str, png: bool) -> PathBuf {
 /// full size, and kept in Blick's cache: as a JPEG, a fraction of the size
 /// of a PNG, unless it has see-through parts. `from_png` is set for a PNG
 /// already in the cache, which is replaced only when that saves space.
-async fn shrink_and_save(texture: gdk::Texture, uri: String, from_png: bool) -> gdk::Texture {
+async fn shrink_and_save(texture: gdk::Texture, uri: String, from_png: bool, size: i32) -> gdk::Texture {
     let (width, height) = (texture.width(), texture.height());
     let mut downloader = gdk::TextureDownloader::new(&texture);
     downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
@@ -6065,7 +6075,7 @@ async fn shrink_and_save(texture: gdk::Texture, uri: String, from_png: bool) -> 
             .chunks(stride)
             .any(|row| row[..width as usize * 4].chunks_exact(4).any(|pixel| pixel[3] < 255));
         let pixbuf = Pixbuf::from_bytes(&bytes, Colorspace::Rgb, true, 8, width, height, stride as i32);
-        let scale = (f64::from(THUMB_SIZE) / f64::from(width.max(height))).min(1.);
+        let scale = (f64::from(size) / f64::from(width.max(height))).min(1.);
         let shrunk = scale < 1.;
         let pixbuf = if shrunk {
             let w = ((f64::from(width) * scale).round() as i32).max(1);

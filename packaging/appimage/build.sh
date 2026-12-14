@@ -60,6 +60,10 @@ echo 'TESSDATA_PREFIX=${SHARUN_DIR}/share/tessdata' >> AppDir/.env
 find AppDir \( -name 'libgstnvcodec.so' -o -name 'libgstcuda*.so' -o -name 'libgstvulkan.so' \) -print -delete
 echo 'GSK_RENDERER=gl' >> AppDir/.env
 
+# There is no D-Bus service to start an AppImage, and launchers that copy
+# the desktop file would try one
+sed -i '/^DBusActivatable=/d' AppDir/*.desktop
+
 # Packed as SquashFS by upstream appimagetool with the official runtime:
 # the AppImage catalog and most desktop tools read only SquashFS, while
 # quick-sharun's own packer makes DwarFS. Both are fixed versions, checked

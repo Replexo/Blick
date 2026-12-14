@@ -11,6 +11,9 @@ Categories=GNOME;GTK;Graphics;2DGraphics;RasterGraphics;Viewer;
 MimeType=@MIME_TYPES@
 Keywords=Picture;Graphics;Loupe;Blick;Video;Movie;
 StartupNotify=true
+# Docks match the window to this launcher also when the file is renamed,
+# as AppImage integration does
+StartupWMClass=@APP_ID@
 X-Purism-FormFactor=Workstation;Mobile;
 # Flatpak moves Glance's settings and data over to Blick
 X-Flatpak-RenamedFrom=io.github.Replexo.Glance.desktop;

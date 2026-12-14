@@ -33,7 +33,7 @@ const IMAGE_EXTENSIONS: &[&str] = &[
     "jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "gif", "tif", "tiff", "bmp", "jxl",
     "svg", "ico", "tga", "qoi", "exr", "dng",
 ];
-const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mkv", "webm", "mov", "avi", "ogv", "3gp"];
+pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mkv", "webm", "mov", "avi", "ogv", "3gp"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Item {
