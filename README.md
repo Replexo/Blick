@@ -63,11 +63,11 @@ Or download the file for your system from the [latest release](https://github.co
 
 | System | File | Install |
 |---|---|---|
-| Any Linux (Flatpak) | [`Blick-1.5-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5-x86_64.flatpak) | `flatpak install --user Blick-1.5-x86_64.flatpak` |
-| Any Linux (AppImage) | [`Blick-1.5-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5-x86_64.AppImage) | `chmod +x Blick-1.5-x86_64.AppImage`, then run it |
-| Ubuntu 25.10 and newer | [`blick_1.5_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.5_amd64.deb) | `sudo apt install ./blick_1.5_amd64.deb` |
-| Fedora 43 and newer | [`blick-1.5-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.5-1.fc43.x86_64.rpm` |
-| Arch Linux | [`blick-1.5-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.5-1-x86_64.pkg.tar.zst` |
+| Any Linux (Flatpak) | [`Blick-1.5.1-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5.1-x86_64.flatpak) | `flatpak install --user Blick-1.5.1-x86_64.flatpak` |
+| Any Linux (AppImage) | [`Blick-1.5.1-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5.1-x86_64.AppImage) | `chmod +x Blick-1.5.1-x86_64.AppImage`, then run it |
+| Ubuntu 25.10 and newer | [`blick_1.5.1_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.5.1_amd64.deb) | `sudo apt install ./blick_1.5.1_amd64.deb` |
+| Fedora 43 and newer | [`blick-1.5.1-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5.1-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.5.1-1.fc43.x86_64.rpm` |
+| Arch Linux | [`blick-1.5.1-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5.1-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.5.1-1-x86_64.pkg.tar.zst` |
 
 The Flatpak uses the GNOME 51 runtime, which Flatpak downloads from [Flathub](https://flathub.org/setup) if you don't have it yet. Blick is coming to Flathub itself soon, with automatic updates. You can check your download against `SHA256SUMS` on the release page.
 

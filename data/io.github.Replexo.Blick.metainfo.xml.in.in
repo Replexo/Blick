@@ -78,6 +78,12 @@
   </categories>
 
   <releases>
+    <release version="1.5.1" date="2026-12-14">
+      <description>
+        <p>Video thumbnails are twice as sharp.</p>
+        <p>Docks show Blick under its own icon when it was added from the AppImage.</p>
+      </description>
+    </release>
     <release version="1.5" date="2026-12-13">
       <description>
         <p>Touchpad gestures: swipe down with two fingers to leave a photo, and swipe sideways to go back in the library.</p>

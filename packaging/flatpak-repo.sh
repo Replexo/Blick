@@ -2,7 +2,7 @@
 # Adds a Flatpak bundle to the signed Flatpak repository on GitHub Pages, so
 # `flatpak update` finds new releases:
 #
-#   packaging/flatpak-repo.sh dist/1.5/Blick-1.5-x86_64.flatpak
+#   packaging/flatpak-repo.sh dist/1.5.1/Blick-1.5.1-x86_64.flatpak
 #
 # The repository lives on the gh-pages branch, served at
 # https://replexo.github.io/Blick/. The script commits there; push the branch
