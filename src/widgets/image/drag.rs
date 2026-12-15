@@ -25,6 +25,29 @@ impl LpImage {
         Some(gdk::ContentProvider::for_value(&list.to_value()))
     }
 
+    /// The photo drawn `long_side` pixels long, upright, for an animation
+    /// that moves it while the widget itself is hidden
+    pub fn picture_at(&self, long_side: f64) -> Option<gdk::Paintable> {
+        let imp = self.imp();
+        let (width, height) = self.image_size();
+        let scale = long_side / f64::from(i32::max(width, height).max(1));
+        let orientation = self.metadata().orientation();
+        let render_options = tiling::RenderOptions {
+            scaling_filter: gsk::ScalingFilter::Trilinear,
+            scaling: imp.scaling(),
+            background_color: Some(imp.background_color()),
+        };
+        let snapshot = gtk::Snapshot::new();
+        imp.snapshot_rotate_mirror(
+            &snapshot,
+            -(orientation.rotate().degrees() as f32),
+            orientation.mirror(),
+            scale,
+        );
+        imp.frame_buffer.load().add_to_snapshot(&snapshot, scale, &render_options);
+        snapshot.to_paintable(None)
+    }
+
     /// Returns a thumbnail of the displated image
     pub fn thumbnail(&self) -> Option<gdk::Paintable> {
         let imp = self.imp();

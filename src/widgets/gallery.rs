@@ -239,6 +239,18 @@ mod imp {
         pub(super) shown_cache: RefCell<Option<Rc<Vec<Item>>>>,
         pub(super) scroll_waiters: RefCell<Vec<async_channel::Sender<()>>>,
         pub(super) pinch_base: Cell<f64>,
+        /// The pinch scale at which a pinch past the largest thumbnails
+        /// opened a photo, which grows out of its thumbnail as it goes on
+        pub(super) pinch_open: Cell<Option<f64>>,
+        /// While a pinch goes on, and a moment after: the fingers' small
+        /// moves would scroll the grid instead
+        pub(super) pinching: Cell<bool>,
+        pub(super) pinch_generation: Cell<u32>,
+        /// Where the pointer is over the grid, in the grid's coordinates
+        pub(super) grid_pointer: Cell<Option<(f64, f64)>>,
+        /// The point a zoom keeps in place: the thumbnail under it stays
+        /// under it
+        pub(super) zoom_anchor: Cell<Option<(f64, f64)>>,
         pub(super) sidebar_before_fullscreen: Cell<Option<bool>>,
         pub(super) sidebar_before_media: Cell<Option<bool>>,
         pub(super) wheel_total: Cell<f64>,
@@ -1164,26 +1176,107 @@ mod imp {
             pinch.connect_begin(glib::clone!(
                 #[weak]
                 obj,
-                move |_, _| obj.imp().pinch_base.set(1.)
+                move |_, _| {
+                    let imp = obj.imp();
+                    imp.pinch_base.set(1.);
+                    imp.pinching.set(true);
+                    imp.pinch_generation.set(imp.pinch_generation.get() + 1);
+                    // A scroll still gliding stops
+                    if let Some(scrolled) = imp
+                        .list
+                        .borrow()
+                        .as_ref()
+                        .and_then(|list| list.parent())
+                        .and_downcast::<gtk::ScrolledWindow>()
+                    {
+                        scrolled.set_kinetic_scrolling(false);
+                        scrolled.set_kinetic_scrolling(true);
+                    }
+                }
             ));
             pinch.connect_scale_changed(glib::clone!(
                 #[weak]
                 obj,
-                move |_, scale| {
+                move |gesture, scale| {
                     let imp = obj.imp();
                     let base = imp.pinch_base.get();
+                    // Over a photo, the pinch is the photo's own
+                    if imp.pinch_open.get().is_none()
+                        && imp.pages.visible_child_name().as_deref() == Some("viewer")
+                    {
+                        return;
+                    }
+                    // A photo opened: it follows the fingers, growing out of
+                    // its thumbnail
+                    if imp.pinch_open.get().is_some() {
+                        return;
+                    }
+                    // Pinching out past the largest thumbnails opens the
+                    // photo under the fingers, like Apple Photos
+                    if scale > base * 1.1 && imp.zoom.get() + 1 >= TILE_SIZES.len() {
+                        let tile = gesture.bounding_box_center().and_then(|(x, y)| {
+                            let widget = gesture.widget()?;
+                            let picked = widget.pick(x, y, gtk::PickFlags::DEFAULT)?;
+                            std::iter::successors(Some(picked), |w| w.parent())
+                                .find(|w| w.has_css_class("gallery-tile"))
+                        });
+                        if let Some(tile) = tile
+                            && !imp.select_button.is_active()
+                        {
+                            let path = PathBuf::from(tile.widget_name().as_str());
+                            imp.pinch_open.set(Some(scale));
+                            imp.open_growing(&tile, &path);
+                        }
+                        return;
+                    }
+                    // The thumbnail between the fingers stays between them
+                    let anchor = gesture.bounding_box_center().and_then(|(x, y)| {
+                        let list = imp.list.borrow().clone()?;
+                        let point = imp.pages.compute_point(&list, &graphene::Point::new(x as f32, y as f32))?;
+                        Some((f64::from(point.x()), f64::from(point.y())))
+                    });
                     if scale > base * 1.25 {
                         imp.pinch_base.set(scale);
+                        imp.zoom_anchor.set(anchor);
                         imp.change_zoom(1);
                     } else if scale < base * 0.8 {
                         imp.pinch_base.set(scale);
+                        imp.zoom_anchor.set(anchor);
                         imp.change_zoom(-1);
                     }
                 }
             ));
-            content.add_controller(pinch);
+            // Let go: the photo opens fully, or goes back into the grid
+            let pinch_done = glib::clone!(
+                #[weak]
+                obj,
+                move || {
+                    let imp = obj.imp();
+                    imp.pinch_open.set(None);
+                    // Lifting the fingers may still scroll a little
+                    let generation = imp.pinch_generation.get();
+                    glib::timeout_add_local_once(
+                        std::time::Duration::from_millis(200),
+                        glib::clone!(
+                            #[weak]
+                            obj,
+                            move || {
+                                let imp = obj.imp();
+                                if imp.pinch_generation.get() == generation {
+                                    imp.pinching.set(false);
+                                }
+                            }
+                        ),
+                    );
+                }
+            );
+            let done = pinch_done.clone();
+            pinch.connect_end(move |_, _| done());
+            pinch.connect_cancel(move |_, _| pinch_done());
+            // On the pages, so it goes on once the photo is in front
+            self.pages.add_controller(pinch);
 
-            let wheel = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+            let wheel = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::BOTH_AXES);
             wheel.set_propagation_phase(gtk::PropagationPhase::Capture);
             wheel.connect_scroll(glib::clone!(
                 #[weak]
@@ -1191,11 +1284,21 @@ mod imp {
                 #[upgrade_or]
                 glib::Propagation::Proceed,
                 move |controller, _, dy| {
+                    // A pinch does not scroll as well
+                    if obj.imp().pinching.get() {
+                        return glib::Propagation::Stop;
+                    }
                     if !controller.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
                         return glib::Propagation::Proceed;
                     }
                     // Touchpads scroll in small steps: zoom once a step adds up
                     let imp = obj.imp();
+                    let anchor = imp.grid_pointer.get().and_then(|(x, y)| {
+                        let list = imp.list.borrow().clone()?;
+                        let point = controller.widget()?.compute_point(&list, &graphene::Point::new(x as f32, y as f32))?;
+                        Some((f64::from(point.x()), f64::from(point.y())))
+                    });
+                    imp.zoom_anchor.set(anchor);
                     let total = imp.wheel_total.get() + dy;
                     if total.abs() >= 1. {
                         imp.wheel_total.set(0.);
@@ -1207,6 +1310,18 @@ mod imp {
                 }
             ));
             content.add_controller(wheel);
+            let pointer = gtk::EventControllerMotion::new();
+            pointer.connect_motion(glib::clone!(
+                #[weak]
+                obj,
+                move |_, x, y| obj.imp().grid_pointer.set(Some((x, y)))
+            ));
+            pointer.connect_leave(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().grid_pointer.set(None)
+            ));
+            content.add_controller(pointer);
 
             let keys = gtk::ShortcutController::new();
             keys.set_scope(gtk::ShortcutScope::Global);
@@ -1344,7 +1459,16 @@ mod imp {
             let Some(list) = self.list.borrow().clone() else {
                 return;
             };
-            // The photo at the top stays in view
+            // The thumbnail under the pointer or fingers stays where it is
+            let anchor = self.zoom_anchor.take().and_then(|(x, y)| {
+                let picked = list.pick(x, y, gtk::PickFlags::DEFAULT)?;
+                let tile = std::iter::successors(Some(picked), |w| w.parent())
+                    .find(|w| w.has_css_class("gallery-tile"))?;
+                let bounds = tile.compute_bounds(&list)?;
+                let fraction = (y as f32 - bounds.y()) / bounds.height().max(1.);
+                Some((PathBuf::from(tile.widget_name().as_str()), fraction, y))
+            });
+            // Otherwise the photo at the top stays in view
             let top = list
                 .vadjustment()
                 .and_then(|adjustment| list.row_at(adjustment.value()))
@@ -1358,7 +1482,26 @@ mod imp {
             list.start_zoom(ratio);
             self.columns.set(0);
             self.relayout();
-            if let Some(top) = &top {
+            if let Some((path, fraction, y)) = anchor {
+                let index = self
+                    .rows
+                    .borrow()
+                    .iter()
+                    .position(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| item.path == path)));
+                if let Some(top) = index.and_then(|index| list.row_top(index)) {
+                    let size = match self.tile_px.get() {
+                        0 => self.tile_size(),
+                        size => size,
+                    };
+                    let value = f64::from(top) + f64::from(fraction) * f64::from(size) - y;
+                    if let Some(adjustment) = list.vadjustment() {
+                        adjustment.set_value(value);
+                        // Again once the new height is laid out, as the
+                        // grid may only now be tall enough
+                        glib::idle_add_local_once(move || adjustment.set_value(value));
+                    }
+                }
+            } else if let Some(top) = &top {
                 self.scroll_to_row(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| &item.path == top)));
             }
             let target = adw::CallbackAnimationTarget::new(glib::clone!(
@@ -2124,8 +2267,8 @@ mod imp {
                     } else if imp.select_button.is_active() {
                         let selected = !imp.selection.borrow().contains(&path);
                         imp.set_selected(&path, tile.upcast_ref(), selected);
-                    } else if let Some(open) = imp.open.borrow().as_ref() {
-                        imp.open_item(open, &path);
+                    } else {
+                        imp.open_growing(tile.upcast_ref(), &path);
                     }
                 }
             ));
@@ -2608,7 +2751,99 @@ mod imp {
                     if from <= 0. {
                         return;
                     }
-                    let leave = from > 0.3;
+                    imp.settle_swipe(from > 0.3);
+                }
+            ));
+            self.viewer.add_controller(swipe);
+            self.connect_swipe_pointer();
+        }
+
+        /// Opens `path`, growing out of `tile`, as Apple Photos does
+        pub(super) fn open_growing(&self, tile: &gtk::Widget, path: &Path) {
+            let origin = tile.compute_bounds(&self.pages);
+            // A video's player has no still picture to grow
+            let video = crate::widgets::image_page::is_video(&gio::File::for_path(path));
+            if !video {
+                self.viewer.set_origin(origin);
+            }
+            if let Some(open) = self.open.borrow().as_ref() {
+                self.open_item(open, path);
+            }
+            if !video {
+                self.grow_photo();
+            }
+        }
+
+        /// The photo just opened grows out of its thumbnail, once it has
+        /// loaded; until then the grid stays in view
+        pub(super) fn grow_photo(&self) {
+            let obj = self.obj();
+            self.set_swipe(1.);
+            let waited = Rc::new(Cell::new(0));
+            let drawn = Rc::new(Cell::new(0));
+            glib::timeout_add_local(
+                std::time::Duration::from_millis(16),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    #[upgrade_or]
+                    glib::ControlFlow::Break,
+                    move || {
+                        let imp = obj.imp();
+                        let loaded = imp
+                            .viewer
+                            .child()
+                            .and_downcast::<crate::widgets::LpImageWindow>()
+                            .and_then(|window| window.image_view().current_image())
+                            .is_some_and(|image| image.is_loaded());
+                        waited.set(waited.get() + 1);
+                        // Drawn once on screen first, or its picture is blank
+                        if loaded && drawn.get() < 2 {
+                            drawn.set(drawn.get() + 1);
+                            return glib::ControlFlow::Continue;
+                        }
+                        if !loaded && waited.get() < 60 {
+                            return glib::ControlFlow::Continue;
+                        }
+                        // A video, or a photo that would not load: shown at once
+                        if !loaded {
+                            imp.set_swipe(0.);
+                            imp.viewer.set_origin(None);
+                            return glib::ControlFlow::Break;
+                        }
+                        // Measured now that the photo is there
+                        imp.set_swipe(0.);
+                        imp.set_swipe(1.);
+                        let target = adw::CallbackAnimationTarget::new(glib::clone!(
+                            #[weak]
+                            obj,
+                            move |value| obj.imp().set_swipe(value)
+                        ));
+                        let animation = adw::TimedAnimation::new(&imp.viewer, 1., 0., 320, target);
+                        animation.set_easing(adw::Easing::EaseOutCubic);
+                        animation.connect_done(glib::clone!(
+                            #[weak]
+                            obj,
+                            move |_| {
+                                obj.imp().set_swipe(0.);
+                                obj.imp().viewer.set_origin(None);
+                            }
+                        ));
+                        animation.play();
+                        imp.swipe_animation.replace(Some(animation));
+                        glib::ControlFlow::Break
+                    }
+                ),
+            );
+        }
+
+        /// The photo, let go, opens fully or shrinks away back to the grid
+        pub(super) fn settle_swipe(&self, leave: bool) {
+            let obj = self.obj();
+            let imp = self;
+            let from = imp.viewer.progress();
+            {
+                {
                     let target = adw::CallbackAnimationTarget::new(glib::clone!(
                         #[weak]
                         obj,
@@ -2631,6 +2866,9 @@ mod imp {
                                 imp.pages.visible_child_name().as_deref() == Some("viewer");
                             if !viewer_shown {
                                 imp.set_swipe(0.);
+                                imp.viewer.set_origin(None);
+                            } else if !leave {
+                                imp.viewer.set_origin(None);
                             } else if leave {
                                 imp.go_back();
                                 // Shown again as usual once the grid is in front
@@ -2639,7 +2877,10 @@ mod imp {
                                     glib::clone!(
                                         #[weak]
                                         obj,
-                                        move || obj.imp().set_swipe(0.)
+                                        move || {
+                                            obj.imp().set_swipe(0.);
+                                            obj.imp().viewer.set_origin(None);
+                                        }
                                     ),
                                 );
                             }
@@ -2648,9 +2889,11 @@ mod imp {
                     animation.play();
                     imp.swipe_animation.replace(Some(animation));
                 }
-            ));
-            self.viewer.add_controller(swipe);
+            }
+        }
 
+        fn connect_swipe_pointer(&self) {
+            let obj = self.obj();
             let motion = gtk::EventControllerMotion::new();
             motion.connect_motion(glib::clone!(
                 #[weak]
@@ -2694,7 +2937,8 @@ mod imp {
                         opacity
                     }
                 };
-                header.set_opacity(opacity * (1. - (progress * 4.).min(1.)));
+                let shown = if self.viewer.has_origin() { 1. - progress } else { 1. - (progress * 4.).min(1.) };
+                header.set_opacity(opacity * shown);
             } else if let Some(opacity) = self.swipe_header_opacity.take() {
                 header.set_opacity(opacity);
             }
@@ -5536,7 +5780,7 @@ pub struct Thumbnails {
 /// Bytes of thumbnails kept in memory: about 250 photos
 const MEMORY_LIMIT: usize = 48 * 1024 * 1024;
 /// Longest side of a thumbnail
-const THUMB_SIZE: i32 = 256;
+const THUMB_SIZE: i32 = 512;
 /// Longest side of a video's thumbnail: videos are wide, and a square tile
 /// shows only the middle of the frame, so it needs more pixels to be sharp
 const VIDEO_THUMB_SIZE: i32 = 512;
@@ -6002,8 +6246,9 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     // GNOME's thumbnails of videos have film-strip edges drawn on, so videos
     // use Blick's own frames only
     if !crate::widgets::image_page::is_video(&file) {
-        candidates.insert(0, cache_file(&cache.join("thumbnails").join("large"), &uri));
-        candidates.insert(1, cache_file(&cache.join("thumbnails").join("normal"), &uri));
+        // GNOME's own, at the same size or larger
+        candidates.insert(0, cache_file(&cache.join("thumbnails").join("x-large"), &uri));
+        candidates.insert(1, cache_file(&cache.join("thumbnails").join("xx-large"), &uri));
     }
     let source = path.clone();
     let found = gio::spawn_blocking(move || {
@@ -6049,11 +6294,8 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
 /// Blick's own cached thumbnail of `uri`: a JPEG, or a PNG when it has
 /// see-through parts
 fn own_thumbnail(uri: &str, png: bool) -> PathBuf {
-    // Videos get a new name, as older versions kept them smaller
-    let video = uri
-        .rsplit_once('.')
-        .is_some_and(|(_, extension)| library::VIDEO_EXTENSIONS.contains(&extension.to_ascii_lowercase().as_str()));
-    let key = if video { format!("{uri}#large") } else { uri.to_string() };
+    // A new name, as older versions kept them smaller
+    let key = format!("{uri}#large");
     let path = cache_file(&glib::user_cache_dir().join("blick").join("thumbnails"), &key);
     if png { path } else { path.with_extension("jpg") }
 }
