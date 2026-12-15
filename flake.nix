@@ -11,7 +11,7 @@
         "aarch64-linux"
       ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      version = "1.5.1";
+      version = "1.5.2";
     in
     {
       packages = forAll (pkgs: rec {

@@ -78,6 +78,15 @@
   </categories>
 
   <releases>
+    <release version="1.5.2" date="2026-12-15">
+      <description>
+        <p>Pinching past the largest library size opens the photo under your fingers, growing it out of its thumbnail.</p>
+        <p>Zooming the library keeps the thumbnail under the pointer in place, and a pinch no longer scrolls.</p>
+        <p>Swiping a photo down slides it down as it shrinks, without the ghost image.</p>
+        <p>Sharper library thumbnails.</p>
+        <p>The AppImage no longer closes when it opens a photo with a GPS location.</p>
+      </description>
+    </release>
     <release version="1.5.1" date="2026-12-14">
       <description>
         <p>Video thumbnails are twice as sharp.</p>
