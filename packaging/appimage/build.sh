@@ -54,6 +54,13 @@ mkdir -p AppDir/share/tessdata
 cp /usr/share/tessdata/*.traineddata AppDir/share/tessdata/
 echo 'TESSDATA_PREFIX=${SHARUN_DIR}/share/tessdata' >> AppDir/.env
 
+# Place names for photos with GPS data. libgweather looks for its database
+# at a fixed system path and aborts if it is missing, so it is bundled and
+# pointed to here.
+mkdir -p AppDir/share/gweather-locations
+cp /usr/lib/gweather-locations/Locations.bin AppDir/share/gweather-locations/
+echo 'LIBGWEATHER_LOCATIONS_PATH=${SHARUN_DIR}/share/gweather-locations/Locations.bin' >> AppDir/.env
+
 # Keep a laptop's NVIDIA card asleep: GStreamer's NVIDIA plugins probe CUDA
 # when the plugins are scanned, and GTK's Vulkan renderer opens every GPU.
 # OpenGL draws on the default one, the built-in GPU on such laptops.
