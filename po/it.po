@@ -22,9 +22,9 @@ msgstr ""
 #: data/io.github.Replexo.Blick.desktop.in.in:2
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
 #: src/widgets/image_window.rs:1008
-#, fuzzy
+#
 msgid "Blick"
-msgstr "Annulla"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
 msgid "Image Viewer"
@@ -36,9 +36,9 @@ msgid "View and edit images"
 msgstr "Visualizzazione e modifica di immagini"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
+#
 msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "Immagine;Fotografia;Grafica;Immagini;Loupe;"
+msgstr "Picture;Graphics;Loupe;Blick;Immagine;Fotografia;Grafica;Immagini;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
@@ -49,39 +49,44 @@ msgid ""
 "Blick is an image viewer with built-in editing. Browse your images, view "
 "their metadata, and make quick edits without opening a separate editor."
 msgstr ""
+"Blick è un visualizzatore di immagini con strumenti di modifica integrati. "
+"Sfoglia le immagini, consulta i loro metadati e apporta modifiche rapide "
+"senza aprire un editor separato."
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
 msgid ""
 "Mark up images with a brush, highlighter, lines, arrows, shapes and text"
 msgstr ""
+"Annota le immagini con pennello, evidenziatore, linee, frecce, forme e testo"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
 msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+msgstr "Regola luminosità, contrasto, alte luci, ombre e saturazione"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
 msgid "Crop to an aspect ratio, rotate, flip and resize"
-msgstr ""
+msgstr "Ritaglia secondo un rapporto di forma, ruota, capovolgi e ridimensiona"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
 msgid "Undo and redo every edit, and save a copy or replace the original"
 msgstr ""
+"Annulla e ripeti ogni modifica, e salva una copia o sostituisci l'originale"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
 msgid "Blick is based on Loupe, the GNOME image viewer."
-msgstr ""
+msgstr "Blick è basato su Loupe, il visualizzatore di immagini di GNOME."
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
 msgid "Marking up an image"
-msgstr ""
+msgstr "Annotare un'immagine"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
 msgid "Adjusting colours"
-msgstr ""
+msgstr "Regolare i colori"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
 msgid "Cropping"
-msgstr ""
+msgstr "Ritagliare"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
 msgid ""
@@ -89,6 +94,9 @@ msgid ""
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
+"Prima versione di Blick, basata su Loupe 51.1. Aggiunge le viste di modifica "
+"Annotazioni, Regola e Ritaglia, annulla e ripeti, l'ingrandimento "
+"nell'editor e le scorciatoie da tastiera per gli strumenti di annotazione."
 
 #: data/resources/shortcuts-dialog.ui:6
 msgctxt "shortcut window"
@@ -278,10 +286,10 @@ msgid "Open Editing View"
 msgstr "Apre la vista Modifica"
 
 #: data/resources/shortcuts-dialog.ui:235
-#, fuzzy
+#
 msgctxt "shortcut window"
 msgid "Crop"
-msgstr "Strumento di ritaglio"
+msgstr "Ritaglia"
 
 #: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
@@ -316,47 +324,47 @@ msgstr "Applica ritaglio"
 #: data/resources/shortcuts-dialog.ui:291
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
+msgstr "Annotazioni"
 
 #: data/resources/shortcuts-dialog.ui:294
 msgctxt "shortcut window"
 msgid "Select, Move and Resize Markup"
-msgstr ""
+msgstr "Seleziona, sposta e ridimensiona le annotazioni"
 
 #: data/resources/shortcuts-dialog.ui:300
 msgctxt "shortcut window"
 msgid "Brush"
-msgstr ""
+msgstr "Pennello"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
 msgid "Line"
-msgstr ""
+msgstr "Linea"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
 msgid "Arrow"
-msgstr ""
+msgstr "Freccia"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
 msgid "Rectangle"
-msgstr ""
+msgstr "Rettangolo"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
 msgid "Ellipse"
-msgstr ""
+msgstr "Ellisse"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
 msgid "Text"
-msgstr ""
+msgstr "Testo"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "Gomma"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
@@ -365,11 +373,12 @@ msgstr "Davide Ferracin <davide.ferracin@protonmail.com>"
 
 #: src/application.rs:226
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick è ora il visualizzatore di immagini predefinito"
 
 #: src/application.rs:235
 msgid "Could not make Blick the default image viewer"
 msgstr ""
+"Impossibile impostare Blick come visualizzatore di immagini predefinito"
 
 #: src/file_model.rs:211
 msgid "Could not list other files in directory."
@@ -475,27 +484,27 @@ msgstr "Rilasciare l'immagine per mostrarla"
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "Luminosità"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "Contrasto"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "Alte luci"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "Ombre"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "Saturazione"
 
 #: src/widgets/edit/color_card.rs:204
 msgid "Hex Color"
-msgstr ""
+msgstr "Colore esadecimale"
 
 #: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
 #: src/widgets/edit/crop.ui:112
@@ -535,13 +544,13 @@ msgid "16:9"
 msgstr "16:9"
 
 #: src/widgets/edit/crop.ui:188
-#, fuzzy
+#
 msgid "Landscape"
-msgstr "Orientamento orizzontale"
+msgstr "Orizzontale"
 
 #: src/widgets/edit/crop.ui:196
 msgid "Portrait"
-msgstr ""
+msgstr "Verticale"
 
 #: src/widgets/edit/crop.ui:217
 msgid "Rotate Counter Clockwise"
@@ -557,7 +566,7 @@ msgstr "Rifletti orizzontalmente"
 
 #: src/widgets/edit/crop.ui:238
 msgid "Resize"
-msgstr ""
+msgstr "Ridimensiona"
 
 #: src/widgets/edit/crop.ui:249
 msgid "_Reset"
@@ -573,144 +582,144 @@ msgstr "Ritaglia selezione"
 
 #: src/widgets/edit/markup.ui:27
 msgid "Choose a Color"
-msgstr ""
+msgstr "Scegli un colore"
 
 #: src/widgets/edit/markup.ui:59
 msgid "Blue"
-msgstr ""
+msgstr "Blu"
 
 #: src/widgets/edit/markup.ui:79
 msgid "Yellow"
-msgstr ""
+msgstr "Giallo"
 
 #: src/widgets/edit/markup.ui:99
-#, fuzzy
+#
 msgid "Red"
-msgstr "_Ricarica"
+msgstr "Rosso"
 
 #: src/widgets/edit/markup.ui:119
 msgid "Orange"
-msgstr ""
+msgstr "Arancione"
 
 #: src/widgets/edit/markup.ui:139
 msgid "Green"
-msgstr ""
+msgstr "Verde"
 
 #: src/widgets/edit/markup.ui:171
 msgid "Outline"
-msgstr ""
+msgstr "Contorno"
 
 #: src/widgets/edit/markup.ui:179
 msgid "Filled"
-msgstr ""
+msgstr "Pieno"
 
 #: src/widgets/edit/markup.ui:196
 msgid "Thin"
-msgstr ""
+msgstr "Sottile"
 
 #: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
 msgid "Medium"
-msgstr ""
+msgstr "Medio"
 
 #: src/widgets/edit/markup.ui:232
 msgid "Thick"
-msgstr ""
+msgstr "Spesso"
 
 #: src/widgets/edit/markup.ui:250
 msgid "Very Thick"
-msgstr ""
+msgstr "Molto spesso"
 
 #: src/widgets/edit/markup.ui:279
 msgid "Small"
-msgstr ""
+msgstr "Piccolo"
 
 #: src/widgets/edit/markup.ui:309
 msgid "Large"
-msgstr ""
+msgstr "Grande"
 
 #: src/widgets/edit/markup.ui:324
 msgid "Very Large"
-msgstr ""
+msgstr "Molto grande"
 
 #: src/widgets/edit/markup.ui:344
 msgid "Sans"
-msgstr ""
+msgstr "Sans"
 
 #: src/widgets/edit/markup.ui:359
 msgid "Serif"
-msgstr ""
+msgstr "Serif"
 
 #: src/widgets/edit/markup.ui:374
 msgid "Monospace"
-msgstr ""
+msgstr "Monospazio"
 
 #: src/widgets/edit/markup.ui:389
-#, fuzzy
+#
 msgid "Handwriting"
-msgstr "Modifica"
+msgstr "Scrittura a mano"
 
 #: src/widgets/edit/markup.ui:427
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "Sposta, ridimensiona e ruota"
 
 #: src/widgets/edit/markup.ui:435
 msgid "Paintbrush"
-msgstr ""
+msgstr "Pennello"
 
 #: src/widgets/edit/markup.ui:443
 msgid "Highlighter"
-msgstr ""
+msgstr "Evidenziatore"
 
 #: src/widgets/edit/markup.ui:451
 msgid "Line"
-msgstr ""
+msgstr "Linea"
 
 #: src/widgets/edit/markup.ui:459
 msgid "Arrow"
-msgstr ""
+msgstr "Freccia"
 
 #: src/widgets/edit/markup.ui:467
 msgid "Rectangle"
-msgstr ""
+msgstr "Rettangolo"
 
 #: src/widgets/edit/markup.ui:475
 msgid "Circle"
-msgstr ""
+msgstr "Cerchio"
 
 #: src/widgets/edit/markup.ui:483
 msgid "Text"
-msgstr ""
+msgstr "Testo"
 
 #: src/widgets/edit/markup.ui:491
 msgid "Eraser"
-msgstr ""
+msgstr "Gomma"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
+#
 msgid "Resize Image"
-msgstr "Ruota immagine"
+msgstr "Ridimensiona immagine"
 
 #: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
 msgid "_Cancel"
 msgstr "A_nnulla"
 
 #: src/widgets/edit/resize_dialog.ui:22
-#, fuzzy
+#
 msgid "_Resize"
-msgstr "_Reimposta"
+msgstr "_Ridimensiona"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "_Larghezza"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
+#
 msgid "_Height"
 msgstr "_Altezza"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "Dimensione in percentuale"
 
 #. Translators: Filename suffix, {} is replaced by a number
 #: src/widgets/edit_window.rs:368
@@ -774,7 +783,7 @@ msgstr "Salva"
 
 #: src/widgets/edit_window.ui:33
 msgid "Hold to Show Original"
-msgstr ""
+msgstr "Tieni premuto per mostrare l'originale"
 
 #: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
 msgid "Undo"
@@ -782,54 +791,54 @@ msgstr "Annulla"
 
 #: src/widgets/edit_window.ui:46
 msgid "Redo"
-msgstr ""
+msgstr "Ripeti"
 
 #: src/widgets/edit_window.ui:120
-#, fuzzy
+#
 msgid "Crop"
-msgstr "Strumento di ritaglio"
+msgstr "Ritaglia"
 
 #: src/widgets/edit_window.ui:124
 msgid "Cr_op"
-msgstr ""
+msgstr "Ri_taglia"
 
 #: src/widgets/edit_window.ui:133
 msgid "Adjust"
-msgstr ""
+msgstr "Regola"
 
 #: src/widgets/edit_window.ui:137
 msgid "A_djust"
-msgstr ""
+msgstr "Re_gola"
 
 #: src/widgets/edit_window.ui:146
 msgid "Markup"
-msgstr ""
+msgstr "Annotazioni"
 
 #: src/widgets/edit_window.ui:150
 msgid "_Markup"
-msgstr ""
+msgstr "A_nnotazioni"
 
 #: src/widgets/edit_window.ui:160
 msgid "_Save"
 msgstr "_Salva"
 
 #: src/widgets/edit_window.ui:181
-#, fuzzy
+#
 msgid "_Save a Copy…"
-msgstr "_Salva come…"
+msgstr "_Salva una copia…"
 
 #: src/widgets/edit_window.ui:189
 msgid "Save changes and keep original."
-msgstr ""
+msgstr "Salva le modifiche e mantiene l'originale."
 
 #: src/widgets/edit_window.ui:209
 msgid "_Replace Original"
 msgstr "Sos_tituisci originale"
 
 #: src/widgets/edit_window.ui:217
-#, fuzzy
+#
 msgid "Original image will be moved to the trash."
-msgstr "L'immagine originale verrà spostata nel cestino"
+msgstr "L'immagine originale verrà spostata nel cestino."
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -1001,7 +1010,7 @@ msgstr "Apri immagine"
 
 #: src/widgets/image_window.rs:663
 msgid "_Updates"
-msgstr ""
+msgstr "A_ggiornamenti"
 
 #: src/widgets/image_window.rs:721
 msgid "Image copied to clipboard"
@@ -1041,9 +1050,9 @@ msgid "_Open…"
 msgstr "_Apri…"
 
 #: src/widgets/image_window.ui:64
-#, fuzzy
+#
 msgid "_Make Default Image Viewer"
-msgstr "_Informazioni su Visualizzatore di immagini"
+msgstr "I_mposta come visualizzatore di immagini predefinito"
 
 #: src/widgets/image_window.ui:74
 msgid "_Help"
@@ -1054,9 +1063,9 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Scorciatoie da tastiera"
 
 #: src/widgets/image_window.ui:82
-#, fuzzy
+#
 msgid "_About Blick"
-msgstr "_Informazioni su Loupe"
+msgstr "I_nformazioni su Blick"
 
 #: src/widgets/image_window.ui:152
 msgid "Toggle Fullscreen"
@@ -1075,9 +1084,9 @@ msgid "Edit Image"
 msgstr "Modifica immagine"
 
 #: src/widgets/image_window.ui:204
-#, fuzzy
+#
 msgid "Select Text in Image"
-msgstr "Immagine successiva"
+msgstr "Seleziona il testo nell'immagine"
 
 #: src/widgets/image_window.ui:292
 msgid "View and Edit Images"
@@ -1376,94 +1385,94 @@ msgid "CICP"
 msgstr "CICP"
 
 #: src/widgets/text_layer.rs:116
-#, fuzzy
+#
 msgid "Copy"
-msgstr "_Copia"
+msgstr "Copia"
 
 #: src/widgets/text_layer.rs:121
 msgid "Select All"
-msgstr ""
+msgstr "Seleziona tutto"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
+#
 msgid "Text copied to clipboard"
-msgstr "Immagine copiata negli appunti"
+msgstr "Testo copiato negli appunti"
 
 #: src/widgets/update_dialog.rs:72
 msgid "What’s New"
-msgstr ""
+msgstr "Novità"
 
 #: src/widgets/update_dialog.rs:176
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "Ricerca di aggiornamenti…"
 
 #: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
 #: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
 msgid "Close"
-msgstr ""
+msgstr "Chiudi"
 
 #: src/widgets/update_dialog.rs:195
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick è aggiornato"
 
 #: src/widgets/update_dialog.rs:199
 #, rust-format
 msgid "Version {}"
-msgstr ""
+msgstr "Versione {}"
 
 #: src/widgets/update_dialog.rs:207
 msgid "Could Not Check for Updates"
-msgstr ""
+msgstr "Impossibile verificare la disponibilità di aggiornamenti"
 
 #: src/widgets/update_dialog.rs:210
 msgid "Check your internet connection and try again."
-msgstr ""
+msgstr "Controlla la connessione a Internet e riprova."
 
 #: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
 msgid "Try Again"
-msgstr ""
+msgstr "Riprova"
 
 #: src/widgets/update_dialog.rs:220
 #, rust-format
 msgid "Blick {} Is Available"
-msgstr ""
+msgstr "Blick {} è disponibile"
 
 #: src/widgets/update_dialog.rs:224
 #, rust-format
 msgid "You have version {}"
-msgstr ""
+msgstr "Hai la versione {}"
 
 #: src/widgets/update_dialog.rs:227
 msgid "Later"
-msgstr ""
+msgstr "Più tardi"
 
 #: src/widgets/update_dialog.rs:232
 msgid "Update"
-msgstr ""
+msgstr "Aggiorna"
 
 #: src/widgets/update_dialog.rs:236
 msgid "Open Download Page"
-msgstr ""
+msgstr "Apri la pagina di download"
 
 #: src/widgets/update_dialog.rs:252
 msgid "Downloading…"
-msgstr ""
+msgstr "Download in corso…"
 
 #: src/widgets/update_dialog.rs:270
 msgid "The download failed."
-msgstr ""
+msgstr "Il download non è riuscito."
 
 #: src/widgets/update_dialog.rs:283
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "Riavvia Blick per usare la nuova versione."
 
 #: src/widgets/update_dialog.rs:284
 msgid "Restart Blick"
-msgstr ""
+msgstr "Riavvia Blick"
 
 #: src/widgets/update_dialog.rs:306
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "Completa l'installazione nella finestra che si è aperta."
 
 #: src/widgets/window.rs:251
 msgid "Show Details"
