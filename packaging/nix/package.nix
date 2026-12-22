@@ -23,6 +23,7 @@
   lcms2,
   fontconfig,
   libsoup_3,
+  libarchive,
   tesseract,
   leptonica,
   gst_all_1,
@@ -67,6 +68,7 @@ stdenv.mkDerivation {
     lcms2
     fontconfig
     libsoup_3
+    libarchive
     tesseract
     leptonica
     gst_all_1.gstreamer

@@ -57,6 +57,8 @@ use gtk::gio::{self};
 
 pub mod about;
 pub mod application;
+pub mod cloud;
+pub mod comic;
 pub mod config;
 pub mod default_app;
 pub mod decoder;

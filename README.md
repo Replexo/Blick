@@ -98,7 +98,7 @@ All shortcuts are listed under **Keyboard Shortcuts** in the main menu.
 
 ## Build from source
 
-You need GTK 4.20, libadwaita 1.8, libgweather 4, libseccomp, libheif 1.17, the glycin loaders, Tesseract 5 with Leptonica, and Rust 1.93 or newer.
+You need GTK 4.20, libadwaita 1.8, libgweather 4, libseccomp, libheif 1.17, libarchive, the glycin loaders, Tesseract 5 with Leptonica, and Rust 1.93 or newer.
 
 ```sh
 meson setup builddir

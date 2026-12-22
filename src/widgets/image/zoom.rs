@@ -49,10 +49,12 @@ impl imp::LpImage {
         let widget_aspect_ratio = available_width / available_height;
 
         let max_zoom_factor = match self.fit_mode.get() {
-            // Video frames fill the view like the playing video
+            // Video frames fill the view like the playing video, and a
+            // picture smaller than the window is enlarged to fill it too
             _ if self.video_frame.get() => f64::MAX,
+            FitMode::BestFit => f64::MAX,
             // Do not allow to zoom larger than original size
-            FitMode::BestFit | FitMode::ExactVolatile => 1.,
+            FitMode::ExactVolatile => 1.,
             // Allow arbitrary zoom
             FitMode::LargeFit => f64::MAX,
         };

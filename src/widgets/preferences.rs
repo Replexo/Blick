@@ -29,6 +29,7 @@ pub fn present(parent: Option<&gtk::Window>) {
     dialog.set_search_enabled(true);
     dialog.add(&general_page(&dialog));
     dialog.add(&gallery_page());
+    dialog.add(&sync_page());
     dialog.add(&privacy_page(&dialog));
     dialog.present(parent);
 }
@@ -262,6 +263,11 @@ fn gallery_page() -> adw::PreferencesPage {
     videos.set_title(&gettext("Show Videos in Library"));
     settings.bind("library-videos", &videos, "active").build();
     shown.add(&videos);
+    let whole = adw::SwitchRow::new();
+    whole.set_title(&gettext("Show Whole Photos"));
+    whole.set_subtitle(&gettext("Shows each photo in its own shape instead of a cropped square"));
+    settings.bind("library-whole-photos", &whole, "active").build();
+    shown.add(&whole);
     let sort = adw::ComboRow::new();
     sort.set_title(&gettext("Sort By"));
     let orders = [
@@ -457,4 +463,506 @@ fn fill_folders(
         group.add(&row);
         rows.borrow_mut().push(row);
     }
+}
+
+/// Accounts on photo servers whose photos show in the library, and whether
+/// to keep copies of them
+fn sync_page() -> adw::PreferencesPage {
+    let page = adw::PreferencesPage::new();
+    page.set_title(&gettext("Sync"));
+    page.set_icon_name(Some("glance-cloud-symbolic"));
+
+    let group = adw::PreferencesGroup::new();
+    group.set_title(&gettext("Accounts"));
+    group.set_description(Some(&gettext(
+        "Photos and videos in your Immich, Nextcloud, PhotoPrism, Ente or Dropbox account show in the gallery",
+    )));
+    let rows: std::rc::Rc<std::cell::RefCell<Vec<adw::ActionRow>>> = Default::default();
+    fill_accounts(&group, &rows);
+    page.add(&group);
+
+    let add = adw::ButtonRow::new();
+    add.set_title(&gettext("_Add Account"));
+    add.set_use_underline(true);
+    add.set_start_icon_name(Some("glance-add-symbolic"));
+    add.connect_activated(glib::clone!(
+        #[weak]
+        group,
+        #[strong]
+        rows,
+        move |row| add_account(row.upcast_ref(), &group, &rows)
+    ));
+    let adding = adw::PreferencesGroup::new();
+    adding.add(&add);
+    page.add(&adding);
+
+    page.add(&backup_group());
+
+    let keep = adw::SwitchRow::new();
+    keep.set_title(&gettext("Keep Copies on This Computer"));
+    keep.set_subtitle(&gettext(
+        "Downloads every photo so all of them open without internet, instead of each when it is opened",
+    ));
+    LpApplication::default().settings().bind("cloud-keep-copies", &keep, "active").build();
+    keep.connect_active_notify(|_| crate::cloud::refresh());
+    let copies = adw::PreferencesGroup::new();
+    copies.set_title(&gettext("Downloads"));
+    copies.add(&keep);
+    page.add(&copies);
+    page
+}
+
+/// The account new photos and videos are copied to, and how far it got
+fn backup_group() -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::new();
+    group.set_title(&gettext("Back Up"));
+    group.set_description(Some(&gettext(
+        "Photos and videos on this computer are copied to the account, and new ones as they come",
+    )));
+    let account = adw::ComboRow::new();
+    account.set_title(&gettext("Back Up To"));
+    let status = adw::ActionRow::new();
+    status.set_title(&gettext("Status"));
+    status.add_css_class("property");
+    let spinner = adw::Spinner::new();
+    status.add_suffix(&spinner);
+    group.add(&account);
+    group.add(&status);
+
+    // The choices: off, or each account photos can be sent to
+    let ids: std::rc::Rc<std::cell::RefCell<Vec<String>>> = Default::default();
+    // Filling the list is not a choice
+    let filling = std::rc::Rc::new(std::cell::Cell::new(false));
+    let fill = glib::clone!(
+        #[weak]
+        account,
+        #[strong]
+        ids,
+        #[strong]
+        filling,
+        #[upgrade_or]
+        glib::ControlFlow::Break,
+        move || {
+            filling.set(true);
+            let accounts = crate::cloud::upload_accounts();
+            let names = gtk::StringList::new(&[&gettext("Off")]);
+            for other in &accounts {
+                names.append(&other.label());
+            }
+            ids.replace(std::iter::once(String::new()).chain(accounts.into_iter().map(|other| other.id)).collect());
+            let current = LpApplication::default().settings().string("backup-account");
+            account.set_model(Some(&names));
+            let position = ids.borrow().iter().position(|id| id == current.as_str()).unwrap_or(0);
+            account.set_selected(position as u32);
+            account.set_sensitive(ids.borrow().len() > 1);
+            filling.set(false);
+            glib::ControlFlow::Continue
+        }
+    );
+    let _ = fill();
+    crate::cloud::connect_changed(fill);
+    account.connect_selected_notify(glib::clone!(
+        #[strong]
+        ids,
+        #[strong]
+        filling,
+        move |row| {
+            if filling.get() {
+                return;
+            }
+            let Some(id) = ids.borrow().get(row.selected() as usize).cloned() else {
+                return;
+            };
+            let settings = LpApplication::default().settings();
+            if settings.string("backup-account") != id {
+                let _ = settings.set_string("backup-account", &id);
+            }
+        }
+    ));
+
+    let show = glib::clone!(
+        #[weak]
+        status,
+        #[weak]
+        spinner,
+        #[upgrade_or]
+        glib::ControlFlow::Break,
+        move || {
+            let backup = crate::cloud::backup_state();
+            let on = crate::cloud::backup_account().is_some();
+            status.set_visible(on || backup.running);
+            spinner.set_visible(backup.running);
+            let text = if backup.running && backup.total == 0 {
+                gettext("Looking for new files…")
+            } else if backup.running {
+                gettext("Copying {} of {}")
+                    .replacen("{}", &(backup.done + backup.failed + 1).min(backup.total).to_string(), 1)
+                    .replacen("{}", &backup.total.to_string(), 1)
+            } else if let Some(problem) = backup.problem.filter(|_| backup.failed > 0 || backup.total == 0) {
+                if backup.failed > 0 {
+                    format!(
+                        "{} · {problem}",
+                        ngettext("{} file not copied", "{} files not copied", backup.failed as u32)
+                    )
+                } else {
+                    problem
+                }
+            } else {
+                gettext("Up to date")
+            };
+            status.set_subtitle(&glib::markup_escape_text(&text));
+            glib::ControlFlow::Continue
+        }
+    );
+    let _ = show();
+    crate::cloud::connect_backup(show.clone());
+    let settings = LpApplication::default().settings();
+    let handler = settings.connect_changed(Some("backup-account"), move |_, _| {
+        let _ = show();
+    });
+    let handler = std::cell::Cell::new(Some(handler));
+    group.connect_destroy(move |_| {
+        if let Some(handler) = handler.take() {
+            settings.disconnect(handler);
+        }
+    });
+    group
+}
+
+/// One row per cloud account, each with a button to remove it
+fn fill_accounts(group: &adw::PreferencesGroup, rows: &std::rc::Rc<std::cell::RefCell<Vec<adw::ActionRow>>>) {
+    for row in rows.borrow_mut().drain(..) {
+        group.remove(&row);
+    }
+    for account in crate::cloud::accounts() {
+        let row = adw::ActionRow::new();
+        row.set_title(account.service.name());
+        row.set_subtitle(&glib::markup_escape_text(&account.title()));
+        row.add_prefix(&gtk::Image::from_icon_name(account.service.icon()));
+        let remove = gtk::Button::from_icon_name("glance-close-symbolic");
+        remove.add_css_class("flat");
+        remove.set_valign(gtk::Align::Center);
+        remove.set_tooltip_text(Some(&gettext("Remove Account")));
+        remove.connect_clicked(glib::clone!(
+            #[weak]
+            group,
+            #[strong]
+            rows,
+            move |button| {
+                let confirm = adw::AlertDialog::new(
+                    Some(&gettext("Remove Account?")),
+                    Some(&gettext(
+                        "Its photos no longer show in the gallery, and the copies on this computer are deleted. The photos on the server are kept.",
+                    )),
+                );
+                confirm.add_responses(&[("cancel", &gettext("_Cancel")), ("remove", &gettext("_Remove"))]);
+                confirm.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
+                confirm.set_default_response(Some("cancel"));
+                let account = account.clone();
+                confirm.connect_response(
+                    Some("remove"),
+                    glib::clone!(
+                        #[weak]
+                        group,
+                        #[strong]
+                        rows,
+                        move |_, _| {
+                            let account = account.clone();
+                            glib::spawn_future_local(glib::clone!(
+                                #[weak]
+                                group,
+                                #[strong]
+                                rows,
+                                async move {
+                                    crate::cloud::remove(&account).await;
+                                    fill_accounts(&group, &rows);
+                                }
+                            ));
+                        }
+                    ),
+                );
+                confirm.present(Some(button));
+            }
+        ));
+        row.add_suffix(&remove);
+        group.add(&row);
+        rows.borrow_mut().push(row);
+    }
+}
+
+/// Lists the services, each with its logo, then asks for the chosen one's
+/// server and sign-in, and adds the account once the server accepts it
+fn add_account(
+    parent: &gtk::Widget,
+    group: &adw::PreferencesGroup,
+    rows: &std::rc::Rc<std::cell::RefCell<Vec<adw::ActionRow>>>,
+) {
+    use crate::cloud::Service;
+
+    let dialog = adw::Dialog::new();
+    dialog.set_title(&gettext("Add Account"));
+    dialog.set_content_width(420);
+    dialog.set_content_height(440);
+    let navigation = adw::NavigationView::new();
+
+    let list = adw::PreferencesGroup::new();
+    for kind in Service::ALL {
+        let row = adw::ActionRow::new();
+        row.set_title(kind.name());
+        row.add_prefix(&gtk::Image::from_icon_name(kind.icon()));
+        row.add_suffix(&gtk::Image::from_icon_name("glance-right-symbolic"));
+        row.set_activatable(true);
+        row.connect_activated(glib::clone!(
+            #[weak]
+            dialog,
+            #[weak]
+            navigation,
+            #[weak]
+            group,
+            #[strong]
+            rows,
+            move |_| navigation.push(&account_form(kind, &dialog, &group, &rows))
+        ));
+        list.add(&row);
+    }
+    let page = adw::PreferencesPage::new();
+    page.add(&list);
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&adw::HeaderBar::new());
+    view.set_content(Some(&page));
+    navigation.add(&adw::NavigationPage::new(&view, &gettext("Add Account")));
+    dialog.set_child(Some(&navigation));
+    dialog.present(Some(parent));
+}
+
+/// The server and sign-in of an account on `kind`; Ente also asks for the
+/// code it emails
+fn account_form(
+    kind: crate::cloud::Service,
+    dialog: &adw::Dialog,
+    group: &adw::PreferencesGroup,
+    rows: &std::rc::Rc<std::cell::RefCell<Vec<adw::ActionRow>>>,
+) -> adw::NavigationPage {
+    use crate::cloud::Service;
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    /// How far signing in to Ente got
+    #[derive(Clone)]
+    enum Stage {
+        Start,
+        EmailCode,
+        TwoFactor(String),
+        /// The code Dropbox shows, with the secret that goes with it
+        DropboxCode(String),
+    }
+
+    let header = adw::HeaderBar::new();
+    let sign_in = gtk::Button::with_mnemonic(&gettext("_Sign In"));
+    sign_in.add_css_class("suggested-action");
+    header.pack_end(&sign_in);
+
+    let (user_title, password_title, hint) = match kind {
+        Service::Immich => (gettext("Email"), gettext("Password or API Key"), gettext("For an API key, leave the email empty")),
+        Service::Nextcloud => (
+            gettext("User Name"),
+            gettext("App Password"),
+            gettext("Make an app password in Nextcloud under Settings, Security"),
+        ),
+        Service::PhotoPrism => (
+            gettext("User Name"),
+            gettext("Password"),
+            gettext("For a server without sign-in, leave both empty"),
+        ),
+        Service::Ente => (
+            gettext("Email"),
+            gettext("Password"),
+            gettext("Ente emails you a code to sign in. For Ente's own servers, leave the address empty"),
+        ),
+        Service::Dropbox => (
+            String::new(),
+            String::new(),
+            gettext("Sign in to Dropbox in your browser and allow Blick, then paste the code Dropbox shows"),
+        ),
+    };
+    let fields = adw::PreferencesGroup::new();
+    fields.set_description(Some(&hint));
+    let url = adw::EntryRow::new();
+    url.set_title(&gettext("Server Address"));
+    url.set_input_purpose(gtk::InputPurpose::Url);
+    fields.add(&url);
+    let user = adw::EntryRow::new();
+    user.set_title(&user_title);
+    fields.add(&user);
+    let password = adw::PasswordEntryRow::new();
+    password.set_title(&password_title);
+    fields.add(&password);
+    let code = adw::EntryRow::new();
+    code.set_input_purpose(gtk::InputPurpose::Digits);
+    code.set_visible(false);
+    fields.add(&code);
+    // Dropbox signs in on its own page
+    if kind == Service::Dropbox {
+        url.set_visible(false);
+        user.set_visible(false);
+        password.set_visible(false);
+        code.set_input_purpose(gtk::InputPurpose::FreeForm);
+        sign_in.set_label(&gettext("_Open Dropbox"));
+        sign_in.set_use_underline(true);
+        sign_in.set_sensitive(crate::cloud::dropbox_ready());
+        if !crate::cloud::dropbox_ready() {
+            fields.set_description(Some(&gettext("This copy of Blick was built without Dropbox")));
+        }
+    }
+    let page = adw::PreferencesPage::new();
+    page.add(&fields);
+    let toasts = adw::ToastOverlay::new();
+    toasts.set_child(Some(&page));
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&header);
+    view.set_content(Some(&toasts));
+
+    let stage = Rc::new(RefCell::new(Stage::Start));
+    sign_in.connect_clicked(glib::clone!(
+        #[weak]
+        dialog,
+        #[weak]
+        url,
+        #[weak]
+        user,
+        #[weak]
+        password,
+        #[weak]
+        code,
+        #[weak]
+        toasts,
+        #[weak]
+        group,
+        #[strong]
+        rows,
+        #[strong]
+        stage,
+        move |button| {
+            if !matches!(kind, Service::Ente | Service::Dropbox) && url.text().trim().is_empty() {
+                url.grab_focus();
+                return;
+            }
+            let label = button.label().unwrap_or_default();
+            let spinner = adw::SpinnerPaintable::new(Some(button));
+            button.set_child(Some(&gtk::Image::from_paintable(Some(&spinner))));
+            button.set_sensitive(false);
+            let (address, name, secret, typed) = (url.text(), user.text(), password.text(), code.text());
+            let current = stage.borrow().clone();
+            glib::spawn_future_local(glib::clone!(
+                #[weak]
+                dialog,
+                #[weak]
+                button,
+                #[weak]
+                code,
+                #[weak]
+                toasts,
+                #[weak]
+                group,
+                #[strong]
+                rows,
+                #[strong]
+                stage,
+                async move {
+                    use crate::cloud::EnteStep;
+                    // Done, or the next step to ask for
+                    let result: Result<Option<Stage>, String> = match (kind, current) {
+                        (Service::Dropbox, Stage::Start) => {
+                            let (address, verifier) = crate::cloud::dropbox_start();
+                            let window = button.root().and_downcast::<gtk::Window>();
+                            gtk::UriLauncher::new(&address).launch(
+                                window.as_ref(),
+                                gio::Cancellable::NONE,
+                                |_| {},
+                            );
+                            Ok(Some(Stage::DropboxCode(verifier)))
+                        }
+                        (Service::Dropbox, Stage::DropboxCode(verifier)) => {
+                            crate::cloud::dropbox_finish(&typed, &verifier).await.map(|()| None)
+                        }
+                        (Service::Ente, Stage::Start) => crate::cloud::ente_send_code(&address, &name)
+                            .await
+                            .map(|()| Some(Stage::EmailCode)),
+                        (Service::Ente, Stage::EmailCode) => {
+                            match crate::cloud::ente_verify(&address, &name, &secret, &typed).await {
+                                Ok(EnteStep::Done) => Ok(None),
+                                Ok(EnteStep::TwoFactor(session)) => Ok(Some(Stage::TwoFactor(session))),
+                                Err(err) => Err(err),
+                            }
+                        }
+                        (Service::Ente, Stage::TwoFactor(session)) => {
+                            crate::cloud::ente_two_factor(&address, &name, &secret, &session, &typed)
+                                .await
+                                .map(|()| None)
+                        }
+                        _ => crate::cloud::add(kind, &address, &name, &secret).await.map(|_| None),
+                    };
+                    let ready = |label: &str| {
+                        button.set_label(label);
+                        button.set_use_underline(true);
+                        button.set_sensitive(true);
+                    };
+                    match result {
+                        Ok(None) => {
+                            fill_accounts(&group, &rows);
+                            dialog.close();
+                        }
+                        Ok(Some(next)) => {
+                            code.set_title(&match next {
+                                Stage::TwoFactor(_) => gettext("Code from Authenticator App"),
+                                Stage::DropboxCode(_) => gettext("Code from Dropbox"),
+                                _ => gettext("Code from Email"),
+                            });
+                            code.set_text("");
+                            code.set_visible(true);
+                            code.grab_focus();
+                            if matches!(next, Stage::EmailCode) {
+                                toasts.add_toast(adw::Toast::new(&gettext("Ente emailed you a code")));
+                            }
+                            stage.replace(next);
+                            ready(&gettext("_Verify"));
+                        }
+                        Err(err) => {
+                            // Plain text: an address may have an "&" in it
+                            toasts.add_toast(adw::Toast::builder().title(&err).use_markup(false).build());
+                            ready(&label);
+                        }
+                    }
+                }
+            ));
+        }
+    ));
+    // Enter in a field signs in, as the button does
+    for entry in [&url, &user, password.upcast_ref::<adw::EntryRow>(), &code] {
+        entry.connect_entry_activated(glib::clone!(
+            #[weak]
+            sign_in,
+            move |_| {
+                if sign_in.is_sensitive() {
+                    sign_in.emit_clicked();
+                }
+            }
+        ));
+    }
+    let page = adw::NavigationPage::new(&view, kind.name());
+    // Typing starts in the first field
+    page.connect_shown(glib::clone!(
+        #[weak]
+        url,
+        #[weak]
+        code,
+        move |_| {
+            if url.is_visible() {
+                url.grab_focus();
+            } else if code.is_visible() {
+                code.grab_focus();
+            }
+        }
+    ));
+    page
 }

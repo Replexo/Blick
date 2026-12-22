@@ -127,8 +127,12 @@ impl LpImage {
             return false;
         };
 
-        if file.path().is_none() {
+        let Some(path) = file.path() else {
             // The trash portal only supports fds anyway
+            return false;
+        };
+        // Only a download of a photo in the cloud: edits are saved as a copy
+        if crate::cloud::is_remote(&path) {
             return false;
         }
 

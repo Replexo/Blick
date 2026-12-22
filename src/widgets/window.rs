@@ -496,7 +496,7 @@ impl LpWindow {
         };
         let seconds = position.map_or(0, |position| position.seconds());
         let stem = path.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
-        let dir = path.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+        let dir = crate::library::save_dir(&path);
         let mut target = dir.join(format!("{stem} {}-{:02}.png", seconds / 60, seconds % 60));
         let mut n = 2;
         while target.exists() {

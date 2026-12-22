@@ -212,12 +212,43 @@ impl LpImagePage {
 
         obj.imp().image.init(file);
 
+        // A cloud photo is downloaded first
+        if let Some(path) = file.path()
+            && crate::cloud::is_missing(&path)
+        {
+            glib::spawn_future_local(clone!(
+                #[weak]
+                obj,
+                #[strong]
+                file,
+                async move {
+                    match crate::cloud::fetch(&path).await {
+                        Ok(()) => obj.start(&file),
+                        Err(err) => {
+                            let imp = obj.imp();
+                            imp.error_page.set_title(&gettext("Could not Download Photo"));
+                            imp.error_page.set_description(Some(&glib::markup_escape_text(&err)));
+                            imp.error_more_info.set_visible(false);
+                            imp.stack.set_visible_child(&*imp.error_page);
+                        }
+                    }
+                }
+            ));
+            return obj;
+        }
+        obj.start(file);
+        obj
+    }
+
+    /// Shows `file`, once it is on this computer
+    fn start(&self, file: &gio::File) {
+        let obj = self.clone();
         if is_video(file) {
             // Black bars around the picture, as in any video player, also
             // in the light style
             obj.add_css_class("video-player");
             obj.init_video(file);
-            return obj;
+            return;
         }
 
         glib::spawn_future_local(clone!(
@@ -231,8 +262,6 @@ impl LpImagePage {
                 obj.find_motion().await;
             }
         ));
-
-        obj
     }
 
     fn init_video(&self, file: &gio::File) {

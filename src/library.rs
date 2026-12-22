@@ -95,8 +95,9 @@ fn skipped_folder(path: &Path, name: &str) -> bool {
 }
 
 fn cache_path() -> PathBuf {
-    // Version 2 keeps the size too
-    glib::user_cache_dir().join("blick").join("library-3.tsv")
+    // Version 2 keeps the size too; version 5 the size as shown, turned,
+    // of every format and of videos
+    glib::user_cache_dir().join("blick").join("library-5.tsv")
 }
 
 /// The cached library, from the last scan
@@ -169,7 +170,13 @@ fn save(items: &[Item]) {
 /// photos are read.
 pub fn scan(known: &[Item]) -> Vec<Item> {
     let start = std::time::Instant::now();
-    let items = scan_roots(roots(), known);
+    let mut items = scan_roots(roots(), known);
+    // Photos in the cloud, from the lists of the last sync
+    let cloud = crate::cloud::items();
+    if !cloud.is_empty() {
+        items.extend(cloud);
+        items.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.path.cmp(&a.path)));
+    }
     tracing::debug!("Library scanned: {} items in {:?}", items.len(), start.elapsed());
     if items != known {
         save(&items);
@@ -184,7 +191,12 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
     // Folders seen, so a symbolic link back up does not loop
     let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
     let mut stack = roots;
+    // Cloud photos come from their lists, not from walking their folder
+    let cloud = crate::cloud::root();
     while let Some(dir) = stack.pop() {
+        if dir.starts_with(&cloud) {
+            continue;
+        }
         if !seen.insert(std::fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone())) {
             continue;
         }
@@ -213,7 +225,8 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 .map(|x| x.to_string_lossy().to_lowercase())
                 .unwrap_or_default();
             let video = VIDEO_EXTENSIONS.contains(&extension.as_str());
-            if !video && !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+            let comic = crate::comic::EXTENSIONS.contains(&extension.as_str());
+            if !video && !comic && !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
                 continue;
             }
             // Icons and drawings are not photos
@@ -225,6 +238,7 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
             };
             // Tiny images: icons, emoji, website parts
             if !video
+                && !comic
                 && metadata.len() < MIN_PHOTO_BYTES
                 && SKIP_SMALL.load(std::sync::atomic::Ordering::Relaxed)
             {
@@ -241,14 +255,36 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 }
                 continue;
             }
+            // Comics: a cover, read when shown, and the date of the file
+            if comic {
+                items.push(Item {
+                    date: local_seconds(modified),
+                    path,
+                    video: false,
+                    location: None,
+                    modified,
+                    size: None,
+                    duration: None,
+                    live: false,
+                });
+                continue;
+            }
             let (taken, location, mut size) = if video { (None, None, None) } else { read_exif(&path) };
             if extension == "png" {
                 size = png_size(&path);
             }
+            // Other formats, from their header, so the library knows their shape
+            if size.is_none() && !video {
+                size = gtk::gdk_pixbuf::Pixbuf::file_info(&path)
+                    .and_then(|(_, width, height)| Some((u32::try_from(width).ok()?, u32::try_from(height).ok()?)));
+            }
             if is_small(size) {
                 continue;
             }
-            let duration = if video { video_duration(&path) } else { None };
+            let (duration, video_size) = if video { video_info(&path) } else { (None, None) };
+            if video {
+                size = video_size;
+            }
             items.push(Item {
                 date: taken.unwrap_or_else(|| local_seconds(modified)),
                 path,
@@ -428,6 +464,15 @@ pub fn album_parent() -> Option<PathBuf> {
     roots.into_iter().next()
 }
 
+/// Where files made from the one at `path` are saved: beside it, or in
+/// Pictures for a cloud photo, whose folder only holds downloads
+pub fn save_dir(path: &Path) -> PathBuf {
+    if crate::cloud::is_remote(path) {
+        return glib::user_special_dir(glib::UserDirectory::Pictures).unwrap_or_else(glib::home_dir);
+    }
+    path.parent().map(Path::to_path_buf).unwrap_or_default()
+}
+
 /// Albums: the folders right inside the library folders, empty ones too;
 /// with the home folder as the library, the folders inside Pictures and
 /// the home folders that hold photos or videos
@@ -459,16 +504,31 @@ pub fn albums() -> Vec<PathBuf> {
     albums
 }
 
-/// Length of the video at `path`, in seconds
-fn video_duration(path: &Path) -> Option<u32> {
+/// Length of a video in seconds, and its width and height as shown
+fn video_info(path: &Path) -> (Option<u32>, Option<(u32, u32)>) {
     // One for the whole scan, as making it starts GStreamer's registry
     thread_local! {
         static DISCOVERER: Option<gst_pbutils::Discoverer> =
             gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok();
     }
-    let uri = glib::filename_to_uri(path, None).ok()?;
-    let info = DISCOVERER.with(|discoverer| discoverer.as_ref()?.discover_uri(&uri).ok())?;
-    info.duration().map(|duration| duration.seconds() as u32)
+    let Some(info) = glib::filename_to_uri(path, None)
+        .ok()
+        .and_then(|uri| DISCOVERER.with(|discoverer| discoverer.as_ref()?.discover_uri(&uri).ok()))
+    else {
+        return (None, None);
+    };
+    let duration = info.duration().map(|duration| duration.seconds() as u32);
+    let size = info.video_streams().first().map(|stream| {
+        let (width, height) = (stream.width(), stream.height());
+        // Phone videos filmed upright are kept sideways with a rotation tag
+        use gst_pbutils::prelude::DiscovererStreamInfoExt;
+        let turned = stream
+            .tags()
+            .and_then(|tags| tags.get::<gst::tags::ImageOrientation>())
+            .is_some_and(|tag| matches!(tag.get(), "rotate-90" | "rotate-270" | "flip-rotate-90" | "flip-rotate-270"));
+        if turned { (height, width) } else { (width, height) }
+    });
+    (duration, size.filter(|(width, height)| *width > 0 && *height > 0))
 }
 
 /// Images smaller than this are icons or parts of websites, not photos
@@ -517,6 +577,12 @@ fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>, Option<(u32, u32)
     if metadata.add_raw_exif(exif).is_err() {
         return (None, None, size);
     }
+    // The size as shown: a photo kept turned on its side is taller than wide
+    use gufo::common::orientation::Rotation;
+    let turned = metadata
+        .orientation()
+        .is_some_and(|orientation| matches!(orientation.rotate(), Rotation::_90 | Rotation::_270));
+    let size = size.map(|(width, height)| if turned { (height, width) } else { (width, height) });
     let taken = metadata.date_time_original().map(|date| match date {
         gufo::common::datetime::DateTime::Naive(naive) => naive.and_utc().timestamp(),
         gufo::common::datetime::DateTime::FixedOffset(fixed) => fixed.naive_local().and_utc().timestamp(),
@@ -987,9 +1053,10 @@ pub fn is_kind(item: &Item, kind: Kind) -> bool {
         .map(|x| x.to_string_lossy().to_lowercase())
         .unwrap_or_default();
     match kind {
-        Kind::Panorama => item
-            .size
-            .is_some_and(|(width, height)| height > 0 && width as f64 / height as f64 >= 2.),
+        Kind::Panorama => {
+            !item.video
+                && item.size.is_some_and(|(width, height)| height > 0 && width as f64 / height as f64 >= 2.)
+        }
         Kind::Animated => extension == "gif",
         Kind::Raw => extension == "dng",
         // Google and Samsung name them so

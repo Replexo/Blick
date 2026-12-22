@@ -396,8 +396,8 @@ use crate::util;
 
 async fn load_thumbnail(file: gio::File, size: u32) -> anyhow::Result<gdk::Texture> {
     // The gallery's thumbnails, from the cache when there is one
-    if size <= 256
-        && let Some(path) = file.path()
+    if let Some(path) = file.path()
+        && (size <= 256 || crate::cloud::is_missing(&path))
         && let Some(texture) = crate::widgets::gallery::cached_thumbnail(path).await
     {
         return Ok(texture);

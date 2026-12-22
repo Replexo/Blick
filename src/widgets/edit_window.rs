@@ -754,7 +754,6 @@ mod imp {
                     if let Some(basename) = path.file_stem() {
                         let mut suggested_file = None;
                         for i in 1..20 {
-                            let mut new_path = path.clone();
                             let mut new_filename = basename.to_os_string();
 
                             // Translators: Filename suffix, {} is replaced by a number
@@ -767,9 +766,7 @@ mod imp {
                                 new_filename.push(ext);
                             }
 
-                            new_path.set_file_name(new_filename);
-
-                            let file = gio::File::for_path(&new_path);
+                            let file = gio::File::for_path(crate::library::save_dir(&path).join(new_filename));
                             let file_exists = file
                                 .query_info_future(
                                     gio::FILE_ATTRIBUTE_STANDARD_NAME,

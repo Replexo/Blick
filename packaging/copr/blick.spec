@@ -32,6 +32,7 @@ BuildRequires:  libheif-devel
 BuildRequires:  lcms2-devel
 BuildRequires:  fontconfig-devel
 BuildRequires:  libsoup3-devel
+BuildRequires:  libarchive-devel
 BuildRequires:  tesseract-devel
 BuildRequires:  leptonica-devel
 BuildRequires:  gstreamer1-devel

@@ -45,6 +45,8 @@ const TILE_GAP: i32 = 3;
 const HEADER_HEIGHT: i32 = 52;
 /// Width of the posters of films and shows, which are two by three
 const POSTER_WIDTH: i32 = 150;
+/// Comic covers are larger than film posters, as they are read
+const COMIC_WIDTH: i32 = 185;
 /// Thumbnails loaded at the same time
 fn parallel_thumbnails() -> usize {
     std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 4))
@@ -79,6 +81,16 @@ enum Source {
     Album(PathBuf),
     /// A camera, phone or memory card
     Device(PathBuf),
+    /// The people the photo servers recognised
+    People,
+    /// The photos of one of them, by `cloud::Person::key`
+    Person(String),
+    /// Comics and manga, a cover for each series or book
+    Comics,
+    /// The books of one series, by `comic::Series::id`
+    ComicSeries(PathBuf),
+    /// All photos of a cloud account, by its folder
+    Cloud(PathBuf),
     Map,
     Places,
     /// Photos taken in one square of `cell` degrees
@@ -98,7 +110,56 @@ enum View {
 #[derive(Debug, Clone)]
 enum Row {
     Month { title: String, count: String, year: i32 },
-    Tiles(Vec<Item>),
+    /// Photos side by side, and the row's height when laid out justified
+    /// for whole photos, 0 for squares; and whether it fills the width
+    Tiles(Vec<Item>, i32, bool),
+}
+
+/// Width over height of `item` in the library, kept between a tall photo
+/// and a wide panorama; square when unknown
+fn aspect(item: &Item) -> f64 {
+    let ratio = match item.size {
+        Some((width, height)) if width > 0 && height > 0 => f64::from(width) / f64::from(height),
+        _ if item.video => 16. / 9.,
+        _ => 1.,
+    };
+    ratio.clamp(0.5, 3.)
+}
+
+/// `items` in rows that fill `width` exactly, each as close to `target`
+/// high as the photos allow, like Google Photos; the last row keeps
+/// `target` and does not stretch
+fn justify(items: &[Item], width: i32, target: i32) -> Vec<(Vec<Item>, i32, bool)> {
+    let height_for = |sum: f64, count: usize| f64::from(width - TILE_GAP * (count as i32 - 1)) / sum;
+    let mut rows = Vec::new();
+    let mut start = 0;
+    while start < items.len() {
+        let mut sum = 0.;
+        let mut end = start;
+        let mut full = false;
+        while end < items.len() {
+            sum += aspect(&items[end]);
+            end += 1;
+            let height = height_for(sum, end - start);
+            if height <= f64::from(target) {
+                full = true;
+                // One photo fewer, if that row is nearer the height wanted
+                let last = aspect(&items[end - 1]);
+                if end - start > 1 {
+                    let fewer = height_for(sum - last, end - start - 1);
+                    if fewer - f64::from(target) < f64::from(target) - height {
+                        end -= 1;
+                        sum -= last;
+                    }
+                }
+                break;
+            }
+        }
+        let height = if full { height_for(sum, end - start).round() as i32 } else { target };
+        rows.push((items[start..end].to_vec(), height.max(16), full));
+        start = end;
+    }
+    rows
 }
 
 /// Year and month of a library date
@@ -178,6 +239,8 @@ mod imp {
         pub(super) columns: Cell<usize>,
         /// Tile size, so a row fills the width
         pub(super) tile_px: Cell<i32>,
+        /// The width the justified rows were laid out for
+        justified_width: Cell<i32>,
         pub(super) scanning: Cell<bool>,
         pub(super) rescan_pending: Cell<bool>,
 
@@ -261,6 +324,10 @@ mod imp {
         pub(super) selection: RefCell<HashSet<PathBuf>>,
         pub(super) selection_bar: gtk::Revealer,
         pub(super) selection_title: gtk::Label,
+        pub(super) upload_button: gtk::MenuButton,
+        /// Cloud photos that are copies of photos here, both ways, for the
+        /// library the copies were found in
+        pub(super) copies: RefCell<Option<(Rc<Vec<Item>>, Rc<HashMap<PathBuf, PathBuf>>, Rc<HashMap<PathBuf, PathBuf>>)>>,
         /// Dragging after a long press selects what the pointer passes
         pub(super) drag_selecting: Cell<bool>,
 
@@ -285,6 +352,32 @@ mod imp {
         pub(super) seasons: gtk::DropDown,
         /// A show's poster, name, count and play buttons
         pub(super) show_header: gtk::Box,
+        /// People the servers know, and the photos each is in
+        pub(super) people: RefCell<Vec<crate::cloud::Person>>,
+        /// Whether the servers were asked for them, and which ask is the last
+        pub(super) people_known: Cell<bool>,
+        pub(super) people_asked: Cell<Option<u32>>,
+        /// Counts the changes to the accounts, which their photos and people
+        /// belong to
+        pub(super) accounts_generation: Cell<u32>,
+        pub(super) cloud_accounts: RefCell<Vec<crate::cloud::Account>>,
+        pub(super) person_photos: RefCell<HashMap<String, HashSet<PathBuf>>>,
+        pub(super) people_grid: gtk::FlowBox,
+        pub(super) no_people: adw::StatusPage,
+        /// Photos the servers found for the search, and for which words
+        pub(super) cloud_hits: RefCell<(String, HashSet<PathBuf>)>,
+        pub(super) cloud_searching: Cell<bool>,
+        pub(super) search_generation: Cell<u32>,
+        /// A comic series' cover, name, count and read buttons
+        pub(super) comic_header: gtk::Box,
+        /// The books of the series
+        pub(super) comic_books: gtk::ListBox,
+        /// Comics: the books last read, one after another, then all of them
+        pub(super) comics_hero: adw::Carousel,
+        pub(super) comics_hero_box: gtk::Box,
+        pub(super) comics_library: gtk::FlowBox,
+        pub(super) comics_sort: gtk::DropDown,
+        pub(super) reader: crate::widgets::comic_reader::LpComicReader,
         /// The season's name, beside the drop-down when there are several
         pub(super) season_label: gtk::Label,
         pub(super) episodes: gtk::ListBox,
@@ -635,6 +728,9 @@ mod imp {
             sort_section.append(Some(&gettext("_Name (A–Z)")), Some("gallery.sort::name"));
             sort_section.append(Some(&gettext("_Size (Largest First)")), Some("gallery.sort::size"));
             sort_section.append(Some(&gettext("_Type")), Some("gallery.sort::type"));
+            let view_section = gio::Menu::new();
+            view_section.append(Some(&gettext("Show _Whole Photos")), Some("gallery.library-whole-photos"));
+            sort_section.append_section(None, &view_section);
             let sort_button = gtk::MenuButton::new();
             sort_button.set_icon_name("glance-sort-symbolic");
             sort_button.set_tooltip_text(Some(&gettext("Sort")));
@@ -703,7 +799,11 @@ mod imp {
             self.search.connect_search_changed(glib::clone!(
                 #[weak]
                 obj,
-                move |_| obj.imp().refresh()
+                move |_| {
+                    let imp = obj.imp();
+                    imp.ask_servers();
+                    imp.refresh();
+                }
             ));
 
             // A check in a circle, as on phones
@@ -831,7 +931,7 @@ mod imp {
                 move |controller, dx, dy| {
                     let imp = obj.imp();
                     let on_page = imp.back_button.is_visible()
-                        && imp.pages.visible_child_name().as_deref() != Some("viewer");
+                        && imp.pages.visible_child_name().as_deref() == Some("grid");
                     if !on_page
                         || controller.unit() != gdk::ScrollUnit::Surface
                         || dx.abs() <= dy.abs()
@@ -978,6 +1078,27 @@ mod imp {
             places_scroll.set_child(Some(&self.places));
             self.stack.add_named(&places_scroll, Some("places"));
 
+            // People: a face and a name for each
+            self.people_grid.set_selection_mode(gtk::SelectionMode::None);
+            self.people_grid.set_homogeneous(true);
+            self.people_grid.set_valign(gtk::Align::Start);
+            self.people_grid.set_column_spacing(12);
+            self.people_grid.set_row_spacing(18);
+            self.people_grid.set_margin_top(18);
+            self.people_grid.set_margin_bottom(18);
+            self.people_grid.set_margin_start(18);
+            self.people_grid.set_margin_end(18);
+            self.people_grid.set_max_children_per_line(12);
+            let people_scroll = gtk::ScrolledWindow::new();
+            people_scroll.set_child(Some(&self.people_grid));
+            self.stack.add_named(&people_scroll, Some("people"));
+            self.no_people.set_icon_name(Some("glance-people-symbolic"));
+            self.no_people.set_title(&gettext("No People Yet"));
+            self.no_people.set_description(Some(&gettext(
+                "Name people in Immich or PhotoPrism, and they show here with their photos",
+            )));
+            self.stack.add_named(&self.no_people, Some("no-people"));
+
             // Films and shows: posters of one shape, the name under each
             // Even, tight gaps: the cells are as wide as the posters
             self.posters.set_selection_mode(gtk::SelectionMode::None);
@@ -1043,6 +1164,97 @@ mod imp {
                 move |_| obj.imp().wake_scroll_waiters()
             ));
             self.stack.add_named(&show_scroll, Some("show"));
+
+            // Comics: the books last read, one after another, then all of them
+            self.comics_hero.set_spacing(24);
+            self.comics_hero.set_allow_scroll_wheel(false);
+            let dots = adw::CarouselIndicatorDots::new();
+            dots.set_carousel(Some(&self.comics_hero));
+            let section = &self.comics_hero_box;
+            section.set_orientation(gtk::Orientation::Vertical);
+            section.set_spacing(6);
+            section.set_margin_bottom(12);
+            section.append(&self.comics_hero);
+            section.append(&dots);
+            // Turns to the next book now and then
+            glib::timeout_add_seconds_local(8, glib::clone!(
+                #[weak(rename_to = carousel)]
+                self.comics_hero,
+                #[upgrade_or]
+                glib::ControlFlow::Break,
+                move || {
+                    let count = carousel.n_pages();
+                    // Not under the pointer, nor with the focus on its button
+                    let used = carousel.state_flags().contains(gtk::StateFlags::PRELIGHT) || carousel.focus_child().is_some();
+                    if count > 1 && carousel.is_mapped() && !used {
+                        let next = (carousel.position().round() as u32 + 1) % count;
+                        carousel.scroll_to(&carousel.nth_page(next), true);
+                    }
+                    glib::ControlFlow::Continue
+                }
+            ));
+            let library_title = gtk::Label::new(Some(&gettext("Library")));
+            library_title.add_css_class("title-4");
+            library_title.set_halign(gtk::Align::Start);
+            library_title.set_hexpand(true);
+            let sorts = gtk::StringList::new(&[&gettext("Recently Read"), &gettext("Title"), &gettext("Recently Added")]);
+            self.comics_sort.set_model(Some(&sorts));
+            self.comics_sort.set_valign(gtk::Align::Center);
+            self.comics_sort.set_tooltip_text(Some(&gettext("Sort")));
+            let keys = ["recent", "title", "added"];
+            let current = settings().string("comics-sort");
+            self.comics_sort.set_selected(keys.iter().position(|key| *key == current.as_str()).unwrap_or(0) as u32);
+            self.comics_sort.connect_selected_notify(glib::clone!(
+                #[weak]
+                obj,
+                move |sort| {
+                    let key = ["recent", "title", "added"].get(sort.selected() as usize).copied().unwrap_or("recent");
+                    let _ = settings().set_string("comics-sort", key);
+                    obj.imp().fill_comics();
+                }
+            ));
+            let library_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+            library_row.append(&library_title);
+            library_row.append(&self.comics_sort);
+            let library = &self.comics_library;
+            library.set_selection_mode(gtk::SelectionMode::None);
+            library.set_homogeneous(true);
+            library.set_valign(gtk::Align::Start);
+            library.set_column_spacing(12);
+            library.set_row_spacing(12);
+            library.set_max_children_per_line(12);
+            library.set_min_children_per_line(2);
+            let comics_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
+            comics_box.set_margin_top(12);
+            comics_box.set_margin_bottom(24);
+            comics_box.set_margin_start(24);
+            comics_box.set_margin_end(24);
+            comics_box.append(section);
+            comics_box.append(&library_row);
+            comics_box.append(library);
+            let comics_scroll = gtk::ScrolledWindow::new();
+            comics_scroll.set_child(Some(&comics_box));
+            self.wake_with(&comics_scroll);
+            self.stack.add_named(&comics_scroll, Some("comics"));
+
+            // A comic series: its cover and buttons, then each book
+            self.comic_books.set_selection_mode(gtk::SelectionMode::None);
+            self.comic_books.add_css_class("boxed-list");
+            self.comic_books.set_valign(gtk::Align::Start);
+            let series_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
+            series_box.set_margin_top(18);
+            series_box.set_margin_bottom(18);
+            series_box.set_margin_start(18);
+            series_box.set_margin_end(18);
+            self.comic_header.set_spacing(24);
+            series_box.append(&self.comic_header);
+            let series_clamp = adw::Clamp::new();
+            series_clamp.set_maximum_size(1100);
+            series_clamp.set_child(Some(&series_box));
+            let series_scroll = gtk::ScrolledWindow::new();
+            series_scroll.set_child(Some(&series_clamp));
+            self.wake_with(&series_scroll);
+            self.stack.add_named(&series_scroll, Some("comic-series"));
 
             // Long press, then drag over tiles to select them
             let drag_select = gtk::EventControllerLegacy::new();
@@ -1129,6 +1341,25 @@ mod imp {
                 obj,
                 move |button| button.set_menu_model(Some(&obj.imp().move_menu()))
             ));
+            // Sends the selection to a cloud account
+            let upload = &self.upload_button;
+            upload.set_child(Some(&labelled("glance-cloud-symbolic", &gettext("_Upload"))));
+            upload.set_direction(gtk::ArrowType::Up);
+            upload.add_css_class("flat");
+            upload.set_create_popup_func(|button| {
+                let menu = gio::Menu::new();
+                for account in crate::cloud::upload_accounts() {
+                    let item = gio::MenuItem::new(
+                        Some(&account.label()),
+                        Some(&gio::Action::print_detailed_name("gallery.upload", Some(&account.id.to_variant()))),
+                    );
+                    menu.append_item(&item);
+                }
+                button.set_menu_model(Some(&menu));
+            });
+            let start = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+            start.append(&move_to);
+            start.append(upload);
             let trash = gtk::Button::new();
             trash.set_child(Some(&labelled("glance-trash-symbolic", &gettext("_Delete"))));
             trash.set_action_name(Some("gallery.trash"));
@@ -1138,7 +1369,7 @@ mod imp {
             favorite.set_child(Some(&labelled("glance-heart-symbolic", &gettext("_Favorite"))));
             favorite.set_action_name(Some("gallery.favorite"));
             favorite.add_css_class("flat");
-            selection_box.set_start_widget(Some(&move_to));
+            selection_box.set_start_widget(Some(&start));
             selection_box.set_center_widget(Some(&favorite));
             selection_box.set_end_widget(Some(&trash));
 
@@ -1358,6 +1589,26 @@ mod imp {
             split.set_sidebar(Some(&sidebar_view));
             self.pages.add_named(&content, Some("grid"));
             self.pages.add_named(&self.viewer, Some("viewer"));
+            self.pages.add_named(&self.reader, Some("reader"));
+            self.reader.connect_closed(glib::clone!(
+                #[weak]
+                obj,
+                move || {
+                    let imp = obj.imp();
+                    imp.pages.set_visible_child_name("grid");
+                    if let Some(shown) = imp.sidebar_before_media.take() {
+                        imp.split.set_show_sidebar(shown);
+                    }
+                    imp.refresh();
+                    // Keys such as Alt and Left work on from here, and the
+                    // page stays where it was scrolled to
+                    if imp.back_button.is_visible() {
+                        imp.back_button.grab_focus();
+                    } else if let Some(row) = imp.sidebar.selected_row() {
+                        row.grab_focus();
+                    }
+                }
+            ));
             self.connect_swipe_down();
             self.pages.set_transition_type(gtk::StackTransitionType::Crossfade);
             self.pages.set_transition_duration(150);
@@ -1420,6 +1671,15 @@ mod imp {
             let width = list.width();
             let columns = self.columns_for(width);
             let size = self.tile_px_for(width, columns);
+            // Justified rows are laid out again for any new width
+            if let Some(justified) = self.justify_width() {
+                if columns != self.columns.get() || justified != self.justified_width.get() {
+                    self.columns.set(columns);
+                    self.tile_px.set(size);
+                    self.fill_rows();
+                }
+                return;
+            }
             if columns != self.columns.get() {
                 self.columns.set(columns);
                 self.tile_px.set(size);
@@ -1473,7 +1733,7 @@ mod imp {
                 .vadjustment()
                 .and_then(|adjustment| list.row_at(adjustment.value()))
                 .and_then(|index| match self.rows.borrow().get(index) {
-                    Some(Row::Tiles(items)) => items.first().map(|item| item.path.clone()),
+                    Some(Row::Tiles(items, ..)) => items.first().map(|item| item.path.clone()),
                     _ => None,
                 });
             // Each thumbnail moves and grows or shrinks from where it was to
@@ -1487,11 +1747,12 @@ mod imp {
                     .rows
                     .borrow()
                     .iter()
-                    .position(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| item.path == path)));
+                    .position(|row| matches!(row, Row::Tiles(items, ..) if items.iter().any(|item| item.path == path)));
                 if let Some(top) = index.and_then(|index| list.row_top(index)) {
-                    let size = match self.tile_px.get() {
-                        0 => self.tile_size(),
-                        size => size,
+                    let size = match (index.and_then(|index| self.rows.borrow().get(index).cloned()), self.tile_px.get()) {
+                        (Some(Row::Tiles(_, height, _)), _) if height > 0 => height,
+                        (_, 0) => self.tile_size(),
+                        (_, size) => size,
                     };
                     let value = f64::from(top) + f64::from(fraction) * f64::from(size) - y;
                     if let Some(adjustment) = list.vadjustment() {
@@ -1502,7 +1763,7 @@ mod imp {
                     }
                 }
             } else if let Some(top) = &top {
-                self.scroll_to_row(|row| matches!(row, Row::Tiles(items) if items.iter().any(|item| &item.path == top)));
+                self.scroll_to_row(|row| matches!(row, Row::Tiles(items, ..) if items.iter().any(|item| &item.path == top)));
             }
             let target = adw::CallbackAnimationTarget::new(glib::clone!(
                 #[weak]
@@ -1539,9 +1800,39 @@ mod imp {
             let favorites = self.favorites.borrow();
             let hidden = self.hidden.borrow();
             let show_videos = settings().boolean("library-videos");
+            // Comics only show on their own pages
+            let comics_page = matches!(source, Source::Comics | Source::ComicSeries(_));
+            let series_books: HashSet<PathBuf> = match &source {
+                Source::ComicSeries(id) => self.series(id).map(|series| series.books.into_iter().collect()).unwrap_or_default(),
+                _ => HashSet::new(),
+            };
+            // A photo here and its copy in the cloud show once, as the one
+            // here, except on the account's own page
+            let (copies, originals) = self.copies();
+            let in_cloud_dirs = |item: &Item, dirs: &HashSet<PathBuf>| {
+                let path = originals.get(&item.path).unwrap_or(&item.path);
+                path.parent().is_some_and(|dir| dirs.contains(dir))
+            };
             let mut shown: Vec<Item> = items
                 .iter()
+                .filter(|item| {
+                    let comic = crate::comic::is_comic(&item.path);
+                    match &source {
+                        Source::Device(_) | Source::Trash => true,
+                        _ => comic == comics_page,
+                    }
+                })
+                .filter(|item| {
+                    matches!(source, Source::Cloud(_) | Source::Device(_) | Source::Trash)
+                        || !copies.contains_key(&item.path)
+                })
                 .filter(|item| match &source {
+                    Source::Comics => true,
+                    Source::People => false,
+                    Source::Person(key) => {
+                        self.person_photos.borrow().get(key).is_some_and(|set| in_cloud_dirs(item, set))
+                    }
+                    Source::ComicSeries(_) => series_books.contains(&item.path),
                     Source::Device(_) | Source::Trash | Source::Duplicates => true,
                     Source::More => false,
                     Source::Hidden => self.hidden_unlocked.get() && hidden.contains(&item.path),
@@ -1564,14 +1855,18 @@ mod imp {
                     Source::Recent => item.modified > recent_since(),
                     Source::Memories => is_memory(item),
                     Source::Kind(kind) => library::is_kind(item, *kind),
-                    Source::Screenshots(dir) | Source::Album(dir) => item.path.starts_with(dir),
+                    Source::Screenshots(dir) | Source::Album(dir) | Source::Cloud(dir) => item.path.starts_with(dir),
                     Source::Map | Source::Places => item.location.is_some(),
                     Source::Area { row, column, cell } => item
                         .location
                         .is_some_and(|location| cell_of(location, *cell) == (*row, *column)),
                     Source::Place(name) => self.place_names.borrow().get(&item.path) == Some(name),
                 })
-                .filter(|item| query.is_empty() || matches_search(item, &query))
+                .filter(|item| {
+                    query.is_empty()
+                        || matches_search(item, &query)
+                        || (self.cloud_hits.borrow().0 == query && in_cloud_dirs(item, &self.cloud_hits.borrow().1))
+                })
                 .cloned()
                 .collect();
             if source == Source::Recent {
@@ -1617,7 +1912,13 @@ mod imp {
                 self.stack.set_visible_child_name("loading");
                 return;
             }
-            if matches!(source, Source::Movies | Source::Shows) {
+            if source == Source::People {
+                self.fill_people();
+            } else if source == Source::Comics {
+                self.fill_comics();
+            } else if matches!(source, Source::ComicSeries(_)) {
+                self.fill_comic_series();
+            } else if matches!(source, Source::Movies | Source::Shows) {
                 self.fill_posters();
             } else if matches!(source, Source::Show(_)) {
                 self.fill_show();
@@ -1646,6 +1947,9 @@ mod imp {
                 Source::Places => Some(("places", gettext("Places"))),
                 Source::Movies => Some(("posters", gettext("Movies"))),
                 Source::Shows => Some(("posters", gettext("TV Shows"))),
+                Source::Comics => Some(("comics", gettext("Comics"))),
+                Source::People => Some(("people", gettext("People"))),
+                Source::ComicSeries(_) => Some(("comic-series", self.source_title(&source))),
                 Source::Show(ref name) => Some(("show", name.clone())),
                 _ => None,
             };
@@ -1666,12 +1970,36 @@ mod imp {
             });
             if let Some((name, title)) = page {
                 self.page_title.set_label(&title);
+                if source == Source::People {
+                    let searching = !self.search.text().is_empty();
+                    if !self.people_known.get() {
+                        self.stack.set_visible_child_name("loading");
+                    } else if self.people_grid.first_child().is_some() {
+                        self.stack.set_visible_child_name(name);
+                    } else if searching && !self.people.borrow().is_empty() {
+                        self.show_nothing(&source);
+                    } else {
+                        self.stack.set_visible_child_name("no-people");
+                    }
+                    return;
+                }
+                if matches!(source, Source::Comics | Source::ComicSeries(_)) && self.shown().is_empty() {
+                    self.show_nothing(&source);
+                    return;
+                }
                 // Without any photo taken with location on, say so
                 let empty = matches!(source, Source::Map | Source::Places) && self.shown().is_empty();
                 self.stack.set_visible_child_name(if empty { "no-location" } else { name });
                 return;
             }
             if self.items.borrow().is_empty() && !matches!(source, Source::Device(_)) {
+                return;
+            }
+            // Their photos are still asked for
+            if let Source::Person(key) = &source
+                && !self.person_photos.borrow().contains_key(key)
+            {
+                self.stack.set_visible_child_name("loading");
                 return;
             }
             if self.shown().is_empty() {
@@ -1693,6 +2021,12 @@ mod imp {
         /// title, and none of the view controls
         fn show_nothing(&self, source: &Source) {
             let searching = !self.search.text().is_empty();
+            // The servers may still find some
+            let asked = !matches!(source, Source::People | Source::Comics | Source::ComicSeries(_));
+            if searching && asked && self.cloud_searching.get() {
+                self.stack.set_visible_child_name("loading");
+                return;
+            }
             if matches!(source, Source::Album(_)) && !searching {
                 self.stack.set_visible_child_name("empty-album");
             } else {
@@ -1700,7 +2034,7 @@ mod imp {
                     (
                         "glance-search-symbolic",
                         gettext("No Results"),
-                        gettext("Try a different word, a place or a date"),
+                        gettext("Try a different word, a place, a date or a name"),
                     )
                 } else {
                     match source {
@@ -1733,6 +2067,16 @@ mod imp {
                             "glance-duplicates-symbolic",
                             gettext("No Duplicates"),
                             gettext("No photo is in your library twice"),
+                        ),
+                        Source::Comics | Source::ComicSeries(_) => (
+                            "glance-comics-symbolic",
+                            gettext("No Comics"),
+                            gettext("Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"),
+                        ),
+                        Source::Person(_) => (
+                            "glance-people-symbolic",
+                            gettext("No Photos"),
+                            gettext("The server found no photos of this person, or did not answer"),
                         ),
                         Source::Hidden => (
                             "glance-hidden-symbolic",
@@ -1781,6 +2125,10 @@ mod imp {
                 Source::Videos => gettext("Videos"),
                 Source::Movies => gettext("Movies"),
                 Source::Shows => gettext("TV Shows"),
+                Source::Comics => gettext("Comics"),
+                Source::People => gettext("People"),
+                Source::Person(key) => self.person_name(key),
+                Source::ComicSeries(id) => self.series(id).map_or_else(|| gettext("Comics"), |series| series.name),
                 Source::Show(name) | Source::Place(name) => name.clone(),
                 Source::Screenshots(_) => gettext("Screenshots"),
                 Source::Albums => gettext("Albums"),
@@ -1788,6 +2136,7 @@ mod imp {
                 Source::Map => gettext("Map"),
                 Source::Places | Source::Area { .. } => gettext("Places"),
                 Source::Album(dir) => file_name(dir),
+                Source::Cloud(dir) => cloud_name(dir).1,
                 // The device's own name, like "iPhone", not its address
                 Source::Device(dir) => self
                     .volumes
@@ -1948,11 +2297,17 @@ mod imp {
         /// The picture lies over an empty box that sets the size, so a loaded
         /// photo never makes its tile wider than the empty ones.
         fn picture(&self, path: &Path, size: i32) -> gtk::Overlay {
+            self.picture_fit(path, size, size, gtk::ContentFit::Cover)
+        }
+
+        /// As `picture`, `width` by `height`, the photo fitted as `fit` says
+        fn picture_fit(&self, path: &Path, width: i32, height: i32, fit: gtk::ContentFit) -> gtk::Overlay {
+            let size = width.max(height);
             let sizer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            sizer.set_size_request(size, size);
+            sizer.set_size_request(width, height);
             sizer.add_css_class("gallery-sizer");
             let picture = gtk::Picture::new();
-            picture.set_content_fit(gtk::ContentFit::Cover);
+            picture.set_content_fit(fit);
             picture.add_css_class("gallery-thumbnail");
             let frame = gtk::Overlay::new();
             frame.set_child(Some(&sizer));
@@ -1962,8 +2317,10 @@ mod imp {
             picture.set_widget_name(&path.to_string_lossy());
             let thumbnails = Thumbnails::shared();
             // Already in memory: shown at once, so a rebuilt row does not flash
-            if let Some(texture) = thumbnails.memory.borrow().get(&path) {
-                picture.set_paintable(Some(texture));
+            let in_memory = thumbnails.memory.borrow().get(&path).cloned();
+            if let Some(texture) = in_memory {
+                picture.set_paintable(Some(&texture));
+                sharpen(&picture, size);
                 return frame;
             }
             let obj = self.obj().downgrade();
@@ -2001,6 +2358,7 @@ mod imp {
                             {
                                 picture.set_paintable(Some(&texture));
                                 fade_in(&picture, 150);
+                                sharpen(&picture, size);
                             }
                             return;
                         }
@@ -2008,6 +2366,28 @@ mod imp {
                 }
             });
             frame
+        }
+
+        /// Tiles in `scroll` look whether they are on screen when it is
+        /// scrolled, laid out or shown
+        fn wake_with(&self, scroll: &gtk::ScrolledWindow) {
+            let obj = self.obj();
+            let adjustment = scroll.vadjustment();
+            adjustment.connect_value_changed(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().wake_scroll_waiters()
+            ));
+            adjustment.connect_changed(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().wake_scroll_waiters()
+            ));
+            scroll.connect_map(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().wake_scroll_waiters()
+            ));
         }
 
         /// Tiles waiting to come on screen look again, after scrolling, a
@@ -2026,6 +2406,10 @@ mod imp {
                     let waiters: Vec<_> = imp.scroll_waiters.borrow_mut().drain(..).collect();
                     for waiter in waiters {
                         let _ = waiter.try_send(());
+                    }
+                    // Big tiles scrolled into view get their larger thumbnails
+                    if let Some(list) = imp.list.borrow().as_ref() {
+                        sharpen_tiles(list.upcast_ref(), imp.tile_px.get());
                     }
                 }
             ));
@@ -2053,9 +2437,7 @@ mod imp {
                         count: count_text(&group),
                         year,
                     });
-                    for chunk in group.chunks(columns) {
-                        new_rows.push(Row::Tiles(chunk.to_vec()));
-                    }
+                    self.push_tiles(&mut new_rows, &group, columns);
                 }
                 self.set_timeline(new_rows);
                 return;
@@ -2081,9 +2463,7 @@ mod imp {
                         year: season as i32,
                     });
                     let items: Vec<Item> = episodes[start..end].iter().map(|(_, item)| item.clone()).collect();
-                    for chunk in items.chunks(columns) {
-                        new_rows.push(Row::Tiles(chunk.to_vec()));
-                    }
+                    self.push_tiles(&mut new_rows, &items, columns);
                     start = end;
                 }
                 self.set_timeline(new_rows);
@@ -2118,9 +2498,7 @@ mod imp {
                     if !title.is_empty() {
                         new_rows.push(Row::Month { title, count: count_text(&shown[start..end]), year: 0 });
                     }
-                    for chunk in shown[start..end].chunks(columns) {
-                        new_rows.push(Row::Tiles(chunk.to_vec()));
-                    }
+                    self.push_tiles(&mut new_rows, &shown[start..end], columns);
                     start = end;
                 }
                 self.set_timeline(new_rows);
@@ -2138,12 +2516,37 @@ mod imp {
                     count: count_text(&shown[start..end]),
                     year,
                 });
-                for chunk in shown[start..end].chunks(columns) {
-                    new_rows.push(Row::Tiles(chunk.to_vec()));
-                }
+                self.push_tiles(&mut new_rows, &shown[start..end], columns);
                 start = end;
             }
             self.set_timeline(new_rows);
+        }
+
+        /// The width justified rows fill, when whole photos show
+        fn justify_width(&self) -> Option<i32> {
+            if !settings().boolean("library-whole-photos") {
+                return None;
+            }
+            let width = self.list.borrow().as_ref()?.width();
+            // Row margins and the list's own row padding, as for squares
+            (width > 0).then_some(width - 24 - 12)
+        }
+
+        /// Rows of `items`: squares in `columns`, or justified whole photos
+        fn push_tiles(&self, rows: &mut Vec<Row>, items: &[Item], columns: usize) {
+            match self.justify_width() {
+                Some(width) => {
+                    self.justified_width.set(width);
+                    for (items, height, full) in justify(items, width, self.tile_size()) {
+                        rows.push(Row::Tiles(items, height, full));
+                    }
+                }
+                None => {
+                    for chunk in items.chunks(columns) {
+                        rows.push(Row::Tiles(chunk.to_vec(), 0, false));
+                    }
+                }
+            }
         }
 
         fn fill_row(&self, container: &gtk::Box, row: &Row) {
@@ -2170,7 +2573,7 @@ mod imp {
                     container.append(&label);
                     container.append(&count);
                 }
-                Row::Tiles(items) => {
+                Row::Tiles(items, 0, _) => {
                     container.set_margin_top(0);
                     container.set_margin_bottom(TILE_GAP);
                     let size = match self.tile_px.get() {
@@ -2178,16 +2581,40 @@ mod imp {
                         size => size,
                     };
                     for item in items {
-                        container.append(&self.tile(item, size));
+                        container.append(&self.tile(item, size, size));
+                    }
+                }
+                Row::Tiles(items, height, full) => {
+                    container.set_margin_top(0);
+                    container.set_margin_bottom(TILE_GAP);
+                    let height = *height;
+                    let gaps = TILE_GAP * (items.len() as i32 - 1);
+                    let natural: Vec<f64> = items.iter().map(|item| aspect(item) * f64::from(height)).collect();
+                    // A full row spans exactly the width: each edge is rounded
+                    // from its exact place, so the gaps stay even and the
+                    // rounding is shared out
+                    let total: f64 = natural.iter().sum();
+                    let span = if *full { f64::from(self.justified_width.get() - gaps) } else { total };
+                    let mut widths = Vec::with_capacity(items.len());
+                    let mut start = 0.;
+                    for width in &natural {
+                        let end = start + width * span / total.max(1.);
+                        widths.push(end.round() as i32 - start.round() as i32);
+                        start = end;
+                    }
+                    for (item, width) in items.iter().zip(widths) {
+                        container.append(&self.tile(item, width.max(1), height));
                     }
                 }
             }
         }
 
-        fn tile(&self, item: &Item, size: i32) -> gtk::Overlay {
+        fn tile(&self, item: &Item, width: i32, height: i32) -> gtk::Overlay {
             let obj = self.obj();
             let tile = gtk::Overlay::new();
-            let picture = self.picture(&item.path, size);
+            // Justified tiles already have the photo's shape, so every tile
+            // is filled and the gaps between them stay even
+            let picture = self.picture_fit(&item.path, width, height, gtk::ContentFit::Cover);
             if let Some(sizer) = picture.child() {
                 sizer.add_css_class("gallery-tile-picture");
             }
@@ -2372,7 +2799,8 @@ mod imp {
             rows.iter()
                 .map(|row| match row {
                     Row::Month { .. } => HEADER_HEIGHT,
-                    Row::Tiles(_) => tile + TILE_GAP,
+                    Row::Tiles(_, 0, _) => tile + TILE_GAP,
+                    Row::Tiles(_, height, _) => height + TILE_GAP,
                 })
                 .collect()
         }
@@ -2433,7 +2861,11 @@ mod imp {
             let items = self.items.borrow().clone();
             // Photos
             let mut sources = vec![Source::Library, Source::Favorites];
-            if items.iter().any(is_memory) {
+            // People, when a photo server knows them
+            if crate::cloud::accounts().iter().any(|account| crate::cloud::knows_people(account.service)) {
+                sources.push(Source::People);
+            }
+            if items.iter().any(|item| is_memory(item) && !crate::comic::is_comic(&item.path)) {
                 sources.push(Source::Memories);
             }
             if let Some(dir) = library::screenshots_dir() {
@@ -2447,6 +2879,11 @@ mod imp {
             }
             if items.iter().any(|item| library::episode(&item.path).is_some()) {
                 sources.push(Source::Shows);
+            }
+            // Reading: comics and manga, when there are some
+            let first_reading = sources.len();
+            if items.iter().any(|item| crate::comic::is_comic(&item.path)) {
+                sources.push(Source::Comics);
             }
             // Places
             let first_place = sources.len();
@@ -2462,6 +2899,9 @@ mod imp {
                 .filter(|path| path.is_dir())
                 .collect();
             sources.extend(pinned.into_iter().map(Source::Album));
+            // Cloud accounts, each with its whole library
+            let first_cloud = sources.len();
+            sources.extend(crate::cloud::accounts().iter().map(|account| Source::Cloud(account.dir())));
             let first_device = sources.len();
             let mut device_icons = HashMap::new();
             if let Some(volumes) = self.volumes.borrow().as_ref() {
@@ -2569,6 +3009,8 @@ mod imp {
                     },
                     Source::Videos => ("glance-video-symbolic", gettext("Videos")),
                     Source::Movies => ("glance-movie-symbolic", gettext("Movies")),
+                    Source::Comics | Source::ComicSeries(_) => ("glance-comics-symbolic", gettext("Comics")),
+                    Source::People | Source::Person(_) => ("glance-people-symbolic", gettext("People")),
                     Source::Shows | Source::Show(_) => ("glance-tv-symbolic", gettext("TV Shows")),
                     Source::Screenshots(_) => ("glance-screenshots-symbolic", gettext("Screenshots")),
                     Source::Albums => ("glance-albums-symbolic", gettext("All Albums")),
@@ -2577,6 +3019,7 @@ mod imp {
                     Source::Places => ("glance-places-symbolic", gettext("Places")),
                     Source::Area { .. } | Source::Place(_) => ("glance-places-symbolic", gettext("Places")),
                     Source::Album(dir) => ("glance-folder-symbolic", file_name(dir)),
+                    Source::Cloud(dir) => cloud_name(dir),
                     Source::Device(path) => device_icons
                         .get(path)
                         .map(|(icon, name)| (*icon, name.clone()))
@@ -2626,10 +3069,14 @@ mod imp {
                     Some(Some(gettext("Photos")))
                 } else if index == first_video {
                     Some(Some(gettext("Videos")))
+                } else if index == first_reading && first_reading < first_place {
+                    Some(Some(gettext("Reading")))
                 } else if index == first_place {
                     Some(Some(gettext("Places")))
                 } else if index == first_album {
                     Some(Some(gettext("Albums")))
+                } else if index == first_cloud && first_cloud < first_device {
+                    Some(Some(gettext("Synced")))
                 // Devices only when there are some before the More row
                 } else if index == first_device && first_device + 1 < first_more {
                     Some(Some(gettext("Devices")))
@@ -2762,7 +3209,8 @@ mod imp {
         pub(super) fn open_growing(&self, tile: &gtk::Widget, path: &Path) {
             let origin = tile.compute_bounds(&self.pages);
             // A video's player has no still picture to grow
-            let video = crate::widgets::image_page::is_video(&gio::File::for_path(path));
+            let video = crate::widgets::image_page::is_video(&gio::File::for_path(path))
+                || crate::comic::is_comic(path);
             if !video {
                 self.viewer.set_origin(origin);
             }
@@ -2950,6 +3398,9 @@ mod imp {
             if self.pages.visible_child_name().as_deref() == Some("viewer") {
                 let _ = self.obj().activate_action("win.show-gallery", None);
                 true
+            } else if self.pages.visible_child_name().as_deref() == Some("reader") {
+                self.reader.close();
+                true
             } else if self.back_button.is_visible() {
                 self.back_button.emit_clicked();
                 true
@@ -2985,7 +3436,15 @@ mod imp {
             }
             if source == Source::Duplicates {
                 self.stack.set_visible_child_name("loading");
-                let items: Vec<Item> = self.items.borrow().as_ref().clone();
+                let items: Vec<Item> = self
+                    .items
+                    .borrow()
+                    .iter()
+                    // Only files here: a photo and its copy in the cloud are
+                    // no duplicates, and neither is to be deleted
+                    .filter(|item| !crate::comic::is_comic(&item.path) && !crate::cloud::is_remote(&item.path))
+                    .cloned()
+                    .collect();
                 let obj = self.obj();
                 glib::spawn_future_local(glib::clone!(
                     #[weak]
@@ -2999,6 +3458,10 @@ mod imp {
                         imp.refresh();
                     }
                 ));
+            }
+            // Nobody was found the last time: asked again
+            if source == Source::People && self.people.borrow().is_empty() {
+                self.people_known.set(false);
             }
             if source == Source::Trash {
                 let obj = self.obj();
@@ -3116,6 +3579,19 @@ mod imp {
                 }
             });
             actions.add_action(&sort);
+            // Whole photos fitted into their squares, or squares filled
+            actions.add_action(&settings().create_action("library-whole-photos"));
+            settings().connect_changed(
+                Some("library-whole-photos"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| {
+                        // Justified rows of whole photos, or squares
+                        obj.imp().fill_rows();
+                    }
+                ),
+            );
             settings().connect_changed(
                 Some("gallery-sort"),
                 glib::clone!(
@@ -3279,6 +3755,41 @@ mod imp {
             ));
             actions.add_action(&rename);
 
+            let mark = gio::SimpleAction::new("comics-mark", Some(glib::VariantTy::STRING));
+            mark.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, how| {
+                    let read = how.and_then(|how| how.str().map(|how| how == "read")).unwrap_or(false);
+                    let imp = obj.imp();
+                    let Some(Source::ComicSeries(id)) = imp.source.borrow().clone() else {
+                        return;
+                    };
+                    if let Some(series) = imp.series(&id) {
+                        crate::comic::mark(&series.books, read);
+                    }
+                    // Once the menu, which goes with the page, has closed
+                    glib::idle_add_local_once(glib::clone!(
+                        #[weak]
+                        obj,
+                        move || obj.imp().refresh()
+                    ));
+                }
+            ));
+            actions.add_action(&mark);
+
+            let upload = gio::SimpleAction::new("upload", Some(glib::VariantTy::STRING));
+            upload.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, id| {
+                    if let Some(id) = id.and_then(|id| id.str().map(str::to_string)) {
+                        obj.imp().upload_selection(&id);
+                    }
+                }
+            ));
+            actions.add_action(&upload);
+
             let export = gio::SimpleAction::new("export", None);
             export.connect_activate(glib::clone!(
                 #[weak]
@@ -3330,6 +3841,27 @@ mod imp {
                     }
                 ),
             );
+            settings().connect_changed(
+                Some("backup-account"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| obj.back_up()
+                ),
+            );
+            // Cloud accounts added or removed
+            self.cloud_accounts.replace(crate::cloud::accounts());
+            crate::cloud::connect_changed(glib::clone!(
+                #[weak]
+                obj,
+                #[upgrade_or]
+                glib::ControlFlow::Break,
+                move || {
+                    obj.imp().accounts_changed();
+                    obj.load();
+                    glib::ControlFlow::Continue
+                }
+            ));
 
             let copy = gio::SimpleAction::new("copy", None);
             copy.connect_activate(glib::clone!(
@@ -3408,10 +3940,37 @@ mod imp {
             self.actions.replace(Some(actions));
         }
 
+        /// Accounts came or went: their rows, the people they know, and the
+        /// page of one that is gone
+        fn accounts_changed(&self) {
+            let accounts = crate::cloud::accounts();
+            if *self.cloud_accounts.borrow() == accounts {
+                return;
+            }
+            self.accounts_generation.set(self.accounts_generation.get() + 1);
+            self.people.borrow_mut().clear();
+            self.people_known.set(false);
+            self.person_photos.borrow_mut().clear();
+            self.cloud_hits.take();
+            let knows = accounts.iter().any(|account| crate::cloud::knows_people(account.service));
+            let source = self.source.borrow().clone();
+            let next = match source {
+                Some(Source::Cloud(dir)) if !accounts.iter().any(|account| account.dir() == dir) => Some(Source::Library),
+                Some(Source::People | Source::Person(_)) => Some(if knows { Source::People } else { Source::Library }),
+                _ => None,
+            };
+            self.cloud_accounts.replace(accounts);
+            if let Some(next) = next {
+                self.show_source(next);
+            }
+            self.fill_sidebar();
+        }
+
         pub(super) fn enter_selection(&self) {
             self.select_button.set_active(true);
             self.obj().add_css_class("selecting");
             self.selection_bar.set_reveal_child(true);
+            self.upload_button.set_visible(!crate::cloud::upload_accounts().is_empty());
             self.update_selection_title();
             self.show_view();
         }
@@ -3442,7 +4001,17 @@ mod imp {
         /// Opens `path` with the list shown around it, so the viewer moves
         /// through the album or page instead of the folder
         pub(super) fn open_item(&self, open: &OpenCallback, path: &Path) {
-            let shown: Vec<PathBuf> = self.shown().iter().map(|item| item.path.clone()).collect();
+            // On a device's page, comics are among the photos
+            if crate::comic::is_comic(path) {
+                self.open_comic(path, "", vec![path.to_path_buf()]);
+                return;
+            }
+            let shown: Vec<PathBuf> = self
+                .shown()
+                .iter()
+                .filter(|item| !crate::comic::is_comic(&item.path))
+                .map(|item| item.path.clone())
+                .collect();
             let index = shown.iter().position(|x| x == path).unwrap_or(0);
             // Enough around it to move through, without loading thousands
             let start = index.saturating_sub(300);
@@ -3564,24 +4133,64 @@ mod imp {
             }
         }
 
-        fn selected_files(&self) -> Vec<gio::File> {
-            self.selection.borrow().iter().map(gio::File::for_path).collect()
+        /// The selected files, without the cloud photos: only their downloads
+        /// are here, which are neither deleted nor changed. Says so when
+        /// there are no others.
+        fn selected_here(&self) -> Vec<PathBuf> {
+            let selected = self.selection.borrow().clone();
+            let here: Vec<PathBuf> = selected.iter().filter(|path| !crate::cloud::is_remote(path)).cloned().collect();
+            if here.is_empty() && !selected.is_empty() {
+                self.toast(&gettext("Cloud photos are changed and deleted on their server"));
+            }
+            here
+        }
+
+        /// `paths` once all are on this computer: cloud photos are downloaded
+        /// first, and those that could not be are left out
+        async fn downloaded(&self, paths: Vec<PathBuf>) -> Vec<PathBuf> {
+            if paths.iter().any(|path| crate::cloud::is_missing(path)) {
+                self.toast(&gettext("Downloading…"));
+            }
+            let mut here = Vec::new();
+            let mut problem = None;
+            for path in paths {
+                if crate::cloud::is_missing(&path)
+                    && let Err(err) = crate::cloud::fetch(&path).await
+                {
+                    tracing::warn!("Could not download {}: {err}", path.display());
+                    problem = Some(err);
+                    continue;
+                }
+                here.push(path);
+            }
+            if let Some(err) = problem {
+                self.toast(&gettext("Could not download: {}").replacen("{}", &err, 1));
+            }
+            here
         }
 
         /// Puts the selected files on the clipboard, to paste in a folder
         fn copy_selection(&self) {
-            let files = self.selected_files();
-            if files.is_empty() {
-                return;
-            }
-            let list = gdk::FileList::from_array(&files);
-            self.obj().clipboard().set(&list);
-            self.toast(&ngettext("Copied {} item", "Copied {} items", files.len() as u32)
-                .replace("{}", &files.len().to_string()));
+            let paths: Vec<PathBuf> = self.selection.borrow().iter().cloned().collect();
+            let obj = self.obj();
+            glib::spawn_future_local(glib::clone!(
+                #[weak]
+                obj,
+                async move {
+                    let imp = obj.imp();
+                    let files: Vec<gio::File> =
+                        imp.downloaded(paths).await.iter().map(gio::File::for_path).collect();
+                    if files.is_empty() {
+                        return;
+                    }
+                    obj.clipboard().set(&gdk::FileList::from_array(&files));
+                    imp.toast(&ngettext("Copied {} item", "Copied {} items", files.len() as u32));
+                }
+            ));
         }
 
         fn trash_selection(&self) {
-            let files = self.selected_files();
+            let files: Vec<gio::File> = self.selected_here().iter().map(gio::File::for_path).collect();
             if files.is_empty() {
                 return;
             }
@@ -3605,7 +4214,7 @@ mod imp {
             ));
         }
 
-        /// Moves the selected files into `album`
+        /// Moves the selected files into `album`; cloud photos are copied
         fn move_selection(&self, album: PathBuf) {
             let paths: Vec<PathBuf> = self.selection.borrow().iter().cloned().collect();
             if paths.is_empty() {
@@ -3617,21 +4226,24 @@ mod imp {
                 obj,
                 async move {
                     let target = album.clone();
-                    let moves: Vec<(PathBuf, PathBuf)> = gio::spawn_blocking(move || {
-                        paths
+                    let imp = obj.imp();
+                    let paths = imp.downloaded(paths).await;
+                    let (moves, copied) = gio::spawn_blocking(move || {
+                        let (cloud, here): (Vec<PathBuf>, Vec<PathBuf>) =
+                            paths.into_iter().partition(|path| crate::cloud::is_remote(path));
+                        let moves: Vec<(PathBuf, PathBuf)> = here
                             .into_iter()
                             .filter_map(|path| move_into(&path, &target).ok().map(|new| (path, new)))
-                            .collect()
+                            .collect();
+                        (moves, cloud.iter().filter(|path| copy_into(path, &target).is_ok()).count())
                     })
                     .await
                     .unwrap_or_default();
-                    let moved = moves.len();
-                    let imp = obj.imp();
+                    let moved = moves.len() + copied;
                     imp.follow_moves(&moves);
                     imp.leave_selection();
                     imp.toast(
                         &ngettext("Moved {} item to {}", "Moved {} items to {}", moved as u32)
-                            .replacen("{}", &moved.to_string(), 1)
                             .replacen("{}", &file_name(&album), 1),
                     );
                     obj.rescan();
@@ -3701,16 +4313,16 @@ mod imp {
                 obj,
                 async move {
                     let target = album.clone();
+                    let imp = obj.imp();
+                    let paths = imp.downloaded(paths).await;
                     let copied = gio::spawn_blocking(move || {
                         paths.iter().filter(|path| copy_into(path, &target).is_ok()).count()
                     })
                     .await
                     .unwrap_or(0);
-                    let imp = obj.imp();
                     imp.leave_selection();
                     imp.toast(
                         &ngettext("Copied {} item to {}", "Copied {} items to {}", copied as u32)
-                            .replacen("{}", &copied.to_string(), 1)
                             .replacen("{}", &file_name(&album), 1),
                     );
                     obj.rescan();
@@ -3795,7 +4407,11 @@ mod imp {
 
         /// Turns the selected photos a quarter turn, keeping their format
         fn rotate_selection(&self, right: bool) {
-            let paths = self.selected_photos();
+            let here = self.selected_here();
+            let paths: Vec<PathBuf> = self.selected_photos().into_iter().filter(|path| here.contains(path)).collect();
+            if paths.is_empty() {
+                return;
+            }
             let obj = self.obj();
             glib::spawn_future_local(glib::clone!(
                 #[weak]
@@ -3840,7 +4456,10 @@ mod imp {
         fn rename_selection(&self) {
             let obj = self.obj();
             let items = self.items.borrow().clone();
-            let selected = self.selection.borrow().clone();
+            let selected: HashSet<PathBuf> = self.selected_here().into_iter().collect();
+            if selected.is_empty() {
+                return;
+            }
             let mut paths: Vec<(i64, PathBuf)> = items
                 .iter()
                 .filter(|item| selected.contains(&item.path))
@@ -3916,6 +4535,105 @@ mod imp {
             dialog.present(Some(&*obj));
         }
 
+        /// Sends the selected photos and videos to the cloud account `id`
+        fn upload_selection(&self, id: &str) {
+            let Some(account) = crate::cloud::upload_accounts().into_iter().find(|account| account.id == id) else {
+                return;
+            };
+            let paths: Vec<PathBuf> = self
+                .selection
+                .borrow()
+                .iter()
+                .filter(|path| !crate::cloud::is_remote(path))
+                .cloned()
+                .collect();
+            self.leave_selection();
+            if paths.is_empty() {
+                self.toast(&gettext("These are on the server already"));
+                return;
+            }
+            let service = account.service.name();
+            self.toast(
+                &ngettext("Uploading {} file to {}…", "Uploading {} files to {}…", paths.len() as u32)
+                    .replacen("{}", service, 1),
+            );
+            glib::spawn_future_local(glib::clone!(
+                #[weak(rename_to = imp)]
+                self,
+                async move {
+                    let total = paths.len();
+                    let mut sent = 0;
+                    let mut problem = None;
+                    for path in paths {
+                        match crate::cloud::upload(&account, &path, Some(thumbnail_file(&path))).await {
+                            Ok(_) => sent += 1,
+                            Err(err) => {
+                                tracing::warn!("Could not upload {}: {err}", path.display());
+                                problem = Some(err);
+                            }
+                        }
+                    }
+                    let text = match problem {
+                        Some(err) if sent == 0 => gettext("Could not upload: {}").replace("{}", &err),
+                        Some(err) => gettext("Uploaded {} of {}: {}")
+                            .replacen("{}", &sent.to_string(), 1)
+                            .replacen("{}", &total.to_string(), 1)
+                            .replacen("{}", &err, 1),
+                        None => ngettext("Uploaded {} file to {}", "Uploaded {} files to {}", sent as u32)
+                            .replacen("{}", service, 1),
+                    };
+                    imp.toast(&text);
+                    if sent > 0 {
+                        crate::cloud::refresh();
+                    }
+                }
+            ));
+        }
+
+        /// Cloud photos that are copies of photos on this computer, by the
+        /// same name taken at the same time, and the other way round
+        fn copies(&self) -> (Rc<HashMap<PathBuf, PathBuf>>, Rc<HashMap<PathBuf, PathBuf>>) {
+            let items = self.items.borrow().clone();
+            if let Some((known, copies, originals)) = self.copies.borrow().as_ref() {
+                if Rc::ptr_eq(known, &items) {
+                    return (copies.clone(), originals.clone());
+                }
+            }
+            let key = |path: &Path| path.file_name().map(|name| name.to_string_lossy().to_lowercase());
+            let mut local: HashMap<String, Vec<(i64, &Path)>> = HashMap::new();
+            for item in items.iter().filter(|item| !crate::cloud::is_remote(&item.path)) {
+                if let Some(name) = key(&item.path) {
+                    local.entry(name).or_default().push((item.date, &item.path));
+                }
+            }
+            let mut copies = HashMap::new();
+            let mut originals = HashMap::new();
+            // What Blick sent to each account, which may date it otherwise
+            let mut uploaded: HashMap<String, HashMap<PathBuf, i64>> = HashMap::new();
+            if !local.is_empty() {
+                for item in items.iter().filter(|item| crate::cloud::is_remote(&item.path)) {
+                    let account = crate::cloud::account_of(&item.path).unwrap_or_default();
+                    let sent = uploaded.entry(account.clone()).or_insert_with(|| crate::cloud::uploaded(&account));
+                    let found = key(&item.path).and_then(|name| local.get(&name)).and_then(|dates| {
+                        dates.iter().find(|(date, path)| {
+                            // The same moment, or one a time zone apart
+                            let apart = (date - item.date).abs();
+                            // or dated by the server when Blick sent it
+                            let sent_then = sent.get(*path).is_some_and(|when| (when - item.date).abs() <= 2 * 86400);
+                            apart <= 60 || (apart <= 15 * 3600 && (apart + 60) % 900 <= 120) || sent_then
+                        })
+                    });
+                    if let Some((_, original)) = found {
+                        copies.insert(item.path.clone(), original.to_path_buf());
+                        originals.insert(original.to_path_buf(), item.path.clone());
+                    }
+                }
+            }
+            let (copies, originals) = (Rc::new(copies), Rc::new(originals));
+            self.copies.replace(Some((items, copies.clone(), originals.clone())));
+            (copies, originals)
+        }
+
         /// Saves copies of the selected photos, smaller if wanted, to a folder
         fn export_selection(&self) {
             let paths = self.selected_photos();
@@ -3969,8 +4687,9 @@ mod imp {
                                         #[weak]
                                         obj,
                                         async move {
-                                            let done = export(&paths, &folder, longest).await;
                                             let imp = obj.imp();
+                                            let paths = imp.downloaded(paths).await;
+                                            let done = export(&paths, &folder, longest).await;
                                             imp.leave_selection();
                                             imp.toast(
                                                 &ngettext("Exported {} photo", "Exported {} photos", done)
@@ -4037,7 +4756,6 @@ mod imp {
                                 .unwrap_or(0);
                                 obj.imp().toast(
                                     &ngettext("Added {} item to {}", "Added {} items to {}", added as u32)
-                                        .replacen("{}", &added.to_string(), 1)
                                         .replacen("{}", &file_name(&album), 1),
                                 );
                                 obj.rescan();
@@ -4294,7 +5012,11 @@ mod imp {
                 .map(|album| {
                     let inside = items
                         .iter()
-                        .filter(|item| item.path.starts_with(&album) && !hidden.contains(&item.path))
+                        .filter(|item| {
+                            item.path.starts_with(&album)
+                                && !hidden.contains(&item.path)
+                                && !crate::comic::is_comic(&item.path)
+                        })
                         .collect();
                     (album, inside)
                 })
@@ -4816,6 +5538,520 @@ mod imp {
             });
         }
 
+        /// Asks the photo servers for the search's words, after a pause in
+        /// typing; their photos join the ones found here
+        fn ask_servers(&self) {
+            let query = self.search.text().to_lowercase();
+            let generation = self.search_generation.get() + 1;
+            self.search_generation.set(generation);
+            let asks = query.trim().chars().count() >= 2
+                && crate::cloud::accounts().iter().any(|account| crate::cloud::knows_people(account.service));
+            self.cloud_searching.set(asks);
+            if !asks {
+                return;
+            }
+            let obj = self.obj();
+            glib::timeout_add_local_once(
+                std::time::Duration::from_millis(450),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move || {
+                        glib::spawn_future_local(async move {
+                            if obj.imp().search_generation.get() != generation {
+                                return;
+                            }
+                            let found = crate::cloud::search(&query).await;
+                            let imp = obj.imp();
+                            if imp.search_generation.get() != generation {
+                                return;
+                            }
+                            imp.cloud_hits.replace((query, found));
+                            imp.cloud_searching.set(false);
+                            imp.refresh();
+                        });
+                    }
+                ),
+            );
+        }
+
+        fn person_name(&self, key: &str) -> String {
+            self.people
+                .borrow()
+                .iter()
+                .find(|person| person.key() == key)
+                .map_or_else(|| gettext("People"), |person| person.name.clone())
+        }
+
+        /// A face and name for each person the servers know; asked once a run
+        fn fill_people(&self) {
+            self.people_grid.remove_all();
+            let obj = self.obj();
+            if !self.people_known.get() {
+                let generation = self.accounts_generation.get();
+                // Asked already, for these accounts
+                if self.people_asked.replace(Some(generation)) == Some(generation) {
+                    return;
+                }
+                glib::spawn_future_local(glib::clone!(
+                    #[weak]
+                    obj,
+                    async move {
+                        let people = crate::cloud::people().await;
+                        let imp = obj.imp();
+                        // Accounts came or went meanwhile: another ask is under way
+                        if imp.accounts_generation.get() != generation {
+                            return;
+                        }
+                        imp.people_asked.set(None);
+                        imp.people.replace(people);
+                        imp.people_known.set(true);
+                        if imp.source.borrow().as_ref() == Some(&Source::People) {
+                            imp.refresh();
+                        }
+                    }
+                ));
+                return;
+            }
+            let query = self.search.text().trim().to_lowercase();
+            let people: Vec<crate::cloud::Person> =
+                self.people.borrow().iter().filter(|person| person.name.to_lowercase().contains(&query)).cloned().collect();
+            for person in people {
+                let avatar = adw::Avatar::new(96, Some(&person.name), true);
+                let name = gtk::Label::new(Some(&person.name));
+                name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                name.set_max_width_chars(12);
+                name.add_css_class("poster-title");
+                let card = gtk::Box::new(gtk::Orientation::Vertical, 8);
+                card.append(&avatar);
+                card.append(&name);
+                card.add_css_class("gallery-card");
+                card.set_halign(gtk::Align::Center);
+                card.set_focusable(true);
+                card.set_accessible_role(gtk::AccessibleRole::Button);
+                card.update_property(&[gtk::accessible::Property::Label(&person.name)]);
+                let weak = avatar.downgrade();
+                let face = person.clone();
+                glib::spawn_future_local(async move {
+                    let Some(bytes) = crate::cloud::face(&face).await else { return };
+                    let texture = match gdk::Texture::from_bytes(&bytes) {
+                        Ok(texture) => Some(texture),
+                        Err(_) => match glycin::Loader::new_bytes(bytes).load().await {
+                            Ok(mut image) => image.next_frame().await.ok().map(|frame| frame.texture()),
+                            Err(_) => None,
+                        },
+                    };
+                    if let (Some(avatar), Some(texture)) = (weak.upgrade(), texture) {
+                        avatar.set_custom_image(Some(&texture));
+                    }
+                });
+                on_click(&card, glib::clone!(
+                    #[weak]
+                    obj,
+                    move || obj.imp().open_person(person.clone())
+                ));
+                self.people_grid.append(&card);
+            }
+        }
+
+        /// The photos `person` is in, asked of their server once a run
+        fn open_person(&self, person: crate::cloud::Person) {
+            let key = person.key();
+            // Nothing was found, or the server did not answer: asked again
+            let known = self.person_photos.borrow().get(&key).is_some_and(|photos| !photos.is_empty());
+            if !known {
+                self.person_photos.borrow_mut().remove(&key);
+            }
+            self.show_source_from(Source::Person(key.clone()), Source::People);
+            if known {
+                return;
+            }
+            let generation = self.accounts_generation.get();
+            let obj = self.obj();
+            glib::spawn_future_local(glib::clone!(
+                #[weak]
+                obj,
+                async move {
+                    let photos = crate::cloud::person_photos(&person).await;
+                    let imp = obj.imp();
+                    if imp.accounts_generation.get() != generation {
+                        return;
+                    }
+                    imp.person_photos.borrow_mut().insert(key.clone(), photos);
+                    if imp.source.borrow().as_ref() == Some(&Source::Person(key)) {
+                        imp.refresh();
+                    }
+                }
+            ));
+        }
+
+        /// All comics in the library, by series
+        fn all_series(&self) -> Vec<crate::comic::Series> {
+            let items = self.items.borrow().clone();
+            crate::comic::group(
+                items.iter().filter(|item| crate::comic::is_comic(&item.path)).map(|item| item.path.clone()),
+            )
+        }
+
+        /// The series with the id `id`
+        fn series(&self, id: &Path) -> Option<crate::comic::Series> {
+            self.all_series().into_iter().find(|series| series.id == id)
+        }
+
+        /// A book's cover, `width` wide and half again as tall, with the
+        /// number of books not yet read in its corner. Loaded once it comes
+        /// on screen, as there may be thousands.
+        fn comic_cover(&self, cover: &Path, width: i32, unread: usize) -> gtk::Overlay {
+            let frame = self.picture_fit(cover, width, width * 3 / 2, gtk::ContentFit::Cover);
+            frame.add_css_class("comic-cover");
+            frame.set_halign(gtk::Align::Start);
+            frame.set_valign(gtk::Align::Start);
+            if unread > 0 {
+                let badge = gtk::Label::new(Some(&unread.to_string()));
+                badge.add_css_class("comic-badge");
+                badge.add_css_class("numeric");
+                badge.set_halign(gtk::Align::Start);
+                badge.set_valign(gtk::Align::Start);
+                badge.set_margin_top(6);
+                badge.set_margin_start(6);
+                badge.set_tooltip_text(Some(&ngettext("{} book not read", "{} books not read", unread as u32)));
+                frame.add_overlay(&badge);
+            }
+            frame
+        }
+
+        /// A cover with its name under it
+        fn comic_card(&self, cover: &Path, title: &str, unread: usize) -> gtk::Box {
+            let frame = self.comic_cover(cover, COMIC_WIDTH, unread);
+            let label = gtk::Label::new(Some(title));
+            label.set_xalign(0.);
+            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            label.set_max_width_chars(1);
+            label.set_hexpand(true);
+            label.add_css_class("heading");
+            let card = gtk::Box::new(gtk::Orientation::Vertical, 6);
+            card.set_size_request(COMIC_WIDTH, -1);
+            card.append(&frame);
+            card.append(&label);
+            card.add_css_class("gallery-card");
+            card.set_halign(gtk::Align::Center);
+            card.set_valign(gtk::Align::Start);
+            card.set_margin_top(6);
+            card.set_margin_bottom(6);
+            card.set_tooltip_text(Some(title));
+            card.set_focusable(true);
+            card.set_accessible_role(gtk::AccessibleRole::Button);
+            card.update_property(&[gtk::accessible::Property::Label(title)]);
+            card
+        }
+
+        /// Genres as small rounded tags
+        fn comic_tags(genres: &[String]) -> gtk::FlowBox {
+            let tags = gtk::FlowBox::new();
+            tags.set_selection_mode(gtk::SelectionMode::None);
+            tags.set_column_spacing(6);
+            tags.set_row_spacing(6);
+            tags.set_max_children_per_line(12);
+            tags.set_halign(gtk::Align::Start);
+            for genre in genres {
+                let tag = gtk::Label::new(Some(genre));
+                tag.add_css_class("comic-tag");
+                tags.append(&tag);
+            }
+            tags.set_visible(!genres.is_empty());
+            tags
+        }
+
+        /// The summary of a book, wrapped
+        fn comic_summary(text: &str) -> gtk::Label {
+            let label = gtk::Label::new(Some(text));
+            label.set_wrap(true);
+            label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            label.set_xalign(0.);
+            label.set_valign(gtk::Align::Start);
+            label.add_css_class("comic-summary");
+            label
+        }
+
+        /// A book last read, large: cover, name, genres and summary
+        fn comic_hero(&self, book: &Path, series: &crate::comic::Series, progress: crate::comic::Progress) -> gtk::Box {
+            let cover = self.comic_cover(book, 200, 0);
+            let heading = gtk::Label::new(Some(&series.name));
+            heading.add_css_class("title-1");
+            heading.set_xalign(0.);
+            heading.set_wrap(true);
+            let tags = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            let summary = Self::comic_summary("");
+            summary.set_lines(5);
+            summary.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            let button = gtk::Button::with_label(&gettext_f(
+                "Continue {} · Page {}",
+                [crate::comic::title(book), (progress.page + 1).to_string()],
+            ));
+            button.add_css_class("suggested-action");
+            button.add_css_class("pill");
+            button.set_halign(gtk::Align::Start);
+            button.set_valign(gtk::Align::End);
+            button.set_vexpand(true);
+            let obj = self.obj();
+            let path = book.to_path_buf();
+            let series = series.clone();
+            button.connect_clicked(glib::clone!(
+                #[weak]
+                obj,
+                move |_| obj.imp().open_comic(&path, &series.name, series.books.clone())
+            ));
+            let text = gtk::Box::new(gtk::Orientation::Vertical, 10);
+            text.set_hexpand(true);
+            text.append(&heading);
+            text.append(&tags);
+            text.append(&summary);
+            text.append(&button);
+            let hero = gtk::Box::new(gtk::Orientation::Horizontal, 24);
+            hero.append(&cover);
+            hero.append(&text);
+            hero.set_hexpand(true);
+            // The summary and genres come from inside the book
+            let source = book.to_path_buf();
+            let weak_tags = tags.downgrade();
+            let weak_summary = summary.downgrade();
+            glib::spawn_future_local(async move {
+                let Ok(info) = gio::spawn_blocking(move || crate::comic::info(&source)).await else { return };
+                if let (Some(tags), Some(summary)) = (weak_tags.upgrade(), weak_summary.upgrade()) {
+                    tags.append(&Self::comic_tags(&info.genres));
+                    summary.set_label(info.summary.as_deref().unwrap_or_default());
+                }
+            });
+            hero
+        }
+
+        /// Comics: the books last read, then a cover for each series and
+        /// each book on its own, sorted as chosen
+        fn fill_comics(&self) {
+            self.comics_library.remove_all();
+            while self.comics_hero.n_pages() > 0 {
+                self.comics_hero.remove(&self.comics_hero.nth_page(0));
+            }
+            let progress = crate::comic::progress();
+            // With a search, the series with a book that matches
+            let shown: HashSet<PathBuf> = self.shown().iter().map(|item| item.path.clone()).collect();
+            let mut all = self.all_series();
+            all.retain(|series| series.books.iter().any(|book| shown.contains(book)));
+            all.sort_by(|a, b| crate::comic::natural_cmp(&a.name, &b.name));
+            match settings().string("comics-sort").as_str() {
+                "title" => (),
+                "added" => {
+                    let shown = self.shown();
+                    let dates: HashMap<&Path, i64> =
+                        shown.iter().map(|item| (item.path.as_path(), item.modified)).collect();
+                    all.sort_by_cached_key(|series| {
+                        std::cmp::Reverse(series.books.iter().filter_map(|book| dates.get(book.as_path())).max().copied())
+                    });
+                }
+                _ => all.sort_by_cached_key(|series| {
+                    std::cmp::Reverse(series.books.iter().filter_map(|book| progress.get(book)).map(|p| p.read_at).max())
+                }),
+            }
+            let obj = self.obj();
+
+            // Books begun and not finished, the last read first
+            let mut begun: Vec<(&Path, crate::comic::Progress, &crate::comic::Series)> = all
+                .iter()
+                .flat_map(|series| series.books.iter().map(move |book| (book.as_path(), series)))
+                .filter_map(|(book, series)| Some((book, *progress.get(book)?, series)))
+                .filter(|(_, p, _)| p.begun())
+                .collect();
+            begun.sort_by_key(|(_, p, _)| std::cmp::Reverse(p.read_at));
+            begun.truncate(4);
+            self.comics_hero_box.set_visible(!begun.is_empty() && self.search.text().is_empty());
+            for (book, p, series) in begun {
+                self.comics_hero.append(&self.comic_hero(book, series, p));
+            }
+
+            for series in all {
+                let first = series.books[0].clone();
+                let several = series.books.len() > 1;
+                let unread = series.books.iter().filter(|book| !progress.get(*book).is_some_and(|p| p.finished())).count();
+                let card = self.comic_card(&first, &series.name, if several { unread } else { 0 });
+                on_click(&card, glib::clone!(
+                    #[weak]
+                    obj,
+                    move || {
+                        let imp = obj.imp();
+                        if several {
+                            imp.show_source_from(Source::ComicSeries(series.id.clone()), Source::Comics);
+                        } else {
+                            imp.open_comic(&first, &series.name, series.books.clone());
+                        }
+                    }
+                ));
+                self.comics_library.append(&card);
+            }
+            self.wake_scroll_waiters();
+        }
+
+        /// A series: its cover with the read buttons under it; beside it the
+        /// name, writer, summary, genres and the books
+        fn fill_comic_series(&self) {
+            while let Some(child) = self.comic_header.first_child() {
+                self.comic_header.remove(&child);
+            }
+            self.comic_books.remove_all();
+            if let Some(parent) = self.comic_books.parent().and_downcast::<gtk::Box>() {
+                parent.remove(&self.comic_books);
+            }
+            let Some(Source::ComicSeries(id)) = self.source.borrow().clone() else {
+                return;
+            };
+            let Some(crate::comic::Series { name, books, .. }) = self.series(&id) else {
+                return;
+            };
+            let progress = crate::comic::progress();
+            let obj = self.obj();
+
+            // The first book not read to the end
+            let next = books.iter().position(|book| !progress.get(book).is_some_and(|p| p.finished()));
+            let cover = self.comic_cover(&books[0], 220, 0);
+
+            let target = books[next.unwrap_or(0)].clone();
+            let label = if next.is_none() {
+                gettext("Read Again")
+            } else if progress.get(&target).is_some_and(|p| p.begun()) {
+                gettext("Continue")
+            } else if next == Some(0) {
+                gettext("Start")
+            } else {
+                gettext("Read Next")
+            };
+            let read_button = gtk::Button::with_label(&label);
+            read_button.add_css_class("suggested-action");
+            read_button.set_hexpand(true);
+            let list = books.clone();
+            read_button.connect_clicked(glib::clone!(
+                #[weak]
+                obj,
+                #[strong]
+                name,
+                move |_| {
+                    // Read again: every book from its first page
+                    if next.is_none() {
+                        crate::comic::mark(&list, false);
+                    }
+                    obj.imp().open_comic(&target, &name, list.clone());
+                }
+            ));
+            // Marks every book read, or none
+            let menu = gio::Menu::new();
+            menu.append(Some(&gettext("Mark All as _Read")), Some("gallery.comics-mark::read"));
+            menu.append(Some(&gettext("Mark All as _Unread")), Some("gallery.comics-mark::unread"));
+            let more = gtk::MenuButton::new();
+            more.set_icon_name("glance-more-symbolic");
+            more.set_menu_model(Some(&menu));
+            more.set_tooltip_text(Some(&gettext("More")));
+            let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+            buttons.append(&read_button);
+            buttons.append(&more);
+            let left = gtk::Box::new(gtk::Orientation::Vertical, 12);
+            left.set_hexpand(false);
+            left.append(&cover);
+            left.append(&buttons);
+
+            let heading = gtk::Label::new(Some(&name));
+            heading.add_css_class("title-2");
+            heading.set_xalign(0.);
+            heading.set_wrap(true);
+            heading.set_selectable(true);
+            let writer = gtk::Label::new(None);
+            writer.add_css_class("dimmed");
+            writer.set_xalign(0.);
+            writer.set_wrap(true);
+            writer.set_visible(false);
+            let summary = Self::comic_summary("");
+            summary.set_selectable(true);
+            summary.set_visible(false);
+            let tags = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            let books_title = gtk::Label::new(Some(&ngettext("{} Book", "{} Books", books.len() as u32)));
+            books_title.add_css_class("heading");
+            books_title.set_xalign(0.);
+            books_title.set_margin_top(12);
+            let right = gtk::Box::new(gtk::Orientation::Vertical, 6);
+            right.set_hexpand(true);
+            right.append(&heading);
+            right.append(&writer);
+            right.append(&summary);
+            right.append(&tags);
+            right.append(&books_title);
+            right.append(&self.comic_books);
+            self.comic_header.append(&left);
+            self.comic_header.append(&right);
+
+            // Writer, summary and genres from inside the first book
+            let source = books[0].clone();
+            glib::spawn_future_local(glib::clone!(
+                #[weak]
+                writer,
+                #[weak]
+                summary,
+                #[weak]
+                tags,
+                async move {
+                    let Ok(info) = gio::spawn_blocking(move || crate::comic::info(&source)).await else { return };
+                    if let Some(name) = info.writer {
+                        writer.set_label(&name);
+                        writer.set_visible(true);
+                    }
+                    if let Some(text) = info.summary {
+                        summary.set_label(&text);
+                        summary.set_visible(true);
+                    }
+                    tags.append(&Self::comic_tags(&info.genres));
+                }
+            ));
+
+            // With a search, only the books that match
+            let shown: HashSet<PathBuf> = self.shown().iter().map(|item| item.path.clone()).collect();
+            for book in books.iter().filter(|book| shown.contains(*book)) {
+                let p = progress.get(book);
+                let row = adw::ActionRow::new();
+                row.set_title(&glib::markup_escape_text(&crate::comic::title(book)));
+                row.set_activatable(true);
+                if let Some(p) = p.filter(|p| p.begun()) {
+                    let state = gtk::Label::new(Some(&gettext_f(
+                        "Page {} of {}",
+                        [(p.page + 1).to_string(), p.pages.to_string()],
+                    )));
+                    state.add_css_class("dimmed");
+                    state.add_css_class("numeric");
+                    row.add_suffix(&state);
+                }
+                // Read books fade, as in a list of chapters
+                if p.is_some_and(|p| p.finished()) {
+                    row.add_css_class("comic-read-row");
+                }
+                let path = book.clone();
+                let list = books.clone();
+                row.connect_activated(glib::clone!(
+                    #[weak]
+                    obj,
+                    #[strong]
+                    name,
+                    move |_| obj.imp().open_comic(&path, &name, list.clone())
+                ));
+                self.comic_books.append(&row);
+            }
+            self.wake_scroll_waiters();
+        }
+
+        /// Reads `path` in the whole window, going on through the `books` of
+        /// the series `name`
+        fn open_comic(&self, path: &Path, name: &str, books: Vec<PathBuf>) {
+            self.hide_sidebar_for_media();
+            self.reader.open(path, name, books);
+            self.pages.set_visible_child_name("reader");
+            // Only once it shows, or the keys go on to the grid
+            self.reader.grab_focus();
+        }
+
         /// A show's seasons in the drop-down, keeping the season chosen
         pub(super) fn fill_show(&self) {
             let mut seasons: Vec<u32> = self
@@ -5074,8 +6310,8 @@ mod imp {
 
         fn toast(&self, text: &str) {
             if let Some(window) = self.obj().root().and_downcast::<crate::widgets::LpWindow>() {
-                let toast = adw::Toast::new(text);
-                toast.set_timeout(3);
+                // Plain text, as names may have an "&" in them
+                let toast = adw::Toast::builder().title(text).use_markup(false).timeout(3).build();
                 window.add_toast(toast);
             }
         }
@@ -5184,10 +6420,12 @@ fn file_name(path: &Path) -> String {
 /// folder, or the month and year it was taken
 fn matches_search(item: &Item, query: &str) -> bool {
     let (year, month) = year_month(item.date);
+    // The folder of a cloud photo is only its id on the server
+    let parts = if crate::cloud::is_remote(&item.path) { 1 } else { 2 };
     item.path
         .iter()
         .rev()
-        .take(2)
+        .take(parts)
         .any(|part| part.to_string_lossy().to_lowercase().contains(query))
         || month_title(year, month).to_lowercase().contains(query)
 }
@@ -5432,6 +6670,10 @@ fn on_click(widget: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
 /// Plays `path` muted over its tile after a short rest of the pointer
 fn start_preview(tile: &gtk::Overlay, path: &Path) {
     stop_preview(tile);
+    // Nothing to play until it is downloaded
+    if crate::cloud::is_missing(path) {
+        return;
+    }
     let path = path.to_path_buf();
     let source = glib::timeout_add_local_once(
         std::time::Duration::from_millis(600),
@@ -5693,8 +6935,34 @@ impl LpGallery {
                     imp.refresh();
                 }
                 obj.warm_thumbnails();
+                obj.back_up();
+                // Photos added or removed in the cloud since
+                if crate::cloud::sync(false).await {
+                    obj.load();
+                }
             }
         ));
+    }
+
+    /// Sends the photos and videos here the backup account lacks to it
+    fn back_up(&self) {
+        if crate::cloud::backup_account().is_none() {
+            return;
+        }
+        let imp = self.imp();
+        let hidden = imp.hidden.borrow();
+        let paths: Vec<(PathBuf, Option<PathBuf>)> = imp
+            .items
+            .borrow()
+            .iter()
+            .filter(|item| {
+                !crate::cloud::is_remote(&item.path)
+                    && !crate::comic::is_comic(&item.path)
+                    && !hidden.contains(&item.path)
+            })
+            .map(|item| (item.path.clone(), Some(thumbnail_file(&item.path))))
+            .collect();
+        glib::spawn_future_local(crate::cloud::back_up(paths));
     }
 
     /// Makes the thumbnails the library lacks while the app is idle, one at
@@ -5769,6 +7037,10 @@ fn has_saved_thumbnail(path: &Path, video: bool) -> bool {
 pub struct Thumbnails {
     /// Most recently used last
     memory: RefCell<indexmap::IndexMap<PathBuf, gdk::Texture>>,
+    /// Larger thumbnails for big tiles, most recently used last
+    sharp: RefCell<indexmap::IndexMap<PathBuf, gdk::Texture>>,
+    sharp_bytes: Cell<usize>,
+    sharp_pending: RefCell<HashSet<PathBuf>>,
     /// Thumbnails being loaded, with whoever waits for them as well
     pending: RefCell<HashMap<PathBuf, Vec<async_channel::Sender<Option<gdk::Texture>>>>>,
     running: Cell<usize>,
@@ -5781,6 +7053,10 @@ pub struct Thumbnails {
 const MEMORY_LIMIT: usize = 48 * 1024 * 1024;
 /// Longest side of a thumbnail
 const THUMB_SIZE: i32 = 512;
+/// Longest side of the larger thumbnails big tiles show, loaded only for them
+const SHARP_SIZE: i32 = 1024;
+/// Bytes of larger thumbnails kept in memory
+const SHARP_LIMIT: usize = 64 * 1024 * 1024;
 /// Longest side of a video's thumbnail: videos are wide, and a square tile
 /// shows only the middle of the frame, so it needs more pixels to be sharp
 const VIDEO_THUMB_SIZE: i32 = 512;
@@ -5824,6 +7100,46 @@ impl Thumbnails {
         if let Some(texture) = self.memory.borrow_mut().shift_remove(path) {
             self.memory_bytes.set(self.memory_bytes.get().saturating_sub(texture_bytes(&texture)));
         }
+        if let Some(texture) = self.sharp.borrow_mut().shift_remove(path) {
+            self.sharp_bytes.set(self.sharp_bytes.get().saturating_sub(texture_bytes(&texture)));
+        }
+    }
+
+    /// The larger thumbnail of `path`, for a big tile; none while another
+    /// tile is already loading it
+    async fn sharp(&self, path: &Path) -> Option<gdk::Texture> {
+        {
+            let mut sharp = self.sharp.borrow_mut();
+            if let Some(index) = sharp.get_index_of(path) {
+                let last = sharp.len() - 1;
+                sharp.move_index(index, last);
+                return sharp.get_index(last).map(|(_, texture)| texture.clone());
+            }
+        }
+        if !self.sharp_pending.borrow_mut().insert(path.to_path_buf()) {
+            return None;
+        }
+        let texture = load_sized(path.to_path_buf(), SHARP_SIZE).await;
+        self.sharp_pending.borrow_mut().remove(path);
+        // Making one may read the whole photo, tens of megabytes the
+        // allocator would otherwise keep
+        // SAFETY: malloc_trim only returns free memory to the system
+        unsafe {
+            libc::malloc_trim(0);
+        }
+        let texture = texture?;
+        let mut sharp = self.sharp.borrow_mut();
+        let mut bytes = self.sharp_bytes.get() + texture_bytes(&texture);
+        while bytes > SHARP_LIMIT
+            && let Some((_, old)) = sharp.shift_remove_index(0)
+        {
+            bytes = bytes.saturating_sub(texture_bytes(&old));
+        }
+        if let Some(old) = sharp.insert(path.to_path_buf(), texture.clone()) {
+            bytes = bytes.saturating_sub(texture_bytes(&old));
+        }
+        self.sharp_bytes.set(bytes);
+        Some(texture)
     }
 
     /// The thumbnail of `path`, waited for in turn
@@ -5921,11 +7237,90 @@ fn resize_tiles(widget: &gtk::Widget, size: i32) {
     while let Some(widget) = child {
         if widget.has_css_class("gallery-tile-picture") {
             widget.set_size_request(size, size);
+            if let Some(picture) = widget.next_sibling().and_downcast::<gtk::Picture>() {
+                sharpen(&picture, size);
+            }
         } else {
             resize_tiles(&widget, size);
         }
         child = widget.next_sibling();
     }
+}
+
+/// Whether part of `widget` shows in its scrolled view
+fn on_screen(widget: &impl IsA<gtk::Widget>) -> bool {
+    if !widget.is_mapped() {
+        return false;
+    }
+    let Some(scroll) = widget.ancestor(gtk::ScrolledWindow::static_type()) else {
+        return true;
+    };
+    let Some(bounds) = widget.compute_bounds(&scroll).filter(|b| b.width() > 0.) else {
+        return false;
+    };
+    bounds.y() + bounds.height() > 0. && bounds.y() < scroll.height() as f32
+}
+
+/// Sharpens the tiles in `widget` that are on screen, when they are big
+fn sharpen_tiles(widget: &gtk::Widget, size: i32) {
+    // Small tiles never need it, so the walk is skipped
+    if size * widget.scale_factor() <= THUMB_SIZE / 2 {
+        return;
+    }
+    let mut child = widget.first_child();
+    while let Some(widget) = child {
+        if widget.has_css_class("gallery-tile-picture") {
+            if let Some(picture) = widget.next_sibling().and_downcast::<gtk::Picture>() {
+                sharpen(&picture, size);
+            }
+        } else {
+            sharpen_tiles(&widget, size);
+        }
+        child = widget.next_sibling();
+    }
+}
+
+/// Swaps the thumbnail in `picture` for a larger one when its tile of
+/// `size` shows it larger than it has pixels for
+fn sharpen(picture: &gtk::Picture, size: i32) {
+    let Some(texture) = picture.paintable().and_downcast::<gdk::Texture>() else {
+        return;
+    };
+    let (width, height) = (texture.width(), texture.height());
+    // A small photo has no larger thumbnail, and a large one is as sharp
+    // as it gets
+    if width.max(height) < THUMB_SIZE || width.max(height) >= SHARP_SIZE {
+        return;
+    }
+    // The tile's size once laid out, else the square it asked for
+    let (tile_width, tile_height) = match (picture.width(), picture.height()) {
+        (w, h) if w > 0 && h > 0 => (f64::from(w), f64::from(h)),
+        _ => (f64::from(size), f64::from(size)),
+    };
+    // How much the thumbnail is enlarged: filling crops to the tighter side,
+    // a whole photo fits the looser one
+    let (x, y) = (tile_width / f64::from(width), tile_height / f64::from(height));
+    let enlarged = if picture.content_fit() == gtk::ContentFit::Contain { x.min(y) } else { x.max(y) };
+    // Tiles off screen wait until scrolled to, as large thumbnails take
+    // four times the memory
+    if enlarged * f64::from(picture.scale_factor()) <= 1. / 0.9 || !on_screen(picture) {
+        return;
+    }
+    let path = PathBuf::from(picture.widget_name().as_str());
+    if crate::widgets::image_page::is_video(&gio::File::for_path(&path)) {
+        return;
+    }
+    let weak = picture.downgrade();
+    glib::spawn_future_local(async move {
+        let Some(texture) = Thumbnails::shared().sharp(&path).await else {
+            return;
+        };
+        if let Some(picture) = weak.upgrade()
+            && *picture.widget_name() == *path.to_string_lossy()
+        {
+            picture.set_paintable(Some(&texture));
+        }
+    });
 }
 
 fn cache_file(dir: &Path, uri: &str) -> PathBuf {
@@ -6048,10 +7443,10 @@ fn brightness(texture: &gdk::Texture) -> f64 {
 }
 
 /// A thumbnail through glycin, which reads every format in a sandbox
-async fn glycin_thumbnail(file: gio::File) -> Option<gdk::Texture> {
+async fn glycin_thumbnail(file: gio::File, size: i32) -> Option<gdk::Texture> {
     let mut image = glycin::Loader::new(file).load().await.ok()?;
     image
-        .specific_frame(glycin::FrameRequest::new().scale(THUMB_SIZE as u32, THUMB_SIZE as u32))
+        .specific_frame(glycin::FrameRequest::new().scale(size as u32, size as u32))
         .await
         .ok()
         .map(|frame| frame.texture())
@@ -6060,13 +7455,17 @@ async fn glycin_thumbnail(file: gio::File) -> Option<gdk::Texture> {
 /// A thumbnail of a JPEG or PNG photo made in this process: JPEGs are read
 /// at a fraction of their size, so this is many times faster than a full
 /// read, and needs a fraction of the memory
-async fn quick_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
+async fn quick_thumbnail(path: PathBuf, size: i32) -> Option<gdk::Texture> {
+    let heif = path.extension().is_some_and(|x| x.eq_ignore_ascii_case("heic") || x.eq_ignore_ascii_case("heif"));
+    // The small copy inside a HEIC photo is too small for a large thumbnail
+    if heif && size > THUMB_SIZE {
+        return None;
+    }
     let (bytes, width, height, stride, alpha) = gio::spawn_blocking(move || {
-        let heif = path.extension().is_some_and(|x| x.eq_ignore_ascii_case("heic") || x.eq_ignore_ascii_case("heif"));
-        let small = if heif { heif_thumbnail(&path) } else { small_jpeg(&path) };
+        let small = if heif { heif_thumbnail(&path) } else { small_jpeg(&path, size) };
         let pixbuf = match small {
             Some(pixbuf) => {
-                let scale = (f64::from(THUMB_SIZE) / f64::from(pixbuf.width().max(pixbuf.height()))).min(1.);
+                let scale = (f64::from(size) / f64::from(pixbuf.width().max(pixbuf.height()))).min(1.);
                 let w = ((f64::from(pixbuf.width()) * scale).round() as i32).max(1);
                 let h = ((f64::from(pixbuf.height()) * scale).round() as i32).max(1);
                 pixbuf.scale_simple(w, h, gtk::gdk_pixbuf::InterpType::Bilinear)?
@@ -6075,7 +7474,7 @@ async fn quick_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
             None if heif => return None,
             None => {
                 let pixbuf =
-                    gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&path, THUMB_SIZE, THUMB_SIZE, true).ok()?;
+                    gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&path, size, size, true).ok()?;
                 pixbuf.apply_embedded_orientation().unwrap_or(pixbuf)
             }
         };
@@ -6100,7 +7499,7 @@ async fn quick_thumbnail(path: PathBuf) -> Option<gdk::Texture> {
 
 /// A JPEG read by zune-jpeg, many times faster than through glycin, and
 /// averaged down to between one and two times a thumbnail's size, turned upright
-fn small_jpeg(path: &Path) -> Option<gtk::gdk_pixbuf::Pixbuf> {
+fn small_jpeg(path: &Path, size: i32) -> Option<gtk::gdk_pixbuf::Pixbuf> {
     if !path
         .extension()
         .is_some_and(|x| x.eq_ignore_ascii_case("jpg") || x.eq_ignore_ascii_case("jpeg"))
@@ -6137,7 +7536,7 @@ fn small_jpeg(path: &Path) -> Option<gtk::gdk_pixbuf::Pixbuf> {
     }
     // Each block of step × step pixels becomes one
     let mut step = 1;
-    while width.max(height) / (step * 2) >= THUMB_SIZE as usize {
+    while width.max(height) / (step * 2) >= size as usize {
         step *= 2;
     }
     let (w, h) = (width / step, height / step);
@@ -6238,17 +7637,25 @@ fn exif_orientation(data: &[u8]) -> Option<u16> {
 
 /// A thumbnail of `path`, from a cache when it is newer than the file
 async fn load(path: PathBuf) -> Option<gdk::Texture> {
+    load_sized(path, THUMB_SIZE).await
+}
+
+/// A thumbnail of `path` with a longest side of `size`: `THUMB_SIZE` or
+/// `SHARP_SIZE`
+async fn load_sized(path: PathBuf, size: i32) -> Option<gdk::Texture> {
     let file = gio::File::for_path(&path);
     let uri = file.uri().to_string();
     let cache = glib::user_cache_dir();
-    let own_png = own_thumbnail(&uri, true);
-    let mut candidates = vec![own_thumbnail(&uri, false), own_png.clone()];
+    let own_png = own_thumbnail_sized(&uri, true, size);
+    let mut candidates = vec![own_thumbnail_sized(&uri, false, size), own_png.clone()];
     // GNOME's thumbnails of videos have film-strip edges drawn on, so videos
-    // use Blick's own frames only
-    if !crate::widgets::image_page::is_video(&file) {
+    // use Blick's own frames only; and its comic covers keep their margins
+    if !crate::widgets::image_page::is_video(&file) && !crate::comic::is_comic(&path) {
         // GNOME's own, at the same size or larger
-        candidates.insert(0, cache_file(&cache.join("thumbnails").join("x-large"), &uri));
-        candidates.insert(1, cache_file(&cache.join("thumbnails").join("xx-large"), &uri));
+        if size <= THUMB_SIZE {
+            candidates.insert(0, cache_file(&cache.join("thumbnails").join("x-large"), &uri));
+        }
+        candidates.insert(1.min(candidates.len()), cache_file(&cache.join("thumbnails").join("xx-large"), &uri));
     }
     let source = path.clone();
     let found = gio::spawn_blocking(move || {
@@ -6267,9 +7674,32 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     if let Some((candidate, texture)) = found {
         // Older versions kept PNGs, and photos glycin read at full size
         if candidate == own_png {
-            return Some(shrink_and_save(texture, uri, true, THUMB_SIZE).await);
+            return Some(shrink_and_save(texture, uri, true, size).await);
         }
         return Some(texture);
+    }
+
+    // A cloud photo not downloaded: the server's preview
+    if crate::cloud::is_missing(&path) {
+        let bytes = crate::cloud::preview(&path).await?;
+        let texture = match gdk::Texture::from_bytes(&bytes) {
+            Ok(texture) => texture,
+            Err(_) => glycin::Loader::new_bytes(bytes).load().await.ok()?.next_frame().await.ok()?.texture(),
+        };
+        return Some(shrink_and_save(texture, uri, false, size).await);
+    }
+
+    // A comic: its first page
+    if crate::comic::is_comic(&path) {
+        let source = path.clone();
+        let bytes = gio::spawn_blocking(move || crate::comic::cover(&source)).await.ok().flatten()?;
+        let bytes = glib::Bytes::from_owned(bytes);
+        let texture = match gdk::Texture::from_bytes(&bytes) {
+            Ok(texture) => texture,
+            Err(_) => glycin::Loader::new_bytes(bytes).load().await.ok()?.next_frame().await.ok()?.texture(),
+        };
+        let texture = trim_margin(texture).await;
+        return Some(shrink_and_save(texture, uri, false, size).await);
     }
 
     let extension = path
@@ -6280,22 +7710,76 @@ async fn load(path: PathBuf) -> Option<gdk::Texture> {
     let texture = if video {
         crate::widgets::video_player::video_frame(&file, None, VIDEO_THUMB_SIZE as u32).await.ok()?
     } else if matches!(extension.as_str(), "jpg" | "jpeg" | "png" | "heic" | "heif") {
-        match quick_thumbnail(path.clone()).await {
+        match quick_thumbnail(path.clone(), size).await {
             Some(texture) => texture,
-            None => glycin_thumbnail(file).await?,
+            None => glycin_thumbnail(file, size).await?,
         }
     } else {
-        glycin_thumbnail(file).await?
+        glycin_thumbnail(file, size).await?
     };
-    let size = if video { VIDEO_THUMB_SIZE } else { THUMB_SIZE };
+    let size = if video { VIDEO_THUMB_SIZE } else { size };
     Some(shrink_and_save(texture, uri, false, size).await)
+}
+
+/// `texture` without the plain margin around it, as scanned covers have
+async fn trim_margin(texture: gdk::Texture) -> gdk::Texture {
+    let (width, height) = (texture.width() as usize, texture.height() as usize);
+    let mut downloader = gdk::TextureDownloader::new(&texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (bytes, stride) = downloader.download_bytes();
+    let cut = gio::spawn_blocking(move || {
+        let pixel = |x: usize, y: usize| &bytes[y * stride + x * 4..][..3];
+        let margin = pixel(0, 0).to_vec();
+        let plain = |p: &[u8]| p.iter().zip(&margin).all(|(a, b)| a.abs_diff(*b) <= 28);
+        let row_plain = |y: usize| (0..width).step_by(3).all(|x| plain(pixel(x, y)));
+        let column_plain = |x: usize| (0..height).step_by(3).all(|y| plain(pixel(x, y)));
+        // At most a sixth of each side is margin
+        let (most_x, most_y) = (width / 6, height / 6);
+        let top = (0..most_y).take_while(|y| row_plain(*y)).count();
+        let bottom = (0..most_y).take_while(|y| row_plain(height - 1 - y)).count();
+        let left = (0..most_x).take_while(|x| column_plain(*x)).count();
+        let right = (0..most_x).take_while(|x| column_plain(width - 1 - x)).count();
+        if top + bottom + left + right == 0 {
+            return None;
+        }
+        let (w, h) = (width - left - right, height - top - bottom);
+        let mut out = Vec::with_capacity(w * h * 4);
+        for y in top..top + h {
+            out.extend_from_slice(&bytes[y * stride + left * 4..][..w * 4]);
+        }
+        Some((out, w, h))
+    })
+    .await
+    .ok()
+    .flatten();
+    match cut {
+        Some((out, w, h)) => gdk::MemoryTexture::new(
+            w as i32,
+            h as i32,
+            gdk::MemoryFormat::R8g8b8a8,
+            &glib::Bytes::from_owned(out),
+            w * 4,
+        )
+        .upcast(),
+        None => texture,
+    }
 }
 
 /// Blick's own cached thumbnail of `uri`: a JPEG, or a PNG when it has
 /// see-through parts
 fn own_thumbnail(uri: &str, png: bool) -> PathBuf {
+    own_thumbnail_sized(uri, png, THUMB_SIZE)
+}
+
+/// Where the JPEG thumbnail of the file at `path` is kept, if it is made
+fn thumbnail_file(path: &Path) -> PathBuf {
+    own_thumbnail(&gio::File::for_path(path).uri(), false)
+}
+
+/// As `own_thumbnail`, for a thumbnail of `size`
+fn own_thumbnail_sized(uri: &str, png: bool, size: i32) -> PathBuf {
     // A new name, as older versions kept them smaller
-    let key = format!("{uri}#large");
+    let key = if size > THUMB_SIZE { format!("{uri}#x-large") } else { format!("{uri}#large") };
     let path = cache_file(&glib::user_cache_dir().join("blick").join("thumbnails"), &key);
     if png { path } else { path.with_extension("jpg") }
 }
@@ -6309,8 +7793,8 @@ async fn shrink_and_save(texture: gdk::Texture, uri: String, from_png: bool, siz
     let mut downloader = gdk::TextureDownloader::new(&texture);
     downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
     let (bytes, stride) = downloader.download_bytes();
-    let jpeg = own_thumbnail(&uri, false);
-    let png = own_thumbnail(&uri, true);
+    let jpeg = own_thumbnail_sized(&uri, false, size);
+    let png = own_thumbnail_sized(&uri, true, size);
     let small = gio::spawn_blocking(move || {
         use gtk::gdk_pixbuf::{Colorspace, InterpType, Pixbuf};
         let alpha = bytes
@@ -6406,4 +7890,16 @@ fn finger_sign(controller: &gtk::EventControllerScroll) -> f64 {
         .and_then(|event| event.downcast::<gdk::ScrollEvent>().ok())
         .is_some_and(|event| event.relative_direction() == gdk::ScrollRelativeDirection::Identical);
     if identical { 1. } else { -1. }
+}
+
+/// The logo and name of the cloud account in `dir`: the service, and the
+/// user when there are two accounts on it
+fn cloud_name(dir: &Path) -> (&'static str, String) {
+    let accounts = crate::cloud::accounts();
+    let Some(account) = accounts.iter().find(|account| account.dir() == dir) else {
+        return ("glance-cloud-symbolic", file_name(dir));
+    };
+    let same = accounts.iter().filter(|other| other.service == account.service).count();
+    let name = if same > 1 { account.title() } else { account.service.name().to_string() };
+    (account.service.icon(), name)
 }

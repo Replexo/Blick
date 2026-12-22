@@ -688,19 +688,20 @@ impl LpVideoEditor {
             .map(|x| x.to_string())
             .or_else(|| path.extension().map(|x| x.to_string_lossy().to_string()))
             .unwrap_or_else(|| "mp4".to_string());
+        let dir = crate::library::save_dir(&path);
         for n in 1..100 {
             let name = if n == 1 {
                 format!("{stem} ({suffix}).{extension}")
             } else {
                 format!("{stem} ({suffix} {n}).{extension}")
             };
-            let candidate = path.with_file_name(name);
+            let candidate = dir.join(name);
             if !candidate.exists() {
                 return gio::File::for_path(candidate);
             }
         }
         // Never the video itself
-        gio::File::for_path(path.with_file_name(format!(
+        gio::File::for_path(dir.join(format!(
             "{stem} ({suffix} {}).{extension}",
             glib::real_time()
         )))

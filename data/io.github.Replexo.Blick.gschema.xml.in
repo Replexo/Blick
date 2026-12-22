@@ -101,6 +101,27 @@
       <default>[]</default>
       <summary>Album folders pinned to the gallery's sidebar</summary>
     </key>
+    <key name="cloud-keep-copies" type="b">
+      <default>false</default>
+      <summary>Keep a copy of every cloud photo on this computer, instead of downloading each when it is opened</summary>
+    </key>
+    <key name="backup-account" type="s">
+      <default>''</default>
+      <summary>The cloud account new photos and videos are backed up to, or empty for none</summary>
+    </key>
+    <key name="library-whole-photos" type="b">
+      <default>false</default>
+      <summary>Show each photo whole in its square in the library, instead of filling the square</summary>
+    </key>
+    <key name="comics-sort" type="s">
+      <choices>
+        <choice value="recent"/>
+        <choice value="title"/>
+        <choice value="added"/>
+      </choices>
+      <default>'recent'</default>
+      <summary>How comics are sorted: last read, by title, or newest file first</summary>
+    </key>
     <key name="gallery-sort" type="s">
       <choices>
         <choice value="newest"/>

@@ -20,6 +20,7 @@
 pub mod edit;
 pub mod update_dialog;
 
+pub(crate) mod comic_reader;
 mod drag_overlay;
 mod edit_window;
 mod error_details;

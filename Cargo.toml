@@ -55,6 +55,9 @@ shumate = { package = "libshumate", version = "0.8.1" }
 libc = "0.2.158"
 libgweather = "4.8.0"
 moxcms = "0.8.1"
+oo7 = { version = "0.6", default-features = false, features = ["async-std", "native_crypto"] }
+dryoc = { version = "2.1", default-features = false, features = ["std"] }
+flate2 = "1"
 pango = "0.22"
 pangocairo = "0.22"
 serde_json = "1.0"
@@ -69,3 +72,4 @@ tracing-subscriber = { version = "0.3.18", default-features = false, features = 
     "smallvec",
     "std",
 ] }
+compress-tools = "0.16.2"

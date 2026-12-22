@@ -226,3 +226,66 @@ button.heart-beat image {
 .navigation-sidebar row.sidebar-more:hover image {
   opacity: 1;
 }
+
+/* Comics: rounded covers, the books not read in an accent badge */
+.gallery .comic-cover {
+  border-radius: 9px;
+}
+
+.gallery .comic-badge {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  border-radius: 5px;
+  padding: 1px 4px;
+  min-width: 1em;
+  font-size: smaller;
+  font-weight: bold;
+}
+
+.gallery .comic-tag {
+  background-color: alpha(currentColor, 0.1);
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-weight: bold;
+}
+
+.gallery .comic-summary {
+  font-size: 1.05em;
+}
+
+/* Books read fade, as chapters do */
+.gallery .comic-read-row {
+  opacity: 0.55;
+}
+
+/* Comic reader: the page alone, a see-through bar over its top */
+/* Black around the pages, as around videos, also in the light style */
+.comic-reader .comic-pages {
+  background-color: black;
+  color: white;
+}
+
+.comic-reader .comic-header {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent);
+  box-shadow: none;
+}
+
+.comic-reader .comic-osd {
+  color: white;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.6), 0 0 7px rgba(0, 0, 0, 0.5);
+  -gtk-icon-shadow: 0 0 3px rgba(0, 0, 0, 0.6), 0 0 7px rgba(0, 0, 0, 0.5);
+}
+
+.comic-reader .comic-series-name {
+  font-weight: 600;
+}
+
+.comic-reader popover,
+.comic-reader .navigation-sidebar {
+  text-shadow: none;
+}
+
+/* The books panel opens on the right */
+.comic-reader .comic-panel-button image {
+  -gtk-icon-transform: scaleX(-1);
+}

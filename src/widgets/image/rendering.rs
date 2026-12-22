@@ -77,6 +77,9 @@ impl WidgetImpl for imp::LpImage {
         } else if applicable_zoom < 1. {
             // Uses mipmaps to avoid moiré patterns
             gsk::ScalingFilter::Trilinear
+        } else if obj.is_best_fit() {
+            // A small picture enlarged to fill the window stays smooth
+            gsk::ScalingFilter::Linear
         } else {
             // Show pixels when zooming in because making images blurry looks worse
             gsk::ScalingFilter::Nearest

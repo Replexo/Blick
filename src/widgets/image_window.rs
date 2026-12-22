@@ -868,6 +868,14 @@ impl LpImageWindow {
             tracing::error!("No file to delete");
             return;
         };
+        // Only its download is here, and it would come back
+        if crate::cloud::is_remote(&path) {
+            self.window_show_toast(
+                &gettext("Delete cloud photos on their server"),
+                adw::ToastPriority::Normal,
+            );
+            return;
+        }
 
         self.delete_future(&path).await;
     }
@@ -1061,7 +1069,8 @@ impl LpImageWindow {
             &Action::Trash,
             imp.image_view
                 .current_file()
-                .is_some_and(|file| file.path().is_some()),
+                .and_then(|file| file.path())
+                .is_some_and(|path| !crate::cloud::is_remote(&path)),
         );
 
         if has_image {
