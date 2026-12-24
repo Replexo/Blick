@@ -285,6 +285,7 @@ dependencies = [
  "serde_json",
  "soup3",
  "strum",
+ "tempfile",
  "thiserror",
  "tracing",
  "tracing-subscriber",

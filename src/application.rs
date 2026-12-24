@@ -239,6 +239,7 @@ impl LpApplication {
         self.update_make_default();
         self.watch_defaults();
 
+        self.set_accels_for_action("win.paste-image", &["<Ctrl>V"]);
         self.set_accels_for_action("app.help", &["F1"]);
         self.set_accels_for_action("app.preferences", &["<Ctrl>comma"]);
         self.set_accels_for_action("app.quit", &["<Ctrl>Q"]);

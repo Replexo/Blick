@@ -88,6 +88,8 @@ mod imp {
         pub(super) shown_gallery: Cell<bool>,
         /// The viewer shows inside the gallery, beside its sidebar
         pub(super) viewer_in_gallery: Cell<bool>,
+        // Keep the file available for lazy decoding, zoom and Live Text.
+        pub(super) pasted_image: std::cell::OnceCell<tempfile::TempDir>,
     }
 
     #[glib::object_subclass]
@@ -100,6 +102,9 @@ mod imp {
             crate::widgets::gallery::LpGallery::ensure_type();
             Self::bind_template(klass);
 
+            klass.install_action_async("win.paste-image", None, |window, _, _| async move {
+                window.paste_image().await;
+            });
             klass.install_action("win.show-gallery", None, |window, _, _| window.show_gallery());
             klass.install_action_async("win.save-frame", None, |window, _, _| async move {
                 window.save_frame().await;
@@ -365,6 +370,42 @@ impl LpWindow {
             ((width as f64 * scale).round() as i32).max(MIN_WIDTH),
             ((height as f64 * scale).round() as i32).max(MIN_HEIGHT),
         )
+    }
+
+    async fn paste_image(&self) {
+        let Ok(Some(texture)) = self.clipboard().read_texture_future().await else {
+            self.show_toast(
+                &gettext("No image on the clipboard"),
+                adw::ToastPriority::Normal,
+            );
+            return;
+        };
+        // Use a private runtime directory so the normal file-based viewer and OCR
+        // work without saving anything to the user's photo library.
+        let result = gio::spawn_blocking(move || -> anyhow::Result<_> {
+            let dir = tempfile::Builder::new()
+                .prefix("blick-paste-")
+                .tempdir_in(glib::user_runtime_dir())?;
+            let path = dir.path().join("Clipboard.png");
+            texture.save_to_png(&path)?;
+            Ok((dir, path))
+        })
+        .await;
+        let Ok(Ok((dir, path))) = result else {
+            self.show_toast(
+                &gettext("Could not open the pasted image"),
+                adw::ToastPriority::High,
+            );
+            return;
+        };
+        let Some(app) = self.application() else {
+            return;
+        };
+        let viewer = Self::new(&app);
+        viewer.imp().pasted_image.set(dir).unwrap();
+        viewer
+            .image_view()
+            .set_images_from_files(vec![gio::File::for_path(path)]);
     }
 
     pub fn add_toast(&self, toast: adw::Toast) {
