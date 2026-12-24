@@ -606,6 +606,7 @@ mod imp {
             let menu = gio::Menu::new();
             let section = gio::Menu::new();
             section.append(Some(&gettext("_Open…")), Some("win.open"));
+            section.append(Some(&gettext("_Paste Image")), Some("win.paste-image"));
             section.append(Some(&gettext("_New Window")), Some("app.new-window"));
             menu.append_section(None, &section);
             let section = gio::Menu::new();
