@@ -170,7 +170,7 @@ fn parse_info(xml: &str) -> Info {
 
 /// The text of an XML element: its entities, also numbered ones, as the
 /// characters they stand for
-fn unescape(text: &str) -> String {
+pub fn unescape(text: &str) -> String {
     if let Some(plain) = text.strip_prefix("<![CDATA[").and_then(|text| text.strip_suffix("]]>")) {
         return plain.to_string();
     }
@@ -249,6 +249,27 @@ fn series_part(title: &str) -> Option<&str> {
         }
         part = &part[..part.len() - word.len()];
     }
+}
+
+/// Names to look the comic called `title` up by: without what tools add in
+/// brackets, then also without the number of the book
+pub fn lookup_names(title: &str) -> Vec<String> {
+    let mut plain = String::new();
+    let mut depth = 0;
+    for c in title.chars() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' if depth > 0 => depth -= 1,
+            _ if depth == 0 => plain.push(c),
+            _ => {}
+        }
+    }
+    let plain = plain.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut names = vec![plain.clone()];
+    names.extend(series_part(&plain).map(str::to_owned));
+    names.retain(|name| !name.is_empty());
+    names.dedup();
+    names
 }
 
 /// `books` by series: the numbered ones of the same name in one folder. A
@@ -454,7 +475,18 @@ pub fn progress() -> HashMap<PathBuf, Progress> {
 pub fn save_progress(path: &Path, progress: Progress) {
     let mut all = self::progress();
     let read = progress.read || progress.at_end();
-    all.insert(path.to_path_buf(), Progress { read_at: glib::real_time() / 1_000_000, read, ..progress });
+    let progress = Progress { read_at: glib::real_time() / 1_000_000, read, ..progress };
+    // Only when it moved, for the server it may be from
+    if all.insert(path.to_path_buf(), progress).is_none_or(|old| (old.page, old.read) != (progress.page, read)) {
+        crate::cloud::left_at(path, progress);
+    }
+    write_progress(&all);
+}
+
+/// Keeps where books were left on their server, as it said
+pub fn take_over(books: Vec<(PathBuf, Progress)>) {
+    let mut all = progress();
+    all.extend(books);
     write_progress(&all);
 }
 
@@ -466,9 +498,11 @@ pub fn mark(books: &[PathBuf], read: bool) {
             let progress = all.entry(book.clone()).or_default();
             progress.read = true;
             progress.page = 0;
+            crate::cloud::left_at(book, *progress);
         } else if let Some(progress) = all.get_mut(book) {
             progress.read = false;
             progress.page = 0;
+            crate::cloud::left_at(book, *progress);
         }
     }
     write_progress(&all);
@@ -591,5 +625,13 @@ mod tests {
         assert!(!is_page("__MACOSX/._001.jpg"));
         assert!(!is_page("ComicInfo.xml"));
         assert!(!is_page("ch1/.thumb.png"));
+    }
+
+    #[test]
+    fn names_to_look_up() {
+        assert_eq!(lookup_names("Blame! v01 (2016) [Digital]"), ["Blame! v01", "Blame!"]);
+        assert_eq!(lookup_names("One Piece"), ["One Piece"]);
+        assert_eq!(lookup_names("Area 51"), ["Area 51", "Area"]);
+        assert_eq!(lookup_names("[Group]"), Vec::<String>::new());
     }
 }

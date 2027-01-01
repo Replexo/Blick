@@ -33,6 +33,7 @@ use crate::decoder::DecoderError;
 use crate::deps::*;
 use crate::util::ErrorType;
 use crate::util::gettext::*;
+use crate::widgets::sphere_view::LpSphereView;
 use crate::widgets::{LpImage, LpTextLayer, LpVideoPlayer};
 
 mod imp {
@@ -81,6 +82,10 @@ mod imp {
         pub(super) motion_file: RefCell<Option<gio::File>>,
         pub(super) motion_button: gtk::Button,
         pub(super) motion_player: RefCell<Option<LpVideoPlayer>>,
+
+        /// Turns a 360° photo into a view to look around in, and back
+        pub(super) sphere_button: gtk::ToggleButton,
+        pub(super) sphere: RefCell<Option<LpSphereView>>,
     }
 
     #[glib::object_subclass]
@@ -126,6 +131,23 @@ mod imp {
                 move |_| obj.play_motion()
             ));
             self.overlay.add_overlay(&self.motion_button);
+
+            // Looking around in 360° photos
+            self.sphere_button.set_icon_name("glance-sphere-symbolic");
+            self.sphere_button.set_tooltip_text(Some(&gettext("Look Around")));
+            self.sphere_button.add_css_class("osd");
+            self.sphere_button.add_css_class("circular");
+            self.sphere_button.set_halign(gtk::Align::Start);
+            self.sphere_button.set_valign(gtk::Align::Start);
+            self.sphere_button.set_margin_start(12);
+            self.sphere_button.set_margin_top(12);
+            self.sphere_button.set_visible(false);
+            self.sphere_button.connect_toggled(clone!(
+                #[weak]
+                obj,
+                move |button| obj.look_around(button.is_active())
+            ));
+            self.overlay.add_overlay(&self.sphere_button);
 
             self.text_layer.attach_input(&*self.overlay);
 
@@ -215,6 +237,8 @@ impl LpImagePage {
         // A cloud photo is downloaded first
         if let Some(path) = file.path()
             && crate::cloud::is_missing(&path)
+            // Films on a server play from there
+            && !crate::cloud::is_streamed(&path)
         {
             glib::spawn_future_local(clone!(
                 #[weak]
@@ -260,6 +284,7 @@ impl LpImagePage {
                 let imp = obj.imp();
                 imp.image.load(&file).await;
                 obj.find_motion().await;
+                obj.find_sphere().await;
             }
         ));
     }
@@ -306,6 +331,46 @@ impl LpImagePage {
         let imp = self.imp();
         imp.motion_button.set_visible(motion.is_some());
         imp.motion_file.replace(motion);
+    }
+
+    /// Offers to look around in a 360° photo
+    async fn find_sphere(&self) {
+        let Some(path) = self.file().path() else {
+            return;
+        };
+        let sphere = gio::spawn_blocking(move || crate::library::is_sphere(&path)).await.unwrap_or(false);
+        self.imp().sphere_button.set_visible(sphere);
+    }
+
+    fn look_around(&self, on: bool) {
+        tracing::debug!("Looking around: {on}");
+        let imp = self.imp();
+        if let Some(sphere) = imp.sphere.take() {
+            imp.overlay.remove_overlay(&sphere);
+        }
+        if !on {
+            return;
+        }
+        glib::spawn_future_local(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            async move {
+                let sphere = LpSphereView::load(&obj.file()).await;
+                let imp = obj.imp();
+                match sphere {
+                    // Unless it was turned off again meanwhile
+                    Some(sphere) if imp.sphere_button.is_active() && imp.sphere.borrow().is_none() => {
+                        imp.overlay.add_overlay(&sphere);
+                        // The button stays over it
+                        imp.overlay.remove_overlay(&imp.sphere_button);
+                        imp.overlay.add_overlay(&imp.sphere_button);
+                        imp.sphere.replace(Some(sphere));
+                    }
+                    Some(_) => {}
+                    None => imp.sphere_button.set_active(false),
+                }
+            }
+        ));
     }
 
     fn play_motion(&self) {
@@ -439,13 +504,16 @@ impl LpImagePage {
 
 /// Whether `file` is a video, from its name and the start of its content
 pub fn is_video(file: &gio::File) -> bool {
+    // One still on a server has only its name
+    if let Some(path) = file.path().filter(|path| crate::cloud::is_missing(path)) {
+        return crate::library::is_video_name(&path);
+    }
     file.query_info(
         gio::FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE,
         gio::FileQueryInfoFlags::NONE,
         gio::Cancellable::NONE,
     )
     .ok()
-    .and_then(|info| info.content_type())
-    .and_then(|content_type| gio::content_type_get_mime_type(&content_type))
+    .and_then(|info| crate::library::mime_type(info.content_type().as_deref(), &file.path().unwrap_or_default()))
     .is_some_and(|mime| mime.starts_with("video/"))
 }

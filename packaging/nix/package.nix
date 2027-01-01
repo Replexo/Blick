@@ -26,6 +26,8 @@
   libarchive,
   tesseract,
   leptonica,
+  libraw,
+  poppler,
   gst_all_1,
   glycin-loaders,
   bubblewrap,
@@ -88,6 +90,8 @@ stdenv.mkDerivation {
       --prefix PATH : "${lib.makeBinPath [ bubblewrap ]}"
       # Language data for text recognition
       --set-default TESSDATA_PREFIX "${tesseract}/share/tessdata"
+      # Loaded when a RAW photo or a PDF file is opened
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ libraw poppler ]}"
     )
   '';
 

@@ -57,10 +57,13 @@ use gtk::gio::{self};
 
 pub mod about;
 pub mod application;
+pub mod audiobook;
+pub mod book;
 pub mod cloud;
 pub mod comic;
 pub mod config;
 pub mod default_app;
+mod dynlib;
 pub mod decoder;
 pub mod editing;
 pub mod file_model;
@@ -69,10 +72,15 @@ pub mod media_info;
 pub mod metadata;
 pub mod mpris;
 pub mod ocr;
+pub mod pdf;
+pub mod perf;
+pub mod photo_text;
+pub mod raw;
 pub mod updates;
 pub mod util;
 pub mod video_export;
 pub mod widgets;
+pub mod xmp;
 
 mod deps {
     pub use gtk::{cairo, gdk, gio, glib, graphene, gsk};
@@ -83,10 +91,16 @@ use deps::*;
 use tracing_subscriber::layer::*;
 use tracing_subscriber::util::*;
 
-static GRESOURCE_BYTES: &[u8] =
-    gvdb_macros::include_gresource_from_dir!("/io/github/Replexo/Blick", "data/resources");
+/// GLib copies resources that are not aligned
+#[repr(C, align(16))]
+struct Aligned<T: ?Sized>(T);
+
+/// Bundled from `data/resources` by `build.rs`
+static GRESOURCE_BYTES: &Aligned<[u8]> =
+    &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/blick.gresource")));
 
 pub fn main() -> glib::ExitCode {
+    std::sync::LazyLock::force(&perf::START);
     // Follow G_MESSAGES_DEBUG env variable
     let default_level =
         if !glib::log_writer_default_would_drop(glib::LogLevel::Debug, Some("blick")) {
@@ -118,6 +132,7 @@ pub fn main() -> glib::ExitCode {
     // and keep spinning after each read. OpenMP reads its settings when it
     // is loaded, before `main`, so the app starts itself again with them
     // when it is loaded.
+    #[cfg(target_os = "linux")]
     if std::env::var_os("OMP_THREAD_LIMIT").is_none()
         && std::fs::read_to_string("/proc/self/maps").is_ok_and(|maps| maps.contains("libgomp"))
     {
@@ -136,23 +151,35 @@ pub fn main() -> glib::ExitCode {
     unsafe {
         setlocale(LocaleCategory::LcAll, "");
     }
-    bindtextdomain("blick", config::LOCALEDIR).unwrap();
+    bindtextdomain("blick", config::locale_dir()).unwrap();
     textdomain("blick").unwrap();
 
     tracing::trace!("gettext initialized");
 
     gio::resources_register(
-        &gio::Resource::from_data(&glib::Bytes::from_static(GRESOURCE_BYTES)).unwrap(),
+        &gio::Resource::from_data(&glib::Bytes::from_static(&GRESOURCE_BYTES.0)).unwrap(),
     );
 
     tracing::trace!("Gio resources registered");
 
-    // Video playback
-    if let Err(err) = gst::init() {
-        tracing::warn!("Could not initialize GStreamer: {err}");
-    }
+    // Video playback: GStreamer starts beside the window, as reading its
+    // plugins can take seconds after an update; whatever plays waits for it
+    std::thread::spawn(gst_ready);
 
     LpApplication::new().run()
+}
+
+/// Starts GStreamer once, or waits until it has started; called before
+/// anything plays or reads a video
+pub fn gst_ready() {
+    static STARTED: std::sync::Once = std::sync::Once::new();
+    STARTED.call_once(|| {
+        perf::mark("gst init");
+        if let Err(err) = gst::init() {
+            tracing::warn!("Could not initialize GStreamer: {err}");
+        }
+        perf::mark("gst ready");
+    });
 }
 
 /// With NVIDIA's drivers and a built-in GPU, draws with the built-in one

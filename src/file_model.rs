@@ -248,7 +248,7 @@ impl LpFileModel {
                             info.attribute_string(gio::FILE_ATTRIBUTE_STANDARD_FAST_CONTENT_TYPE);
 
                         if let Some(content_type) =
-                            content_type.and_then(|x| gio::content_type_get_mime_type(&x))
+                            crate::library::mime_type(content_type.as_deref(), &info.name())
                         {
                             let hidden =
                                 if info.has_attribute(gio::FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) {
@@ -399,9 +399,8 @@ impl LpFileModel {
     }
 
     /// Determines if a file is added
-    fn is_image(info: &gio::FileInfo) -> bool {
-        info.content_type()
-            .and_then(|t| gio::content_type_get_mime_type(&t))
+    fn is_image(info: &gio::FileInfo, name: &std::path::Path) -> bool {
+        crate::library::mime_type(info.content_type().as_deref(), name)
             .is_some_and(|t| is_media_type(&t))
     }
 
@@ -419,7 +418,7 @@ impl LpFileModel {
             return false;
         };
 
-        Self::is_image(&info)
+        Self::is_image(&info, &file.path().unwrap_or_default())
     }
 
     /// Signal that notifies about added/removed files

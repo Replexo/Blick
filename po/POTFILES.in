@@ -15,6 +15,7 @@ src/editing.rs
 src/editing/preview.rs
 src/file_model.rs
 src/lib.rs
+src/library.rs
 src/main.rs
 src/metadata.rs
 src/metadata/file.rs
@@ -25,6 +26,9 @@ src/util/gettext.rs
 src/util/root.rs
 src/video_export.rs
 src/widgets.rs
+src/widgets/audiobook_player.rs
+src/widgets/book_reader.rs
+src/widgets/comic_reader.rs
 src/widgets/drag_overlay.rs
 src/widgets/drag_overlay.ui
 src/widgets/edit.rs
@@ -43,6 +47,19 @@ src/widgets/edit_window.rs
 src/widgets/edit_window.ui
 src/widgets/error_details.rs
 src/widgets/error_details.ui
+src/widgets/gallery.rs
+src/widgets/gallery/imp/actions.rs
+src/widgets/gallery/imp/albums.rs
+src/widgets/gallery/imp/build.rs
+src/widgets/gallery/imp/comics.rs
+src/widgets/gallery/imp/grid.rs
+src/widgets/gallery/imp/people.rs
+src/widgets/gallery/imp/places.rs
+src/widgets/gallery/imp/selection.rs
+src/widgets/gallery/imp/shows.rs
+src/widgets/gallery/imp/sidebar.rs
+src/widgets/gallery/search.rs
+src/widgets/gallery/slideshow.rs
 src/widgets/image.rs
 src/widgets/image/background_color.rs
 src/widgets/image/drag.rs
@@ -72,6 +89,7 @@ src/widgets/print.ui
 src/widgets/print_preview.rs
 src/widgets/properties_view.rs
 src/widgets/properties_view.ui
+src/widgets/scrubber.rs
 src/widgets/shy_bin.rs
 src/widgets/sliding_view.rs
 src/widgets/text_layer.rs

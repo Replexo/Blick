@@ -16,6 +16,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 pub mod adjust;
+pub mod exif;
 pub mod frame_view;
 pub mod geometry;
 pub mod markup;
@@ -64,6 +65,11 @@ impl Queue {
 
     async fn apply(&self, image: LpImage) -> anyhow::Result<()> {
         let file = image.file().unwrap();
+        // Never into a RAW file: turning it is only for looking
+        if gio::prelude::FileExt::path(&file).is_some_and(|path| crate::raw::is_raw(&path)) {
+            self.operations.store(Default::default());
+            return Ok(());
+        }
         #[allow(unused_mut)]
         let editor = glycin::Editor::new(file.clone()).edit().await?;
 

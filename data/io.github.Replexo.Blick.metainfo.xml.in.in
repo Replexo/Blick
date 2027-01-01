@@ -78,6 +78,21 @@
   </categories>
 
   <releases>
+    <release version="1.6" date="2027-01-01">
+      <description>
+        <p>A library for everything you look at, read and listen to, with your own servers.</p>
+        <ul>
+          <li>Photos and videos from Immich, Nextcloud, PhotoPrism, Ente, Dropbox, WebDAV and S3, movies and shows from Jellyfin, and comics and books from Komga and Kavita</li>
+          <li>Backup to your server that checks every file arrived before it offers to free space here</li>
+          <li>A reader for comics, EPUB and PDF books, and a player for audiobooks</li>
+          <li>Search by name, date, place or the text in photos, and smart albums that keep a search</li>
+          <li>RAW photos, 360° photos and slideshows</li>
+          <li>Copy the adjustments of one photo and paste them onto many</li>
+          <li>Thumbnails can show whole photos, and closing a photo moves it back to its thumbnail</li>
+          <li>Faster and smaller, and translated completely into over 50 languages</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.2" date="2026-12-15">
       <description>
         <p>Pinching past the largest library size opens the photo under your fingers, growing it out of its thumbnail.</p>

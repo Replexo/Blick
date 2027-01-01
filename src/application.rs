@@ -84,8 +84,9 @@ mod imp {
 
     impl ApplicationImpl for LpApplication {
         fn startup(&self) {
-            tracing::trace!("Startup");
+            crate::perf::mark("startup");
             self.parent_startup();
+            crate::perf::mark("gtk ready");
 
             // Blick replaces Glance
             if let Err(err) = crate::default_app::take_over_from_glance() {
@@ -103,6 +104,7 @@ mod imp {
                 let _ = settings.set_boolean("made-default", true);
             }
 
+            crate::perf::mark("default app checked");
             // Dark unless the user picked the system's style or light
             let obj = self.obj();
             obj.apply_appearance();
@@ -144,9 +146,12 @@ mod imp {
             tracing::debug!("Showing window via 'activate'");
             let application = self.obj();
             let window = LpWindow::new(&*application);
+            crate::perf::mark("window made");
             // Without a file to show, the gallery
             window.show_gallery();
+            crate::perf::mark("gallery shown");
             window.present();
+            crate::perf::mark("window presented");
         }
 
         // Handles opening files from the command line or other applications

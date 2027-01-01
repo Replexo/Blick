@@ -225,6 +225,7 @@ mod imp {
         }
 
         fn constructed(&self) {
+            crate::gst_ready();
             self.parent_constructed();
             self.rate.set(1.);
             self.subtitle_scale.set(SUBTITLE_SIZES[1].1);
@@ -967,7 +968,7 @@ mod imp {
                 buttons.push((color, button));
             }
             let custom = gtk::ColorDialogButton::new(Some(gtk::ColorDialog::new()));
-            custom.set_tooltip_text(Some(&gettext("Other Colour")));
+            custom.set_tooltip_text(Some(&gettext("Other Color")));
             custom.add_css_class("subtitle-custom-color");
             custom.set_valign(gtk::Align::Center);
             custom.set_hexpand(true);
@@ -1006,7 +1007,7 @@ mod imp {
             );
             show_color(&settings);
             settings.connect_changed(Some("subtitle-color"), move |settings, _| show_color(settings));
-            page.append(&stacked_row(&gettext("Colour"), &swatches));
+            page.append(&stacked_row(&gettext("Color"), &swatches));
 
             let opacity = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.25, 1., 0.05);
             settings.bind("subtitle-opacity", &opacity.adjustment(), "value").build();
@@ -1932,7 +1933,10 @@ mod imp {
             let duration = duration.seconds_f64();
             // Clips start over; only films and episodes go on where they were
             let long_form = duration >= f64::from(crate::library::MOVIE_SECONDS)
-                || obj.file().and_then(|f| f.path()).is_some_and(|p| crate::library::episode(&p).is_some());
+                || obj
+                    .file()
+                    .and_then(|f| f.path())
+                    .is_some_and(|p| crate::library::episode(&p).is_some() || crate::cloud::is_film(&p));
             if long_form && position > RESUME_MARGIN && position < duration - RESUME_MARGIN {
                 tracing::debug!("Resuming video at {position} s");
                 obj.seek_to(gst::ClockTime::from_seconds_f64(position));
@@ -1947,12 +1951,18 @@ mod imp {
             let (position, duration) = (position.seconds_f64(), duration.seconds_f64());
             if position > RESUME_MARGIN && position < duration - RESUME_MARGIN {
                 store_position(obj.file().as_ref(), Some(position));
+                if let Some(path) = obj.file().and_then(|file| file.path()) {
+                    crate::cloud::watched(&path, position, false);
+                }
             } else {
                 // Played to the end: watched, for the show's list
                 if position >= duration - RESUME_MARGIN
                     && let Some(file) = obj.file()
                 {
                     mark_watched(&file);
+                    if let Some(path) = file.path() {
+                        crate::cloud::watched(&path, position, true);
+                    }
                 }
                 forget_position(obj.file().as_ref());
             }
@@ -2279,6 +2289,12 @@ impl LpVideoPlayer {
             #[weak(rename_to = obj)]
             self,
             async move {
+                // A film on a server plays from there
+                let uri = match obj.file().and_then(|file| file.path()) {
+                    Some(path) => crate::cloud::stream(&path).await.unwrap_or(uri),
+                    None => uri,
+                };
+                let trusted = crate::cloud::certificate_file(&uri);
                 let built = gio::spawn_blocking(move || -> anyhow::Result<gst::Element> {
                     // Use OpenGL when the sink offers a context
                     let video_sink = if gl {
@@ -2293,6 +2309,18 @@ impl LpVideoPlayer {
                         .property("uri", uri.as_str())
                         .property("video-sink", &video_sink)
                         .build()?;
+                    // The certificate the user trusts for the server
+                    if let Some(trusted) = trusted {
+                        playbin.connect("source-setup", false, move |args| {
+                            let source = args[1].get::<gst::Element>().ok()?;
+                            if source.has_property("tls-database")
+                                && let Ok(trusted) = gio::TlsFileDatabase::new(&trusted)
+                            {
+                                source.set_property("tls-database", &trusted);
+                            }
+                            None
+                        });
+                    }
                     // Turned as the video's rotation metadata says, like phone videos
                     // Only for files turned by their metadata: the flip
                     // copies every decoded frame back to memory, which
@@ -2771,6 +2799,23 @@ impl LpVideoPlayer {
         }
     }
 
+    /// The frame on screen, or the thumbnail until there is one, and where
+    /// it is in `widget`; `None` once paused, when the image shows the frame
+    pub fn shown_frame(&self, widget: &impl IsA<gtk::Widget>) -> Option<(gdk::Paintable, graphene::Rect)> {
+        let imp = self.imp();
+        let (picture, frame) = [&imp.picture, &imp.placeholder].into_iter().find_map(|picture| {
+            let frame = picture.paintable().filter(|_| picture.is_visible())?.current_image();
+            (frame.intrinsic_width() > 0 && frame.intrinsic_height() > 0).then_some((picture, frame))
+        })?;
+        let bounds = picture.compute_bounds(widget)?;
+        let (width, height) = (frame.intrinsic_width() as f32, frame.intrinsic_height() as f32);
+        let scale = (bounds.width() / width).min(bounds.height() / height);
+        let (width, height) = (width * scale, height * scale);
+        let middle = bounds.center();
+        let place = graphene::Rect::new(middle.x() - width / 2., middle.y() - height / 2., width, height);
+        Some((frame, place))
+    }
+
     /// The frame on screen, as a texture
     pub fn frame_texture(&self) -> Option<gdk::Texture> {
         let imp = self.imp();
@@ -2877,7 +2922,10 @@ pub async fn video_frame(
 ) -> anyhow::Result<gdk::Texture> {
     let uri = file.uri().to_string();
     let (data, width, height, stride) =
-        gio::spawn_blocking(move || grab_frame(&uri, position, width))
+        gio::spawn_blocking(move || {
+            crate::gst_ready();
+            grab_frame(&uri, position, width)
+        })
             .await
             .map_err(|_| anyhow::anyhow!("Frame thread failed"))??;
     Ok(gdk::MemoryTexture::new(
@@ -2988,6 +3036,7 @@ fn first_hevc_picture(data: &[u8], byte_stream: bool, length_size: usize) -> Opt
 /// Loads GStreamer's playback plugins and sets up the video sink's OpenGL
 /// once ahead of time, so the first video opened plays without a stall
 pub fn warm_up() {
+    crate::gst_ready();
     thread_local! {
         static WARM: Cell<bool> = const { Cell::new(false) };
     }
@@ -3094,6 +3143,7 @@ pub struct VideoInfo {
 /// Reads `uri` with GStreamer's discoverer; blocks
 pub fn video_info(uri: &str) -> Option<VideoInfo> {
     use gst_pbutils::prelude::DiscovererStreamInfoExt;
+    crate::gst_ready();
 
     let discoverer = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok()?;
     let info = discoverer.discover_uri(uri).ok()?;
@@ -3124,6 +3174,7 @@ pub fn video_info(uri: &str) -> Option<VideoInfo> {
 
 /// Size the video shows at, turned as its rotation tag says; blocks
 fn display_size(uri: &str) -> Option<(i32, i32)> {
+    crate::gst_ready();
     let discoverer = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(3)).ok()?;
     let info = discoverer.discover_uri(uri).ok()?;
     let video = info.video_streams().into_iter().next()?;
@@ -3366,6 +3417,27 @@ fn mark_watched(file: &gio::File) {
     let _ = key_file.save_to_file(&path);
 }
 
+/// Keeps where films were left on their server, in seconds, and whether they
+/// were watched to the end
+pub fn take_over(films: &[(PathBuf, f64, bool)]) {
+    let path = positions_path();
+    let key_file = glib::KeyFile::new();
+    let _ = key_file.load_from_file(&path, glib::KeyFileFlags::NONE);
+    for (film, seconds, watched) in films {
+        let key = position_key(&gio::File::for_path(film));
+        if *seconds > 0. {
+            key_file.set_double(POSITIONS_GROUP, &key, *seconds);
+        } else {
+            let _ = key_file.remove_key(POSITIONS_GROUP, &key);
+        }
+        key_file.set_boolean(WATCHED_GROUP, &key, *watched);
+    }
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = key_file.save_to_file(&path);
+}
+
 /// Where each of `files` was left off, in seconds, and whether it was
 /// played to the end
 pub fn watch_states(files: &[gio::File]) -> Vec<(Option<f64>, bool)> {
@@ -3602,6 +3674,7 @@ fn plain_key(text: &str) -> String {
 /// Whether a video says it should be shown turned, like phone videos; only
 /// MP4 and QuickTime files carry that
 fn is_rotated(uri: &str) -> bool {
+    crate::gst_ready();
     use gst_pbutils::prelude::*;
     let lower = uri.to_lowercase();
     if ![".mp4", ".mov", ".m4v", ".3gp"].iter().any(|ext| lower.ends_with(ext)) {

@@ -426,6 +426,10 @@ impl Metadata {
     /// Falls back to coordinates
     pub fn gps_location_place(&self) -> Option<String> {
         if let Some(location) = self.gps_location() {
+            // Place names come from libgweather, which Windows lacks
+            #[cfg(not(target_os = "linux"))]
+            let _ = &location;
+            #[cfg(target_os = "linux")]
             if let Some(world) = libgweather::Location::world() {
                 let lat = location.lat.0;
                 let lon = location.lon.0;

@@ -325,7 +325,10 @@ impl imp::LpImage {
         });
         let can_encode = editor.is_some_and(|editor| editor.is_creator());
 
-        let copy_only = match mime_type.as_str() {
+        // The JPEG inside a RAW photo is what shows and what is edited: the
+        // RAW file itself is never written over
+        let raw = obj.file().and_then(|file| file.path()).is_some_and(|path| crate::raw::is_raw(&path));
+        let copy_only = raw || match mime_type.as_str() {
             "image/avif" | "image/heif" | "image/svg+xml" | "image/svg+xml-compressed" => true,
             "image/webp" => match obj.file() {
                 Some(file) => is_lossy_webp(&file).await,

@@ -13,6 +13,7 @@ version=$(sed -n "s/^  version: '\(.*\)',/\1/p" meson.build)
 arch=$(uname -m)
 
 pacman -Syu --noconfirm --needed wget patchelf binutils strace xorg-server-xvfb librsvg gst-libav gst-plugins-bad-libs \
+    libraw poppler-glib \
     tesseract-data-spa tesseract-data-fra tesseract-data-deu tesseract-data-por \
     tesseract-data-rus tesseract-data-pol tesseract-data-tur
 pacman -U --noconfirm "$(ls /src/dist/blick-"$version"-*-"$arch".pkg.tar.zst | head -1)"
@@ -47,11 +48,26 @@ export OUTNAME="Blick-$version-$arch.AppImage"
 export OUTPATH=/src/dist
 export UPINFO="gh-releases-zsync|Replexo|Blick|latest|Blick-*$arch.AppImage.zsync"
 export DEPLOY_GTK=1 DEPLOY_GSTREAMER=1 DEPLOY_GLYCIN=1
-./quick-sharun /usr/bin/blick /usr/bin/bwrap
+# LibRaw and Poppler are only loaded for RAW photos and PDF files, so they
+# are named here
+./quick-sharun /usr/bin/blick /usr/bin/bwrap \
+    /usr/lib/libraw_r.so.* /usr/lib/libpoppler-glib.so.*
 
 # Language data for text recognition, found through TESSDATA_PREFIX
+# Blick reads text with Tesseract's neural network only. The data files also
+# hold the older engine, five times the size, so just the parts for the
+# network are kept. The orientation data (osd) is for the older engine too.
+rm -f AppDir/share/tessdata/*.traineddata
 mkdir -p AppDir/share/tessdata
-cp /usr/share/tessdata/*.traineddata AppDir/share/tessdata/
+for lang in eng spa fra deu por rus pol tur; do
+    parts=$(mktemp -d)
+    combine_tessdata -u "/usr/share/tessdata/$lang.traineddata" "$parts/$lang."
+    find "$parts" -type f ! -name '*.lstm*' ! -name '*.version' \
+        ! -name '*.config' ! -name '*.unicharambigs' -delete
+    combine_tessdata "$parts/$lang."
+    mv "$parts/$lang.traineddata" AppDir/share/tessdata/
+    rm -r "$parts"
+done
 echo 'TESSDATA_PREFIX=${SHARUN_DIR}/share/tessdata' >> AppDir/.env
 
 # Place names for photos with GPS data. libgweather looks for its database
@@ -66,6 +82,8 @@ echo 'LIBGWEATHER_LOCATIONS_PATH=${SHARUN_DIR}/share/gweather-locations/Location
 # OpenGL draws on the default one, the built-in GPU on such laptops.
 find AppDir \( -name 'libgstnvcodec.so' -o -name 'libgstcuda*.so' -o -name 'libgstvulkan.so' \) -print -delete
 echo 'GSK_RENDERER=gl' >> AppDir/.env
+# Files for translating programs, not for running them
+rm -rf AppDir/share/gettext
 
 # There is no D-Bus service to start an AppImage, and launchers that copy
 # the desktop file would try one
@@ -91,7 +109,10 @@ echo "$runtime_sum  runtime" | sha256sum -c
 chmod +x appimagetool
 mkdir -p "$OUTPATH"
 # No FUSE in the container: the tool unpacks itself and runs
+# The strongest compression takes longer to pack but unpacks as fast. Larger
+# blocks would be smaller still, but slow down the launch.
 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool --runtime-file runtime -u "$UPINFO" \
+    --mksquashfs-opt=-Xcompression-level --mksquashfs-opt=22 \
     AppDir "$OUTPATH/$OUTNAME"
 # The .zsync for delta updates lands next to the tool
 mv ./*.zsync "$OUTPATH"/

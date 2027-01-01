@@ -31,9 +31,83 @@ use gio::prelude::*;
 
 const IMAGE_EXTENSIONS: &[&str] = &[
     "jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "gif", "tif", "tiff", "bmp", "jxl",
-    "svg", "ico", "tga", "qoi", "exr", "dng",
+    "svg", "ico", "tga", "qoi", "exr",
 ];
 pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mkv", "webm", "mov", "avi", "ogv", "3gp"];
+
+/// Sound files; those in a folder for audiobooks are audiobooks
+pub const AUDIO_EXTENSIONS: &[&str] = &["m4b", "mp3", "m4a", "opus", "ogg", "oga", "flac"];
+
+/// Folders whose PDFs are books, in the languages Blick speaks and as
+/// Calibre names its own
+const BOOK_FOLDERS: &[&str] = &[
+    "books", "ebooks", "e-books", "calibre library", "comics", "manga", "bücher", "libros", "livres", "livros", "книги",
+    "książki", "kitaplar",
+];
+const AUDIOBOOK_FOLDERS: &[&str] = &[
+    "audiobooks", "audio books", "hörbücher", "audiolibros", "livres audio", "audiolivros", "аудиокниги", "audiobooki",
+    "sesli kitaplar",
+];
+
+/// Whether a file on a server called `path` is one the library shows
+pub fn is_shown(path: &Path) -> bool {
+    is_media(path) && !matches!(lower_extension(path).as_str(), "svg" | "ico")
+        || match lower_extension(path).as_str() {
+            "epub" | "m4b" => true,
+            "pdf" => inside_folder(path, BOOK_FOLDERS),
+            other if AUDIO_EXTENSIONS.contains(&other) => inside_folder(path, AUDIOBOOK_FOLDERS),
+            _ => crate::comic::is_comic(path),
+        }
+}
+
+pub fn is_video_name(path: &Path) -> bool {
+    VIDEO_EXTENSIONS.contains(&lower_extension(path).as_str())
+}
+
+/// The MIME type of a file called `name` with GIO's `content_type`. Windows
+/// knows types only by extension and often lacks videos, so there the name
+/// decides for them
+pub fn mime_type(content_type: Option<&str>, name: &Path) -> Option<String> {
+    let mime = content_type.and_then(gio::content_type_get_mime_type).map(String::from);
+    #[cfg(windows)]
+    if is_video_name(name) && !mime.as_deref().is_some_and(|mime| mime.starts_with("video/")) {
+        return Some(format!("video/{}", lower_extension(name)));
+    }
+    #[cfg(not(windows))]
+    let _ = name;
+    mime
+}
+
+/// Whether `path` is somewhere inside a folder with one of `names`
+fn inside_folder(path: &Path, names: &[&str]) -> bool {
+    path.ancestors().skip(1).filter_map(|dir| dir.file_name()).any(|name| {
+        let name = name.to_string_lossy().to_lowercase();
+        names.contains(&name.as_str())
+    })
+}
+
+/// What `path` is, when it has a page of its own and is not among the photos
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shelf {
+    Comics,
+    Books,
+    Audiobooks,
+}
+
+pub fn shelf(path: &Path) -> Option<Shelf> {
+    // Asked of every photo on every page: read without making a new string
+    let extension = path.extension()?.to_str()?;
+    let is = |list: &[&str]| list.iter().any(|known| extension.eq_ignore_ascii_case(known));
+    if is(crate::comic::EXTENSIONS) {
+        Some(Shelf::Comics)
+    } else if is(&["epub", "pdf"]) {
+        Some(Shelf::Books)
+    } else if is(AUDIO_EXTENSIONS) {
+        Some(Shelf::Audiobooks)
+    } else {
+        None
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Item {
@@ -86,12 +160,34 @@ fn outermost(dirs: Vec<PathBuf>) -> Vec<PathBuf> {
 }
 
 /// Folders the scan leaves out: code projects and build output, which hold
-/// icons rather than photos
+/// icons rather than photos, and the caches and metadata of apps and media
+/// servers such as Jellyfin, which hold thousands of posters and faces
 fn skipped_folder(path: &Path, name: &str) -> bool {
-    matches!(name, "node_modules" | "target" | "__pycache__" | "venv")
+    matches!(
+        name,
+        "node_modules" | "target" | "__pycache__" | "venv" | "cache" | "Cache" | "caches" | "metadata" | "Metadata"
+    )
         || name.starts_with("builddir")
         || path.join(".git").exists()
         || path.join(".nomedia").exists()
+        || hidden_on_windows(path, name)
+}
+
+/// Windows hides folders with a flag rather than a dot, among them AppData,
+/// which holds the caches of every app
+fn hidden_on_windows(path: &Path, name: &str) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const HIDDEN_OR_SYSTEM: u32 = 0x2 | 0x4;
+        name.eq_ignore_ascii_case("AppData")
+            || std::fs::metadata(path).is_ok_and(|metadata| metadata.file_attributes() & HIDDEN_OR_SYSTEM != 0)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (path, name);
+        false
+    }
 }
 
 fn cache_path() -> PathBuf {
@@ -170,7 +266,8 @@ fn save(items: &[Item]) {
 /// photos are read.
 pub fn scan(known: &[Item]) -> Vec<Item> {
     let start = std::time::Instant::now();
-    let mut items = scan_roots(roots(), known);
+    let (mut items, folders) = walk(roots(), known);
+    *FOLDERS.lock().unwrap() = folders;
     // Photos in the cloud, from the lists of the last sync
     let cloud = crate::cloud::items();
     if !cloud.is_empty() {
@@ -184,13 +281,51 @@ pub fn scan(known: &[Item]) -> Vec<Item> {
     items
 }
 
+/// The folders the last scan read, for watching them
+static FOLDERS: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+pub fn folders() -> Vec<PathBuf> {
+    FOLDERS.lock().unwrap().clone()
+}
+
+/// Reads only the folders in `changed` and what is inside them again; the
+/// rest of `known` stays as it is
+pub fn scan_changed(known: &[Item], changed: Vec<PathBuf>) -> Vec<Item> {
+    let changed = outermost(changed);
+    let inside = |path: &Path| changed.iter().any(|dir| path.starts_with(dir));
+    let (scanned, found) = walk(changed.clone(), known);
+    let mut items: Vec<Item> = known
+        .iter()
+        .filter(|item| crate::cloud::is_remote(&item.path) || !inside(&item.path))
+        .cloned()
+        .collect();
+    items.extend(scanned);
+    items.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.path.cmp(&a.path)));
+    let mut folders = FOLDERS.lock().unwrap();
+    folders.retain(|dir| !inside(dir));
+    folders.extend(found);
+    drop(folders);
+    if items != known {
+        save(&items);
+    }
+    items
+}
+
 /// Walks `roots`, such as a camera or memory card, without the cache
 pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
+    walk(roots, known).0
+}
+
+/// The media in `roots`, newest first, and every folder read for them
+fn walk(roots: Vec<PathBuf>, known: &[Item]) -> (Vec<Item>, Vec<PathBuf>) {
     let known: HashMap<&Path, &Item> = known.iter().map(|item| (item.path.as_path(), item)).collect();
     let mut items = Vec::new();
+    let mut folders = Vec::new();
     // Folders seen, so a symbolic link back up does not loop
     let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
     let mut stack = roots;
+    let all_pdfs = gio::Settings::new(crate::config::APP_ID).boolean("all-pdfs-are-books");
+    let mut new = Vec::new();
     // Cloud photos come from their lists, not from walking their folder
     let cloud = crate::cloud::root();
     while let Some(dir) = stack.pop() {
@@ -203,6 +338,7 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
         let Ok(entries) = std::fs::read_dir(&dir) else {
             continue;
         };
+        folders.push(dir);
         for entry in entries.flatten() {
             let name = entry.file_name();
             if name.to_string_lossy().starts_with('.') {
@@ -225,8 +361,25 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 .map(|x| x.to_string_lossy().to_lowercase())
                 .unwrap_or_default();
             let video = VIDEO_EXTENSIONS.contains(&extension.as_str());
-            let comic = crate::comic::EXTENSIONS.contains(&extension.as_str());
-            if !video && !comic && !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+            let raw = crate::raw::EXTENSIONS.contains(&extension.as_str());
+            let audio = AUDIO_EXTENSIONS.contains(&extension.as_str());
+            // PDFs are mostly letters and bills, and sound files music:
+            // only those kept in a folder for books are
+            let comic = match extension.as_str() {
+                "epub" | "m4b" => true,
+                "pdf" => all_pdfs || inside_folder(&path, BOOK_FOLDERS),
+                _ if audio => inside_folder(&path, AUDIOBOOK_FOLDERS),
+                other => crate::comic::EXTENSIONS.contains(&other),
+            };
+            if !video && !raw && !comic && !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+                continue;
+            }
+            // Covers that Calibre and audiobooks keep beside each book
+            if !video
+                && !comic
+                && path.file_stem().is_some_and(|stem| stem.eq_ignore_ascii_case("cover") || stem.eq_ignore_ascii_case("folder"))
+                && (inside_folder(&path, BOOK_FOLDERS) || inside_folder(&path, AUDIOBOOK_FOLDERS))
+            {
                 continue;
             }
             // Icons and drawings are not photos
@@ -255,48 +408,11 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
                 }
                 continue;
             }
-            // Comics: a cover, read when shown, and the date of the file
-            if comic {
-                items.push(Item {
-                    date: local_seconds(modified),
-                    path,
-                    video: false,
-                    location: None,
-                    modified,
-                    size: None,
-                    duration: None,
-                    live: false,
-                });
-                continue;
-            }
-            let (taken, location, mut size) = if video { (None, None, None) } else { read_exif(&path) };
-            if extension == "png" {
-                size = png_size(&path);
-            }
-            // Other formats, from their header, so the library knows their shape
-            if size.is_none() && !video {
-                size = gtk::gdk_pixbuf::Pixbuf::file_info(&path)
-                    .and_then(|(_, width, height)| Some((u32::try_from(width).ok()?, u32::try_from(height).ok()?)));
-            }
-            if is_small(size) {
-                continue;
-            }
-            let (duration, video_size) = if video { video_info(&path) } else { (None, None) };
-            if video {
-                size = video_size;
-            }
-            items.push(Item {
-                date: taken.unwrap_or_else(|| local_seconds(modified)),
-                path,
-                video,
-                location,
-                modified,
-                size,
-                duration,
-                live: false,
-            });
+            // New or changed: read below, several at a time
+            new.push(NewFile { path, modified, video, raw, comic, audio, png: extension == "png" });
         }
     }
+    items.extend(read_new_files(new));
     // An iPhone Live Photo's video sits next to it as a .MOV with the
     // same name; the photo plays it, so it does not show twice
     let movs: std::collections::HashSet<PathBuf> = items
@@ -316,7 +432,102 @@ pub fn scan_roots(roots: Vec<PathBuf>, known: &[Item]) -> Vec<Item> {
     }
     // Newest first
     items.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.path.cmp(&a.path)));
-    items
+    (items, folders)
+}
+
+/// A file the library does not know yet, or that changed
+struct NewFile {
+    path: PathBuf,
+    modified: i64,
+    video: bool,
+    raw: bool,
+    comic: bool,
+    audio: bool,
+    png: bool,
+}
+
+/// Reads the date, place and size of `files`, on as many threads as the
+/// computer has cores, up to eight: reading is mostly waiting for the disk
+fn read_new_files(files: Vec<NewFile>) -> Vec<Item> {
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get().clamp(1, 8)).min(files.len().div_ceil(16).max(1));
+    if threads <= 1 {
+        return files.into_iter().filter_map(read_new_file).collect();
+    }
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let files: Vec<std::sync::Mutex<Option<NewFile>>> = files.into_iter().map(|file| std::sync::Mutex::new(Some(file))).collect();
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut read = Vec::new();
+                    loop {
+                        let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(slot) = files.get(index) else { break };
+                        if let Some(file) = slot.lock().unwrap().take()
+                            && let Some(item) = read_new_file(file)
+                        {
+                            read.push(item);
+                        }
+                    }
+                    read
+                })
+            })
+            .collect();
+        workers.into_iter().flat_map(|worker| worker.join().unwrap_or_default()).collect()
+    })
+}
+
+/// The library's entry for a new file, or none for a picture too small to
+/// be a photo
+fn read_new_file(file: NewFile) -> Option<Item> {
+    let NewFile { path, modified, video, raw, comic, audio, png } = file;
+    // Comics and books: a cover, read when shown, and the date of the
+    // file; audiobooks have a length too
+    if comic {
+        let duration = if audio { video_info(&path).0 } else { None };
+        return Some(Item {
+            date: local_seconds(modified),
+            path,
+            video: false,
+            location: None,
+            modified,
+            size: None,
+            duration,
+            live: false,
+        });
+    }
+    let (taken, location, mut size) = if video {
+        (None, None, None)
+    } else if raw {
+        read_raw(&path)
+    } else {
+        read_exif(&path)
+    };
+    if png {
+        size = png_size(&path);
+    }
+    // Other formats, from their header, so the library knows their shape
+    if size.is_none() && !video {
+        size = gtk::gdk_pixbuf::Pixbuf::file_info(&path)
+            .and_then(|(_, width, height)| Some((u32::try_from(width).ok()?, u32::try_from(height).ok()?)));
+    }
+    if is_small(size) {
+        return None;
+    }
+    let (duration, video_size) = if video { video_info(&path) } else { (None, None) };
+    if video {
+        size = video_size;
+    }
+    Some(Item {
+        date: taken.unwrap_or_else(|| local_seconds(modified)),
+        path,
+        video,
+        location,
+        modified,
+        size,
+        duration,
+        live: false,
+    })
 }
 
 fn lower_extension(path: &Path) -> String {
@@ -491,8 +702,16 @@ pub fn albums() -> Vec<PathBuf> {
         .flat_map(|entries| entries.flatten())
         .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
         .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
+        .filter(|entry| !hidden_on_windows(&entry.path(), &entry.file_name().to_string_lossy()))
         .map(|entry| entry.path())
         .filter(|path| Some(path) != screenshots.as_ref())
+        // Books and audiobooks have pages of their own
+        .filter(|path| {
+            path.file_name().is_none_or(|name| {
+                let name = name.to_string_lossy().to_lowercase();
+                !BOOK_FOLDERS.contains(&name.as_str()) && !AUDIOBOOK_FOLDERS.contains(&name.as_str())
+            })
+        })
         // Home folders count only when they hold photos or videos
         .filter(|path| path.parent() != Some(home.as_path()) || holds_media(path))
         .filter(|path| !roots().contains(path))
@@ -506,6 +725,7 @@ pub fn albums() -> Vec<PathBuf> {
 
 /// Length of a video in seconds, and its width and height as shown
 fn video_info(path: &Path) -> (Option<u32>, Option<(u32, u32)>) {
+    crate::gst_ready();
     // One for the whole scan, as making it starts GStreamer's registry
     thread_local! {
         static DISCOVERER: Option<gst_pbutils::Discoverer> =
@@ -567,9 +787,31 @@ fn local_seconds(utc: i64) -> i64 {
 /// When a JPEG photo was taken, where, and its size
 #[allow(clippy::type_complexity)]
 fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>, Option<(u32, u32)>) {
-    let Some((exif, size)) = jpeg_exif(path) else {
-        return (None, None, None);
-    };
+    match jpeg_exif(path) {
+        Some(found) => read_exif_block(found),
+        None => (None, None, None),
+    }
+}
+
+/// When a RAW photo was taken, where, and the size of its picture
+#[allow(clippy::type_complexity)]
+fn read_raw(path: &Path) -> (Option<i64>, Option<(f64, f64)>, Option<(u32, u32)>) {
+    let picture = crate::raw::picture(path).and_then(|jpeg| jpeg_exif_of(&jpeg));
+    let (taken, location, size) = picture.map_or((None, None, None), read_exif_block);
+    if taken.is_some() && location.is_some() {
+        return (taken, location, size);
+    }
+    // Most RAW files are TIFF files, which is what EXIF data is too, and
+    // tell more than the picture inside
+    let head = file_head(path, 2 << 20).filter(|head| head.starts_with(b"II*\0") || head.starts_with(b"MM\0*"));
+    let own = head.map_or((None, None, None), |head| read_exif_block((Some(head), None)));
+    (taken.or(own.0), location.or(own.1), size)
+}
+
+#[allow(clippy::type_complexity)]
+fn read_exif_block(
+    (exif, size): (Option<Vec<u8>>, Option<(u32, u32)>),
+) -> (Option<i64>, Option<(f64, f64)>, Option<(u32, u32)>) {
     let Some(exif) = exif else {
         return (None, None, size);
     };
@@ -596,11 +838,20 @@ fn read_exif(path: &Path) -> (Option<i64>, Option<(f64, f64)>, Option<(u32, u32)
 
 /// The EXIF block of a JPEG file and its size, read from its first segments
 #[allow(clippy::type_complexity)]
-fn jpeg_exif(path: &Path) -> Option<(Option<Vec<u8>>, Option<(u32, u32)>)> {
-    let mut file = std::fs::File::open(path).ok()?;
-    let mut head = vec![0; 256 * 1024];
-    let read = file.read(&mut head).ok()?;
-    head.truncate(read);
+pub fn jpeg_exif(path: &Path) -> Option<(Option<Vec<u8>>, Option<(u32, u32)>)> {
+    jpeg_exif_of(&file_head(path, 256 * 1024)?)
+}
+
+/// The first `length` bytes of the file at `path`, or all it has
+fn file_head(path: &Path, length: u64) -> Option<Vec<u8>> {
+    let mut head = Vec::new();
+    std::fs::File::open(path).ok()?.take(length).read_to_end(&mut head).ok()?;
+    Some(head)
+}
+
+/// As [`jpeg_exif`], of the start of a JPEG file in memory
+#[allow(clippy::type_complexity)]
+pub fn jpeg_exif_of(head: &[u8]) -> Option<(Option<Vec<u8>>, Option<(u32, u32)>)> {
     if head.get(..2)? != [0xff, 0xd8] {
         return None;
     }
@@ -662,7 +913,9 @@ pub fn is_media(path: &Path) -> bool {
         .extension()
         .map(|x| x.to_string_lossy().to_lowercase())
         .unwrap_or_default();
-    IMAGE_EXTENSIONS.contains(&extension.as_str()) || VIDEO_EXTENSIONS.contains(&extension.as_str())
+    IMAGE_EXTENSIONS.contains(&extension.as_str())
+        || VIDEO_EXTENSIONS.contains(&extension.as_str())
+        || crate::raw::is_raw(path)
 }
 
 /// A photo or video in the trash, and where it was before
@@ -815,6 +1068,8 @@ pub fn place_name((lat, lon): (f64, f64)) -> Option<String> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Panorama,
+    /// 360° photos, to look around in
+    Sphere,
     Animated,
     Raw,
     MotionPhoto,
@@ -929,6 +1184,7 @@ pub fn poster_files(video: &Path, show: bool) -> Vec<PathBuf> {
 /// The cover picture saved inside a video file, as MKV and MP4 files may
 /// carry one
 pub fn embedded_cover(video: &Path) -> Option<Vec<u8>> {
+    crate::gst_ready();
     let discoverer = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(5)).ok()?;
     let uri = glib::filename_to_uri(video, None).ok()?;
     let info = discoverer.discover_uri(&uri).ok()?;
@@ -942,13 +1198,61 @@ pub fn embedded_cover(video: &Path) -> Option<Vec<u8>> {
     Some(map.as_slice().to_vec())
 }
 
+/// What a folder GNOME mounted from the network is of: its kind, its
+/// details by name, and the path in it; none for a folder of this computer
+fn mounted(path: &Path) -> Option<(String, HashMap<String, String>, PathBuf)> {
+    let mut parts = path.iter();
+    parts.find(|part| *part == "gvfs")?;
+    let mount = parts.next()?.to_string_lossy().to_string();
+    let (kind, details) = mount.split_once(':')?;
+    let details = details
+        .split(',')
+        .filter_map(|detail| detail.split_once('='))
+        .map(|(key, value)| {
+            let value = glib::Uri::unescape_string(value, None).map_or_else(|| value.to_string(), |x| x.to_string());
+            (key.to_string(), value)
+        })
+        .collect();
+    Some((kind.to_string(), details, parts.collect()))
+}
+
+/// The name of a folder; of a whole share, as "photos" and not
+/// "smb-share:server=nas,share=photos"
+pub fn folder_name(path: &Path) -> String {
+    if let Some((_, details, inside)) = mounted(path)
+        && inside.as_os_str().is_empty()
+        && let Some(name) = ["share", "server", "host"].iter().find_map(|key| details.get(*key))
+    {
+        return name.clone();
+    }
+    path.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default()
+}
+
+/// The address of a folder on the network, as "smb://nas/photos"
+pub fn network_address(path: &Path) -> Option<String> {
+    let (kind, details, inside) = mounted(path)?;
+    let kind = kind.strip_suffix("-share").unwrap_or(&kind);
+    let mut address = format!("{kind}://{}", details.get("server").or(details.get("host"))?);
+    if let Some(port) = details.get("port") {
+        address.push_str(&format!(":{port}"));
+    }
+    if let Some(share) = details.get("share") {
+        address.push_str(&format!("/{share}"));
+    }
+    if !inside.as_os_str().is_empty() {
+        address.push_str(&format!("/{}", inside.display()));
+    }
+    Some(address)
+}
+
 /// Videos this long are films, not clips
 pub const MOVIE_SECONDS: u32 = 40 * 60;
 
 /// Whether `item` is a film: a long video that is not an episode
 pub fn is_movie(item: &Item) -> bool {
     item.video
-        && item.duration.is_some_and(|seconds| seconds >= MOVIE_SECONDS)
+        // On Jellyfin short ones are films too
+        && (item.duration.is_some_and(|seconds| seconds >= MOVIE_SECONDS) || crate::cloud::is_film(&item.path))
         && episode(&item.path).is_none()
 }
 
@@ -965,9 +1269,8 @@ pub struct Episode {
 /// The episode a video file is, from names like "Show.Name.S01E02.mkv",
 /// "Show Name 1x02.mp4" or "Show Name/Season 1/02.mkv"
 pub fn episode(path: &Path) -> Option<Episode> {
-    if !VIDEO_EXTENSIONS.contains(
-        &path.extension()?.to_string_lossy().to_lowercase().as_str(),
-    ) {
+    let extension = path.extension()?.to_str()?;
+    if !VIDEO_EXTENSIONS.iter().any(|known| extension.eq_ignore_ascii_case(known)) {
         return None;
     }
     let stem = path.file_stem()?.to_string_lossy().to_string();
@@ -1037,7 +1340,16 @@ pub fn episode(path: &Path) -> Option<Episode> {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 4] = [Kind::Panorama, Kind::Animated, Kind::Raw, Kind::MotionPhoto];
+    pub const ALL: [Kind; 5] = [Kind::Panorama, Kind::Sphere, Kind::Animated, Kind::Raw, Kind::MotionPhoto];
+}
+
+/// Whether the JPEG at `path` says it is a 360° photo, which cameras and
+/// phones write in its XMP data
+pub fn is_sphere(path: &Path) -> bool {
+    file_head(path, 128 * 1024).is_some_and(|head| {
+        let has = |text: &[u8]| head.windows(text.len()).any(|part| part == text);
+        has(b"ProjectionType") && has(b"equirectangular")
+    })
 }
 
 /// Whether `item` is of `kind`, from its name, folder and size
@@ -1058,7 +1370,13 @@ pub fn is_kind(item: &Item, kind: Kind) -> bool {
                 && item.size.is_some_and(|(width, height)| height > 0 && width as f64 / height as f64 >= 2.)
         }
         Kind::Animated => extension == "gif",
-        Kind::Raw => extension == "dng",
+        Kind::Raw => crate::raw::is_raw(&item.path),
+        // Twice as wide as tall, all around and from floor to sky
+        Kind::Sphere => {
+            matches!(extension.as_str(), "jpg" | "jpeg")
+                && item.size.is_some_and(|(width, height)| width >= 1000 && width.abs_diff(height * 2) <= 4)
+                && is_sphere(&item.path)
+        }
         // Google and Samsung name them so
         // or keep an iPhone Live Photo's video next to it
         Kind::MotionPhoto => {
@@ -1078,6 +1396,26 @@ mod tests {
 
     fn parse(path: &str) -> Option<(String, u32, u32)> {
         episode(Path::new(path)).map(|e| (e.show, e.season, e.number))
+    }
+
+    #[test]
+    fn app_folders_are_left_out() {
+        for name in ["cache", "Cache", "metadata", "node_modules"] {
+            assert!(skipped_folder(Path::new("/nowhere").join(name).as_path(), name), "{name}");
+        }
+        assert!(!skipped_folder(Path::new("/nowhere/Holidays"), "Holidays"));
+    }
+
+    #[test]
+    fn network_folders_have_plain_names() {
+        let share = Path::new("/run/user/1000/gvfs/smb-share:port=1445,server=nas,share=my%20photos");
+        assert_eq!(folder_name(share), "my photos");
+        assert_eq!(network_address(share).as_deref(), Some("smb://nas:1445/my photos"));
+        assert_eq!(folder_name(&share.join("2024")), "2024");
+        assert_eq!(network_address(&share.join("2024")).as_deref(), Some("smb://nas:1445/my photos/2024"));
+        assert_eq!(folder_name(Path::new("/run/user/1000/gvfs/sftp:host=nas,user=me")), "nas");
+        assert_eq!(folder_name(Path::new("/home/me/Pictures")), "Pictures");
+        assert_eq!(network_address(Path::new("/home/me/Pictures")), None);
     }
 
     #[test]

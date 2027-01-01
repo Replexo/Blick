@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2025-09-10 21:34+0200\n"
 "Last-Translator: Kristjan SCHMIDT <kristjan.schmidt@googlemail.com>\n"
 "Language-Team: Esperanto <gnome-eo-list@gnome.org>\n"
@@ -19,72 +19,437 @@ msgstr ""
 "X-Generator: Poedit 3.6\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
-#, fuzzy
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
-msgstr "Nuligi"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "Bildo-Vidilo"
+msgid "Image Viewer and Video Player"
+msgstr "Bildorigardilo kaj videoludilo"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-msgid "View and edit images"
-msgstr "Vidi kaj redakti bildojn"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "Vidu kaj redaktu bildojn kaj videojn"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "Loupe;bildo;grafiko;Lupo;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr "Bildo;Grafiko;Loupe;Blick;Video;Filmo;Foto;Galerio;Ludilo;Bildstrio;Libro;Aŭdlibro;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "Montri la flankan panelon de bildatributoj"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
-msgid ""
-"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
 msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick estas bildorigardilo kaj videoludilo kun enkonstruita redaktado. "
+"Foliumu viajn fotojn kaj videojn, vidu iliajn detalojn kaj faru rapidajn "
+"redaktojn sen malfermi apartan redaktilon."
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
-msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+msgid ""
+"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+msgstr "Marku bildojn per peniko, markilo, linioj, sagoj, formoj kaj teksto"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
-msgid "Crop to an aspect ratio, rotate, flip and resize"
-msgstr ""
+msgid "Adjust brightness, contrast, highlights, shadows and saturation"
+msgstr "Agordu brilecon, kontraston, helajn partojn, ombrojn kaj saturecon"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgstr "Stucu laŭ flankoproporcio, turnu, spegulu kaj regrandigu"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
 msgstr ""
+"Malfaru kaj refaru ĉiun redakton, kaj konservu kopion aŭ anstataŭigu la "
+"originalon"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
-msgid "Blick is based on Loupe, the GNOME image viewer."
-msgstr ""
+msgid "Play videos with subtitles, audio tracks and a frame preview"
+msgstr "Ludu videojn kun subtekstoj, sonaj trakoj kaj antaŭrigardo de filmeroj"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
-msgid "Marking up an image"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
-msgid "Adjusting colours"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
-msgid "Cropping"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr ""
+"Stucu videojn ĝis la preciza filmero, forigu la sonon, turnu, spegulu kaj "
+"konservu pli malgrandajn kopiojn"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
+msgid "Blick is based on Loupe, the GNOME image viewer."
+msgstr "Blick baziĝas sur Loupe, la bildorigardilo de GNOME."
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
+msgid "Marking up an image"
+msgstr "Markado de bildo"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
+msgid "Adjusting colours"
+msgstr "Agordado de koloroj"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
+msgid "Cropping"
+msgstr "Stucado"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
+msgid ""
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
@@ -121,257 +486,390 @@ msgstr "Agordi kiel fono"
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Agordoj"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "Nova fenestro"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "Malfermi helpojn"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "Montri klavkombinojn"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "Fermi fenestron"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "Eliri"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "Navigi inter bildoj"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "Sekva bildo"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "Antaŭa bildo"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "Unua bildo"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "Lasta bildo"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "Rotacii bildon"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "Rotacii horloĝdirekte"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "Rotacii kontraŭhorloĝdirekte"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "Pligrandigi bildon"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "Pligrandigi"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "Malpligrandigi"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "Optimuma aranĝo"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "Origina skalo"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "Skalo de 200%"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "Ŝovi vidon"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "Ŝovi maldekstren"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "Ŝovi dekstren"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "Ŝovi supren"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "Ŝovi malsupren"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "Vido"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "Baskuligi tutekranreĝimon"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "Komenci lumbildan prezentadon en la biblioteko"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "Forlasi tutekranan reĝimon"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "Baskuligi bildajn atributojn"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "Montri ĉefan menuon"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
 msgstr "Redaktado"
 
-#: data/resources/shortcuts-dialog.ui:229
+#: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
 msgid "Open Editing View"
 msgstr "Malfermi redaktan vidon"
 
-#: data/resources/shortcuts-dialog.ui:235
+#: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
 msgid "Crop"
-msgstr ""
+msgstr "Stuci"
 
-#: data/resources/shortcuts-dialog.ui:241
+#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:448
 msgctxt "shortcut window"
 msgid "Replace Original"
 msgstr "Anstataŭigi originalon"
 
-#: data/resources/shortcuts-dialog.ui:247
+#: data/resources/shortcuts-dialog.ui:259
 msgctxt "shortcut window"
 msgid "Save As"
 msgstr "Konservi kiel"
 
-#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "Nuligi"
 
-#: data/resources/shortcuts-dialog.ui:271
+#: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
 msgid "Mirror Horizontally"
 msgstr "Speguli horizontale"
 
-#: data/resources/shortcuts-dialog.ui:277
+#: data/resources/shortcuts-dialog.ui:289
 msgctxt "shortcut window"
 msgid "Mirror Vertically"
 msgstr "Speguli vertikale"
 
-#: data/resources/shortcuts-dialog.ui:283
+#: data/resources/shortcuts-dialog.ui:295
 msgctxt "shortcut window"
 msgid "Apply Crop"
 msgstr "Apliki pritondadon"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:294
-msgctxt "shortcut window"
-msgid "Select, Move and Resize Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:300
-msgctxt "shortcut window"
-msgid "Brush"
-msgstr ""
+msgstr "Markado"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
-msgid "Line"
-msgstr ""
+msgid "Select, Move and Resize Markup"
+msgstr "Elekti, movi kaj regrandigi markadon"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
-msgid "Arrow"
-msgstr ""
+msgid "Brush"
+msgstr "Peniko"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
-msgid "Rectangle"
-msgstr ""
+msgid "Line"
+msgstr "Linio"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
-msgid "Ellipse"
-msgstr ""
+msgid "Arrow"
+msgstr "Sago"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
-msgid "Text"
-msgstr ""
+msgid "Rectangle"
+msgstr "Ortangulo"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
+msgid "Ellipse"
+msgstr "Elipso"
+
+#: data/resources/shortcuts-dialog.ui:342
+msgctxt "shortcut window"
+msgid "Text"
+msgstr "Teksto"
+
+#: data/resources/shortcuts-dialog.ui:348
+msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "Viŝilo"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "Videoj"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "Ludi aŭ paŭzigi"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "Salti 10 sekundojn malantaŭen"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "Salti 10 sekundojn antaŭen"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "Antaŭa filmero"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "Sekva filmero"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "Antaŭa aŭ sekva ĉapitro"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "Silentigi"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "Tutekrana reĝimo"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "Antaŭa aŭ sekva dosiero"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "Kopii filmeron"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "Videoredaktilo"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "Movi la elektitan tenilon je unu filmero"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "Malfari"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "Refari"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "Konservi kopion"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
 msgid "translator-credits"
 msgstr "Kristjan SCHMIDT"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick nun estas la implicita bildorigardilo"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
-msgstr ""
+msgstr "Ne eblis igi Blick la implicita bildorigardilo"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick nun estas la implicita videoludilo"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "Ne eblis igi Blick la implicita videoludilo"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "_Poste"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "Ĝ_isdatigi"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} disponeblas"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "Fotoj kaj videoj"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "Ĉiuj dosieroj"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "Malfermi en nova fenestro"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "Ne eblis listigi aliajn dosierojn en la dosierujo."
+
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "Ekrankopioj"
 
 #. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
@@ -398,7 +896,8 @@ msgid "N"
 msgstr "N"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "S"
 
@@ -412,59 +911,255 @@ msgstr "E"
 msgid "W"
 msgstr "W"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
-msgstr ""
+msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
-msgstr ""
+msgstr "Display P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
-msgstr ""
+msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
-msgstr ""
+msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
-msgstr ""
+msgstr "Nedifinita"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
-#, fuzzy, rust-format
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
+#, rust-format
 msgid "Unknown ({})"
-msgstr "Nekonata"
+msgstr "Nekonata ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
-msgstr ""
+msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
-msgstr ""
+msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
-msgstr ""
+msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
-msgstr ""
+msgstr "Gamma 2.4"
 
 #. / Returns localized date + time format
 #. Translators: This is the date and time format we use in metadata output etc.
 #. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "Malsukcesis restaŭri la bildon el la rubujo"
+
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "Reen"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "Ĉapitroj"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "Pozicio"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "Antaŭa ĉapitro"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "10 sekundojn malantaŭen"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "10 sekundojn antaŭen"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "Sekva ĉapitro"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "Rapideco"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "Dormotempigilo malŝaltita"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "Dormi post {} minuto"
+msgstr[1] "Dormi post {} minutoj"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "Dormotempigilo"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "Ludado de aŭdlibroj bezonas la bazajn kromaĵojn de GStreamer"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "Paŭzigi"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "Ludi"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "Ludado de aŭdlibro"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "Enhavo"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "Pli malgranda teksto"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "Pli granda teksto"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "Libra _tiparo"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "_Du paĝoj"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "Teksto"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "Ne eblis malfermi la libron"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "Fini"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "Sekve: {}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "Daŭrigi"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "Iri al paĝo"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "Paĝo"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "_Iri"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "Agordoj de legilo"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "Montri librojn"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "Du paĝoj"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "Libroj"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "Ne eblis legi ĉi tiun paĝon"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "Ne eblis legi parton de la bildstrio"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "Paĝoj {} el {}"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "Paĝo {} el {}"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "Legodirekto"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "De maldekstre dekstren"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "De dekstre maldekstren"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "Paĝaranĝo"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "Unuopa paĝo"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "Senĉesa rulumado"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "Grando"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "Adapti la paĝon"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "Adapti la larĝon"
 
 #: src/widgets/drag_overlay.ui:15
 msgid "Drop Image to View"
@@ -473,95 +1168,161 @@ msgstr "Faligu bildon por vidi"
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "Brileco"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "Kontrasto"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "Helaj partoj"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "Ombroj"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "Satureco"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "Kopii aŭ alglui agordojn"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "_Kopii agordojn"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "Al_glui agordojn"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
-msgstr ""
+msgstr "Deksesuma kolorkodo"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "Preni koloron el la bildo"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "Rektigi"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "Vertikale"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "Horizontale"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "Rektigo, {} gradoj"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "Vertikala perspektivo, {}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "Horizontala perspektivo, {}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
 msgstr "Libera"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
 msgstr "Origina"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
 msgstr "Kvadrata"
 
-#: src/widgets/edit/crop.rs:842
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
 msgstr "Malsukcesis redakti la bildon"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr "Flankoproporcio"
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "Vertikala perspektivo"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "Horizontala perspektivo"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
 msgstr "5:4"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
 msgstr "4:3"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
 msgstr "3:2"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
 msgstr "16:9"
 
-#: src/widgets/edit/crop.ui:188
-#, fuzzy
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
-msgstr "Horizontala orientiĝo"
+msgstr "Pejzaĝo"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
-msgstr ""
+msgstr "Portreto"
 
-#: src/widgets/edit/crop.ui:217
-msgid "Rotate Counter Clockwise"
-msgstr "Rotacii kontraŭhorloĝdirekte"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "Flankoproporcio"
 
-#: src/widgets/edit/crop.ui:224
-msgid "Rotate Clockwise"
-msgstr "Rotacii horloĝdirekte"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "Rektigo kaj perspektivo"
 
-#: src/widgets/edit/crop.ui:231
-msgid "Mirror Horizontally"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "Rotacii maldekstren"
+
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "Rotacii dekstren"
+
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
 msgstr "Speguli horizontale"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr ""
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "Regrandigi…"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr "Re_agordi"
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "Restarigi"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
 msgstr "Malfari ŝanĝojn en ĉi tiu vido"
 
@@ -569,264 +1330,394 @@ msgstr "Malfari ŝanĝojn en ĉi tiu vido"
 msgid "Crop Selection"
 msgstr "Pritondi elekton"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
-msgstr ""
+msgstr "Blua"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
-msgstr ""
+msgstr "Flava"
 
-#: src/widgets/edit/markup.ui:99
-#, fuzzy
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
-msgstr "_Reŝargi"
+msgstr "Ruĝa"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
-msgstr ""
+msgstr "Oranĝa"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
-msgstr ""
+msgstr "Verda"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr ""
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "Propra"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
-msgstr ""
+msgstr "Serifa"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
-msgstr ""
+msgstr "Egallarĝa"
 
-#: src/widgets/edit/markup.ui:389
-#, fuzzy
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
-msgstr "Redaktado"
+msgstr "Manskriba"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "Senserifa"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "px"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "malkl."
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "grand."
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "larĝo"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "Teksta stilo"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "Teksta stilo: {}, {}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "Grando de viŝilo"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "Grando de viŝilo: {}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "Larĝo de linio"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "Larĝo de linio: {}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "Tekstogrando"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "{} rastrumero"
+msgstr[1] "{} rastrumeroj"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "Koloro: {}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "Konturo"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "Plenigo"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "Pikseligi"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "Teksta fono"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "Elektu koloron"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "Movi, regrandigi kaj turni"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
-msgstr ""
+msgstr "Peniko"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
-msgstr ""
+msgstr "Markilo"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
-msgstr ""
+msgstr "Linio"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
-msgstr ""
+msgstr "Sago"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
-msgstr ""
+msgstr "Ortangulo"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
-msgstr ""
+msgstr "Cirklo"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr ""
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "Malklarigo"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
-msgstr ""
+msgstr "Viŝilo"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "Koloro"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
 msgid "Resize Image"
-msgstr "Rotacii bildon"
+msgstr "Regrandigi bildon"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
 msgstr "_Nuligi"
 
 #: src/widgets/edit/resize_dialog.ui:22
-#, fuzzy
 msgid "_Resize"
-msgstr "Re_agordi"
+msgstr "_Regrandigi"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "_Larĝo"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
 msgid "_Height"
 msgstr "_Alto"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "Grando en elcentoj"
+
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "Konservante bildon"
 
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
 msgstr[0] " (Redaktita)"
 msgstr[1] " (Redaktitaj {})"
 
-#: src/widgets/edit_window.rs:453
-#, fuzzy
-msgid "Moving Original to Trash"
-msgstr "Movi bildon rubujen"
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "Bildo kopiita."
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "Ne eblis kopii la bildon."
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "La bildo ne havas dosieron anstataŭigeblan."
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "Nur lokaj dosieroj estas anstataŭigeblaj."
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "Malsukcesis trovi la bildodosieron: {}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "Malsukcesis skribi la redaktitan bildon por {}: {}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "Skribado de la redaktita bildo malsukcesis."
+
+#: src/widgets/edit_window.rs:967
+msgid "Moving Original to Trash"
+msgstr "Movado de la originalo al rubujo"
+
+#: src/widgets/edit_window.rs:998
+msgid "Finalizing Save Operation"
+msgstr "Finado de konservado"
+
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"Malsukcesis anstataŭigi {}: {}\n"
+"\n"
+"La originalo estas en la rubujo. La redaktita bildo restis kiel {} en la "
+"sama dosierujo."
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "Malsukcesis anstataŭigi {}: {}"
+
+#: src/widgets/edit_window.rs:1038
 msgid "Failed to save image."
 msgstr "Malsukcesis konservi la bildon."
 
-#: src/widgets/edit_window.rs:476
-msgid "Finalizing Save Operation"
-msgstr ""
-
-#: src/widgets/edit_window.rs:531
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
 msgstr "Redakti bildon"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
 msgstr "Malsukcesis redakti la bildon."
 
-#: src/widgets/edit_window.rs:610
-msgid "Saving Image"
-msgstr "Konservante bildon"
-
-#: src/widgets/edit_window.rs:622
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
 msgstr "Malsukcesis konservi bildon"
 
-#: src/widgets/edit_window.rs:991
-msgid "Save Changes?"
-msgstr ""
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "_Mallongigi"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1770
+msgid "Save Changes?"
+msgstr "Ĉu konservi ŝanĝojn?"
+
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr ""
+"Estas nekonservitaj ŝanĝoj de la video. Se vi fermos sen konservi, tiuj "
+"ŝanĝoj perdiĝos por ĉiam."
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
 msgstr ""
+"Estas nekonservitaj ŝanĝoj de la bildo. Se vi fermos sen konservi, tiuj "
+"ŝanĝoj perdiĝos por ĉiam."
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "Nuligi"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "_Ignori"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr ""
-
-#: src/widgets/edit_window.rs:999
-#, fuzzy
-msgid "Save"
-msgstr "_Konservi"
-
-#: src/widgets/edit_window.ui:33
-msgid "Hold to Show Original"
-msgstr ""
-
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
-msgid "Undo"
-msgstr "Malfari"
-
-#: src/widgets/edit_window.ui:46
-msgid "Redo"
-msgstr ""
-
-#: src/widgets/edit_window.ui:120
-msgid "Crop"
-msgstr ""
-
-#: src/widgets/edit_window.ui:124
-msgid "Cr_op"
-msgstr ""
-
-#: src/widgets/edit_window.ui:133
-msgid "Adjust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:137
-msgid "A_djust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:146
-msgid "Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:150
-msgid "_Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:160
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
 msgid "_Save"
 msgstr "_Konservi"
 
-#: src/widgets/edit_window.ui:181
-#, fuzzy
+#: src/widgets/edit_window.ui:38
+msgid "Hold to Show Original"
+msgstr "Tenu premata por montri la originalon"
+
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
+msgid "Undo"
+msgstr "Malfari"
+
+#: src/widgets/edit_window.ui:51
+msgid "Redo"
+msgstr "Refari"
+
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "Preparado por konservi la bildon"
+
+#: src/widgets/edit_window.ui:125
+msgid "Crop"
+msgstr "Stuci"
+
+#: src/widgets/edit_window.ui:129
+msgid "Cr_op"
+msgstr "Stu_ci"
+
+#: src/widgets/edit_window.ui:138
+msgid "Adjust"
+msgstr "Agordi"
+
+#: src/widgets/edit_window.ui:142
+msgid "A_djust"
+msgstr "A_gordi"
+
+#: src/widgets/edit_window.ui:151
+msgid "Markup"
+msgstr "Markado"
+
+#: src/widgets/edit_window.ui:155
+msgid "_Markup"
+msgstr "_Markado"
+
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
-msgstr "Konservi _kiel…"
+msgstr "_Konservi kopion…"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr ""
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "Konservi pli _malgrandan kopion…"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "Konservi _filmeron kiel bildon"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
 msgstr "_Anstataŭigi originalon"
-
-#: src/widgets/edit_window.ui:217
-#, fuzzy
-msgid "Original image will be moved to the trash."
-msgstr "La originala bildo estos movita rubujen"
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -862,7 +1753,1010 @@ msgstr "Kopii erarmesaĝon"
 msgid "Report _Issue"
 msgstr "Raporti _problemon"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "Januaro"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "Februaro"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "Marto"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "Aprilo"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "Majo"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "Junio"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "Julio"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "Aŭgusto"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "Septembro"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "Oktobro"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "Novembro"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "Decembro"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} foto"
+msgstr[1] "{} fotoj"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} video"
+msgstr[1] "{} videoj"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "Mapo"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "Lokoj"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "Filmoj"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "Televidserioj"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "Homoj"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "Neniu rezulto"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "Provu alian vorton, lokon, daton aŭ nomon"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "Ankoraŭ neniu plej ŝatata"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "Marku foton aŭ videon per la koro por trovi ĝin ĉi tie"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "Neniu lastatempe forigita"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr ""
+"Forigitaj fotoj kaj videoj restas ĉi tie ĝis la rubujo estos malplenigita"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "Neniu video"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "Videoj en la dosierujoj de via biblioteko aperas ĉi tie"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "Neniu ekrankopio"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "Ekrankopioj, kiujn vi faras, aperas ĉi tie"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "Nenio el ĉi tiu tago"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "Fotoj faritaj en ĉi tiu tago en pasintaj jaroj aperas ĉi tie"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "Neniu duoblaĵo"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "Neniu foto estas dufoje en via biblioteko"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "Neniu bildstrio"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr ""
+"Bildstrioj en la dosierujoj de via biblioteko aperas ĉi tie: dosieroj CBZ, "
+"CBR, CB7 kaj CBT"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "Neniu libro"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"EPUB-dosieroj en la dosierujoj de via biblioteko aperas ĉi tie, kaj PDF-"
+"dosieroj en dosierujo nomata Books"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "Neniu aŭdlibro"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr ""
+"M4B-dosieroj aperas ĉi tie, kaj dosierujoj de sondosieroj en dosierujo "
+"nomata Audiobooks"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "Neniu foto"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "La servilo trovis neniun foton de ĉi tiu persono, aŭ ne respondis"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "Nenio kaŝita"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "Fotoj, kiujn vi kaŝas, aperas nur ĉi tie"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "Nenio ĉi tie"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "Fotoj kaj videoj por ĉi tiu paĝo aperas ĉi tie"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "Biblioteko"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "Plej ŝatataj"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "Lastatempe aldonitaj"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "Duoblaĵoj"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "Kaŝitaj"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "Lastatempe forigitaj"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "En ĉi tiu tago"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "Panoramoj"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "360°-fotoj"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "Animaciitaj"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "Movfotoj"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "Videoj"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "Bildstrioj"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "Aŭdlibroj"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "Albumoj"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "Ĉiuj albumoj"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "Pli"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "Ripetu la paskodon"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "Nova paskodo"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "Agordu paskodon"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "Kaŝitaj fotoj kaj videoj malfermiĝas nur per ĉi tiu paskodo."
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "Paskodo"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "Kaŝitaj estas ŝlositaj"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "_Agordi"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "_Malŝlosi"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "Pli ol 100 MB"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "10 ĝis 100 MB"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "1 ĝis 10 MB"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "Malpli ol 1 MB"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "_Nova albumo…"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "Nova albumo…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "Forigi el ĉi tiu albumo"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "Albuma nomo"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "Nova albumo"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "K_rei"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "_Forigi inteligentan albumon"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "_Alinomi…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "_Forigi albumon"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "Trenu al la flanka breto por alpingli ĝin"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "Aldonado al „{}“…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "Aldonita al „{}“"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "Kreis „{}“"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "Alinomi albumon"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "_Alinomi"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "Ĉu forigi „{}“?"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "La albumo estos forigita ĉe {}. Ĝiaj fotoj restos tie."
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "_Forigi"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "Ĉu forigi la albumon?"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "La dosierujo de la albumo kaj ĉio en ĝi iros al la rubujo."
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "Ĉefa menuo"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "Jaroj"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "Monatoj"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "Ĉiuj fotoj"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "Pli malgrandaj miniaturoj"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "Pli grandaj miniaturoj"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "_Malfermi…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "Nova _fenestro"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "_Lumbilda prezentado"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "_Agordoj"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "_Klavkombinoj"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "_Pri Blick"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "Montri flankan breton"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "Plej _novaj unue"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "Plej mal_novaj unue"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "_Nomo (A–Z)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "_Grando (plej granda unue)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "_Tipo"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "Montri _tutajn fotojn"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "Ordigi"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "Serĉi"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "_Konservi kiel albumon"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "Serĉu nomojn, datojn, lokojn kaj tekston"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "Elekti"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "_Enporti"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "Elekti superfluajn kopiojn"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "Konservas la plej bonan kopion de ĉiu kaj elektas la ceterajn"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "Elekti ĉion"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "Aldoni fotojn"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "Fotoj kaj videoj en la dosierujoj de via biblioteko aperas ĉi tie"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "Ankoraŭ neniu homo"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr ""
+"Nomu homojn en Immich aŭ PhotoPrism, kaj ili aperos ĉi tie kun siaj fotoj"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "Neniu foto kun loko"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "Fotoj faritaj kun ŝaltita loko aperas ĉi tie"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "La albumo estas malplena"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr ""
+"Aldonu fotojn kaj videojn el via komputilo, aŭ elektu ilin en la biblioteko "
+"kaj elektu „Aldoni al albumo“"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "_Aldoni fotojn…"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "Aldoni al _albumo"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "Al_ŝuti"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "Plej ŝ_atata"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "_Restaŭri"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "Forigi _por ĉiam"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "{} nelegita libro"
+msgstr[1] "{} nelegitaj libroj"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "{} % legita"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "Ĉiuj libroj"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "Ĉiuj bildstrioj"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "Finlegitaj"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "Restas {}"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "Legi denove"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "Komenci"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "Legotaj sekve"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "Marki ĉiujn kiel _legitajn"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "Marki ĉiujn kiel _nelegitajn"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "{} libro"
+msgstr[1] "{} libroj"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "Elŝutado…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} min"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} h {} min"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · Sezono {}"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "Movi ĉi tiujn al la rubujo liberigos {}"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "Elekti erojn"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "{} elektita"
+msgstr[1] "{} elektitaj"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "Nubaj fotoj estas ŝanĝataj kaj forigataj en sia servilo"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "Ne eblis elŝuti: {}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "Ĉu forigi ankaŭ en la servilo?"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "Ĉu forigi en la servilo?"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] ""
+"{} foto iros al la rubujo de la servilo mem, kie ĝi estas restaŭrebla dum "
+"iom da tempo."
+msgstr[1] ""
+"{} fotoj iros al la rubujo de la servilo mem, kie ili estas restaŭreblaj dum "
+"iom da tempo."
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "Nur ĉi ti_e"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "Ĉi tie kaj en la _servilo"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "Restaŭris {} eron"
+msgstr[1] "Restaŭris {} erojn"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "Ĉu forigi {} eron por ĉiam?"
+msgstr[1] "Ĉu forigi {} erojn por ĉiam?"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "Ili ne estos restaŭreblaj."
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr "RAW-fotoj restas senŝanĝaj; malfermu unu por konservi turnitan kopion"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "Nur fotoj en ĉi tiu komputilo estas agordeblaj"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "Ĉu agordi {} foton?"
+msgstr[1] "Ĉu agordi {} fotojn?"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "La fotoj estos anstataŭigitaj, kaj la antaŭaj iros al la rubujo."
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "_Agordi"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "Nomo, numerita ekde 1"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "Alinomi {} eron"
+msgstr[1] "Alinomi {} erojn"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "Ĉi tiuj jam estas en la servilo"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "Alŝutado de {} dosiero al {}…"
+msgstr[1] "Alŝutado de {} dosieroj al {}…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "Origina grando"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "Granda (2560 rastrumeroj)"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "Meza (1280 rastrumeroj)"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "Malgranda (640 rastrumeroj)"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "Elporti {} foton"
+msgstr[1] "Elporti {} fotojn"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "Kopioj estas konservataj en dosierujo elektita de vi."
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "_Elekti dosierujon…"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "Ĉio en ĉi tiu aparato jam estas enportita"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "Forigi el la aparato post enporto"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "Ĉu enporti {} novan eron?"
+msgstr[1] "Ĉu enporti {} novajn erojn?"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "Ili estos kopiitaj en novan dosierujon de via biblioteko."
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "Sezono {}"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "{} epizodo"
+msgstr[1] "{} epizodoj"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "{} sezono"
+msgstr[1] "{} sezonoj"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "S{} E{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "Daŭrigi {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "Ludi {}"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "De la komenco"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "{} epizodo"
+msgstr[1] "{} epizodoj"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "Epizodo {}"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "Spektita · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "Restas {} min"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "Spektita"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "Faldi"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "Montri pli"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "Fotaĵoj"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "Legado"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "Sinkronigitaj"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "Aparatoj"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "_Depingli"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "Nova inteligenta albumo"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "Montras ĉiujn fotojn kaj videojn trovitajn por „{}“, ankaŭ novajn."
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "Antaŭa foto"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "Sekva foto"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "Fermi"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "Ne estas fotoj por montri ĉi tie"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "Ludado de lumbilda prezentado"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "Ludi movfoton"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "Ĉirkaŭrigardi"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "Ne eblis elŝuti la foton"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -871,26 +2765,28 @@ msgstr ""
 "Neniuj bild-ŝargiloj disponeblaj. Eble la pako “glycin-loaders” kun "
 "kongrueca versio “{}” ne estas instalita."
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "La bildformato “{} ({})” estas konata sed ne instalita."
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "Nekonata bildformato “{} ({}).”"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "Ne estas sufiĉa libera memoro disponebla por ŝargi tiun bildon."
 
-#: src/widgets/image_page.rs:280
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
 #, rust-format
 msgid "Failed to load image file: {}"
 msgstr "Malsukcesis konservi la bildon: {}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr ""
 "Aŭ la bilddosiero estas difektita aŭ ĝi enhavas nelsubtenatajn elementojn."
@@ -905,17 +2801,13 @@ msgstr "Mal_fermi per…"
 msgid "_Print…"
 msgstr "_Presi…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "Rotacii"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "_Agordi kiel fono…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-msgid "_Delete"
-msgstr "_Forigi"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -933,158 +2825,698 @@ msgstr "Pli da _informo"
 msgid "_Reload"
 msgstr "_Reŝargi"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "Rotacii maldekstren"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "Rotacii dekstren"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "Agordi kiel fono."
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "Ne eblis agordi kiel fono."
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "Antaŭa bildo"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "Sekva bildo"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "Malpligrandigi"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "Pligrandigi"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
 msgstr "Baskuligi zomon"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
 msgstr "Zomi al specifa nivelo"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
 msgstr "Propra zomnivelo"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
 msgstr "Zomi al specifigita nivelo"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "Subtenataj bildformatoj"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "Ĉiuj dosieroj"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "Malfermi bildon"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
-msgstr ""
+msgstr "Ĝ_isdatigoj"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "Filmero kopiita al la tondujo"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "Bildo kopiita tondujen"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "Bildo movita rubujen"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "Malsukcesis movi la bildon rubujen"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "Forigi nubajn fotojn en ilia servilo"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "Ĉu forigi bildon definitive?"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "Post forigo de la bildo “{}” ĝi perdiĝos definitive."
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "Nuligi"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "Forigi"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "Malsukcesis forigi la bildon"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "Nova _fenestro"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "_Movi al…"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "_Malfermi…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "_Kopii al…"
 
-#: src/widgets/image_window.ui:64
-#, fuzzy
-msgid "_Make Default Image Viewer"
-msgstr "_Pri Bildo-Vidilo"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "Krei _arĥivon…"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "_Helpo"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "Ludi mo_vfoton"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "_Klavkombinoj"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "Konservi _filmeron"
 
-#: src/widgets/image_window.ui:82
-msgid "_About Blick"
-msgstr ""
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "_Restarigi originalon"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "Agoj por ĉiuj bildoj"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "Baskuligi flankan breton"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "Baskuligi tutanekranan reĝimon"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "Ĉefa menuo"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "Bildatributoj"
 
-#: src/widgets/image_window.ui:197
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
 msgstr "Redakti bildon"
 
-#: src/widgets/image_window.ui:204
-#, fuzzy
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
-msgstr "Sekva bildo"
+msgstr "Elekti tekston en la bildo"
 
-#: src/widgets/image_window.ui:292
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "Sekva epizodo"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "Plej ŝatata"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
 msgstr "Vidi kaj redakti bildojn"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "Tiru kaj faligu bildojn ĉi tien"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "_Malfermi dosierojn…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "Movi bildojn al"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "Kopii bildojn al"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "Ne eblis movi ĉiujn bildojn"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "Ne eblis kopii ĉiujn bildojn"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "Ne eblis krei arĥivon"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "Ĝenerala"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "Aspekto"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "Sekvi la sistemon"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "Hela"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "Malhela"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "Akcenta koloro"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "Blugrena"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "Rozkolora"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "Purpura"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "Ardezkolora"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "Implicita aplikaĵo"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "Implicita fotorigardilo kaj videoludilo"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "Malfermi fotojn kaj videojn el Dosieroj per Blick"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "Igi implicita"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "Implicita"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "Ĝisdatigoj"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "Memorigi pri ĝisdatigoj"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "Informas kiam nova versio aperas ĉe GitHub"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "Klavkombinoj"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "Dosierujoj"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr ""
+"Fotoj kaj videoj en ĉi tiuj dosierujoj kaj iliaj subdosierujoj aperas en la "
+"biblioteko"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "_Aldoni dosierujon…"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "Aldoni _retan dosierujon…"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "Montrataj"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "Preterpasi piktogramojn kaj malgrandajn bildojn"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "Ellasas bildojn malpli ol 400 rastrumerojn grandajn"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "Montri videojn en la biblioteko"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "Serĉi tekston en fotoj"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr ""
+"Legas fotojn en ĉi tiu komputilo dum ĝi estas konektita al elektro; nenio "
+"estas sendata ien"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "Montri ĉiujn PDF-dosierojn kiel librojn"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr "Alie nur tiujn en dosierujo nomata Books, Comics aŭ Calibre Library"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "Kunhavigi plej ŝatatajn kun aliaj aplikaĵoj"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"Konservas ilin kiel kvin stelojn en XMP-dosiero apud ĉiu foto, kiun legas "
+"digiKam, darktable kaj Immich"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "Montri tutajn fotojn"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "Montras ĉiun foton en ĝia propra formo anstataŭ stucita kvadrato"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "Ordigi laŭ"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "Plej novaj unue"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "Plej malnovaj unue"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "Nomo"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "Tipo"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "Privateco"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "Interreto"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "Elŝuti afiŝojn kaj nomojn de epizodoj"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr "Sendas nur la nomon de serio aŭ filmo al TVmaze, iTunes kaj Wikipedia"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "Serĉi priskribojn de bildstrioj"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr ""
+"Sendas nur la titolon de bildstrio al AniList, por bildstrioj sen propraj "
+"priskribo aŭ ĝenroj"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "Konservejo"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "Teni originalojn de redaktitaj fotoj"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"Ebligas malfari redakton per „Restarigi originalon“. La originaloj restas en "
+"ĉi tiu komputilo, do malklarigita vizaĝo ankoraŭ estas en ili"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr "Ili estos rekreitaj laŭbezone, kio daŭros momenton la sekvan fojon."
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "Miniaturoj"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "Afiŝoj kaj nomoj de epizodoj"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "Teksto trovita en fotoj"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "Originaloj de redaktitaj fotoj"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "Redaktitaj fotoj ne plu estos restarigeblaj al la originalo."
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "Kalkulado…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "Vakigi"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "Forigi dosierujon"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "Sinkronigo"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "Kontoj"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr ""
+"Fotoj, videoj, bildstrioj kaj libroj en viaj serviloj kaj kontoj aperas en "
+"la biblioteko"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "_Aldoni konton…"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "Teni kopiojn en ĉi tiu komputilo"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr ""
+"Elŝutas ĉiujn fotojn, por ke ĉiu malfermiĝu sen interreto, anstataŭ ĉiu kiam "
+"ĝi estas malfermata"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "Elŝutoj"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "Sekurkopiado"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr ""
+"Fotoj kaj videoj en ĉi tiu komputilo estas kopiataj al la konto, kaj novaj "
+"laŭ ilia alveno"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "Sekurkopii al"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "Stato"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "Aldoni retan dosierujon"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "La adreso de dosierujo kunhavigata de servilo aŭ alia komputilo."
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "_Aldoni"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "La adreso komenciĝas per smb://, sftp:// aŭ nfs://"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "Kontroli sekurkopion"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "Demandas la servilon pri ĉiu dosiero kopiita al ĝi"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "Kontroli"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "Liberigi spacon…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "Forigi konton"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "Aldoni konton"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "Filmoj, bildstrioj kaj libroj"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "E_naluti"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "Retpoŝto"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "Pasvorto aŭ API-ŝlosilo"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"Por API-ŝlosilo, lasu la retpoŝtadreson malplena. Kun unuopa ensaluto, kreu "
+"ĝin en Immich sub la kontaj agordoj"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "Uzantnomo"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "Aplikaĵa pasvorto"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr ""
+"Ensalutu per la retumilo, aŭ kreu aplikaĵan pasvorton en Nextcloud sub la "
+"sekurecaj agordoj"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "Pasvorto"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "Por servilo sen ensaluto, lasu ambaŭ malplenaj"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente retpoŝtas al vi kodon por ensaluti. Por la propraj serviloj de Ente, "
+"lasu la adreson malplena"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr ""
+"La adreso de la dosierujo kun viaj fotoj, ekzemple https://nas.example/dav/"
+"photos"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "Alirŝlosilo"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "Sekreta ŝlosilo"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"La adreso de la sitelo (bucket), ekzemple https://s3.example/photos. "
+"Funkcias kun Garage, MinIO, Backblaze kaj aliaj"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr ""
+"Aŭ lasu ambaŭ malplenaj kaj uzu Quick Connect. Filmoj kaj serioj ludiĝas el "
+"la servilo"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr ""
+"Por API-ŝlosilo, lasu la retpoŝtadreson malplena. La loko, kie vi ĉesis "
+"legi, estas konservata en la servilo"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "API-ŝlosilo"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr ""
+"La API-ŝlosilo troviĝas en Kavita sub la kontaj agordoj. La loko, kie vi "
+"ĉesis legi, estas konservata en la servilo"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr ""
+"Ensalutu al Dropbox en via retumilo kaj permesu Blick, poste algluu la kodon "
+"montratan de Dropbox"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "Adreso de servilo"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "Uzi Quick Connect"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "Ensaluti per retumilo"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "_Malfermi Dropbox"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "Ĉi tiu ekzemplero de Blick estis muntita sen Dropbox"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "Ĉu fidi ĉi tiun servilon?"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} uzas propran atestilon, por kiu neniu garantias. Komparu ĉi tiun "
+"fingrospuron kun tiu en via servilo:"
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "_Fidi"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1115,11 +3547,6 @@ msgstr "cm"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "in"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "px"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1184,7 +3611,8 @@ msgstr "_Horizontala"
 msgid "_Vertical"
 msgstr "_Vertikala"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "Bildagrandeco"
 
@@ -1200,76 +3628,95 @@ msgstr "Plenigi _spacon"
 msgid "H_eight"
 msgstr "_Alto"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "Bilda formato"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "Distingivo"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "Formato"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} k/s"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "Nekonata"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr ", travidebla"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr ", grizskala"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr ", {}\\u{202F}bitoj"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
-msgstr ""
+msgstr " cm"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
-msgstr ""
+msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
-#, fuzzy
+#: src/widgets/properties_view.rs:456
 msgid " m"
-msgstr "{} %"
+msgstr " m"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
-msgstr ""
+msgstr " mm"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
-msgstr ""
+msgstr " pc"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
-msgstr ""
+msgstr " pt"
 
-#: src/widgets/properties_view.rs:386
-#, fuzzy
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
-msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
+msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
-#, fuzzy
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
-msgstr "{}\\u{202F}s"
+msgstr "{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:407
-#, fuzzy
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
-msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
+msgstr "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "Bildaj koordinatoj kopiitaj"
 
@@ -1286,185 +3733,510 @@ msgid "URI"
 msgstr "URI"
 
 #: src/widgets/properties_view.ui:66
-#, fuzzy
 msgid "Physical Size"
-msgstr "Dosiergrando"
-
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr ""
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "Bilda formato"
+msgstr "Fizika grando"
 
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "Daŭro"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "Kadrofrekvenco"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "Videokodeko"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "Sonkodeko"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "Dosiergrando"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "Dosiero kreita"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "Dosiero modifita"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "Loko"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "Kopii koordinatojn"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "Malfermi lokon"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "Origine kreita"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
-msgstr ""
+msgstr "Kreinto"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
-msgstr ""
+msgstr "Kopirajto"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
 msgstr "Komento"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "Aperturo"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "Eksponiĝo"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ISO"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "Fokusa longeco"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "Fabrikanto, Modelo"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
-msgstr ""
+msgstr "Objektivo"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
-msgstr ""
+msgstr "Programaro"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
-msgstr ""
+msgstr "ICC-profilo"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
-msgstr ""
+msgstr "CICP"
+
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "Templinio"
 
 #: src/widgets/text_layer.rs:116
-#, fuzzy
 msgid "Copy"
-msgstr "_Kopii"
-
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr ""
+msgstr "Kopii"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
 msgid "Text copied to clipboard"
-msgstr "Bildo kopiita tondujen"
+msgstr "Teksto kopiita al la tondujo"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "Forigi el la aro"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
-msgstr ""
+msgstr "Kio estas nova"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "Kontrolado pri ĝisdatigoj…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick estas ĝisdata"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:207
-msgid "Could Not Check for Updates"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:210
-msgid "Check your internet connection and try again."
-msgstr ""
-
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
-msgid "Try Again"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:220
-#, rust-format
-msgid "Blick {} Is Available"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:224
-#, rust-format
-msgid "You have version {}"
-msgstr ""
+msgstr "Versio {}"
 
 #: src/widgets/update_dialog.rs:227
+msgid "Could Not Check for Updates"
+msgstr "Ne eblis kontroli pri ĝisdatigoj"
+
+#: src/widgets/update_dialog.rs:230
+msgid "Check your internet connection and try again."
+msgstr "Kontrolu vian retkonekton kaj provu denove."
+
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
+msgid "Try Again"
+msgstr "Provi denove"
+
+#: src/widgets/update_dialog.rs:240
+#, rust-format
+msgid "Blick {} Is Available"
+msgstr "Blick {} disponeblas"
+
+#: src/widgets/update_dialog.rs:244
+#, rust-format
+msgid "You have version {}"
+msgstr "Vi havas la version {}"
+
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:232
-msgid "Update"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:236
-msgid "Open Download Page"
-msgstr ""
+msgstr "Poste"
 
 #: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr ""
+msgid "Update"
+msgstr "Ĝisdatigi"
 
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:256
+msgid "Open Download Page"
+msgstr "Malfermi la elŝutan paĝon"
+
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
-msgstr ""
+msgstr "La elŝuto malsukcesis."
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "Restartigu Blick por uzi la novan version."
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
-msgstr ""
+msgstr "Restartigi Blick"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "Finu la instaladon en la malfermiĝinta fenestro."
 
-#: src/widgets/window.rs:251
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "Forigi sonon"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr ""
+"Zomita al unuopaj filmeroj. Malpremu por malzomi, ← kaj → movas je unu "
+"filmero."
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
+msgstr ""
+"Trenu la finojn por stuci. Tenu tenilon aŭ movu ĝin malrapide por zomi al "
+"unuopaj filmeroj."
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "Longo {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "Ne eblis konservi la videon"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "_Fermi"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "Nur videoj en lokaj dosierujoj estas redakteblaj"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "La longo de ĉi tiu video estas nekonata, do ĝi ne estas konservebla"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "Redaktita"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "Konservado de video"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr ""
+"Ne eblis anstataŭigi la originalon, la redaktita video restis kiel {}: {}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "Malgranda"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "Meza"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "Origina kvalito"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}, proksimume {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "Konservi pli malgrandan kopion"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "La kopio estas denove enkodita, kaj la originalo restas senŝanĝa."
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "_Konservi…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "Pli malgranda"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "Konservado de pli malgranda kopio"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "Ne eblis preni la filmeron"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "Filmero {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "Ne eblis konservi la filmeron: {}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "Iri malantaŭen 10 sekundojn"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "Iri antaŭen 10 sekundojn"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "Baskuligi daŭron/reston"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "Laŭteco"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "Silentigi/Malsilentigi"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "Agordi laŭtecon"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "Ripeti"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "Montri subtekstojn pli frue"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "Montri subtekstojn pli malfrue"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "Prokrasto"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "M"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "G"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "Subtekstoj"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "Stilo"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "Blanka"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "Cejana"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "Alia koloro"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "Maltravidebleco de teksto"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "Neniu"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "Ombrumo"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "Rando"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "Kesto"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "Solida"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "Fono"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "Alto"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "Tiparo"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "Grasa"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "Restarigi stilon"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "Malŝaltita"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "Aldoni subtitolan dosieron…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "Sono"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} s"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "Ne eblis legi la subtekstojn"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr ""
+"Ludado de ĉi tiu video bezonas subtenon por „{}“, kiu ne estas instalita."
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr ""
+"Ne eblis ludi la videon. La dosiero eble estas difektita aŭ uzas "
+"nesubtenatan formaton."
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "Ludado de video"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · S{} E{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"Videoludado ne disponeblas. Necesas la elementoj „playbin3“ kaj "
+"„gtk4paintablesink“ de GStreamer."
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "Malfermi subtekstojn"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "Trako {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "Mallongigi"
+
+#: src/widgets/window.rs:391
 msgid "Show Details"
 msgstr "Montri detalojn"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "Restarigis la originalon"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "Ne eblis restarigi la originalon"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "Ne eblis konservi la filmeron"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "Konservis {}"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "Ĉi tiu foto ne enhavas movon"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "Movfoto"

@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2026-08-06 15:11+0300\n"
 "Last-Translator: Akın Birdal <reend21@protonmail.com>\n"
 "Language-Team: Turkish <takim@gnome.org.tr>\n"
@@ -23,89 +23,444 @@ msgstr ""
 "X-Generator: Gtranslator 50.0\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
 msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "Resim Görüntüleyici"
+msgid "Image Viewer and Video Player"
+msgstr "Resim Görüntüleyici ve Video Oynatıcı"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-msgid "View and edit images"
-msgstr "Resimleri görüntüle ve düzenle"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "Resim ve videoları görüntüleyin ve düzenleyin"
 
-# https://gitlab.gnome.org/GNOME/glib/-/issues/443 hatası sebebiyle uygulama
-# adı dahil ingilizce hallerini de koruyalım.
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr ""
-"Picture;Graphics;Loupe;Blick;Image "
-"Viewer;Resim;Fotoğraf;Grafikler;Görseller;Görüntüleyici;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr "Resim;Görsel;Grafik;Fotoğraf;Loupe;Blick;Video;Film;Görüntüleyici;Oynatıcı;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "Resim özellikleri kenar çubuğunu göster"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
-"Blick, yerleşik düzenleme özelliğine sahip bir resim görüntüleyicisidir. "
-"Resimlerinize göz atın, üst verilerini görüntüleyin ve ayrı bir düzenleyici "
-"açmadan hızlı düzenlemeler yapın."
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick, yerleşik düzenleme özellikleri olan bir resim görüntüleyici ve video "
+"oynatıcıdır. Fotoğraflarınıza ve videolarınıza göz atın, ayrıntılarını görün "
+"ve ayrı bir düzenleyici açmadan hızlı düzenlemeler yapın."
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
 msgid ""
 "Mark up images with a brush, highlighter, lines, arrows, shapes and text"
 msgstr ""
 "Resimleri fırça, vurgulayıcı, çizgiler, oklar, şekiller ve metinle "
 "işaretleyin"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
 msgid "Adjust brightness, contrast, highlights, shadows and saturation"
 msgstr ""
 "Parlaklığı, karşıtlığı, parlak alanları, gölgeleri ve doygunluğu ayarlayın"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
 msgid "Crop to an aspect ratio, rotate, flip and resize"
 msgstr ""
 "Bir en boy oranına göre kırpın, döndürün, çevirin ve yeniden boyutlandırın"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
 msgstr ""
 "Her düzenlemeyi geri alın ve yineleyin; kopya kaydedin veya özgün resmi "
 "değiştirin"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
+msgid "Play videos with subtitles, audio tracks and a frame preview"
+msgstr "Videoları alt yazı, ses parçaları ve kare ön izlemesiyle oynatın"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
+msgid ""
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr ""
+"Videoları tam karesinden kesin, sesi kaldırın, döndürün, çevirin ve daha "
+"küçük kopyalar kaydedin"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
 msgid "Blick is based on Loupe, the GNOME image viewer."
 msgstr "Blick, GNOME resim görüntüleyicisi Loupe'u temel alır."
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
 msgid "Marking up an image"
 msgstr "Resmi işaretleme"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
 msgid "Adjusting colours"
 msgstr "Renkleri ayarlama"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
 msgid "Cropping"
 msgstr "Kırpma"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
-"Blick'ın Loupe 51.1 tabanlı ilk sürümü. İşaretleme, Ayarlama ve Kırpma "
-"düzenleme görünümlerini, geri alma ve yineleme özelliklerini, düzenleyicide "
-"yakınlaştırmayı ve işaretleme araçları için klavye kısayollarını ekler."
 
 #: data/resources/shortcuts-dialog.ui:6
 msgctxt "shortcut window"
@@ -139,240 +494,332 @@ msgstr "Arka Plan Olarak Ayarla"
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Tercihler"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "Yeni Pencere"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "Yardımı Aç"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "Klavye Kısayollarını Göster"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "Pencereyi Kapat"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "Çık"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "Resimlerde Gezin"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "Sonraki Resim"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "Önceki Resim"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "İlk Resim"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "Son Resim"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "Resmi Döndür"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "Saat Yönünde Döndür"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "Saat Yönünün Tersine Döndür"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "Resim Yakınlaştırma"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "Yakınlaştır"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "Uzaklaştır"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "En Uygun"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "Özgün Ölçekleme"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "%200 Ölçekleme"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "Görünüm Kaydırma"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "Sola Kaydır"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "Sağa Kaydır"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "Yukarı Kaydır"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "Aşağı Kaydır"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "Görünüm"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "Tam Ekranı Aç/Kapat"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "Kitaplıkta Slayt Gösterisini Başlat"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "Tam Ekrandan Çık"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "Resim Özelliklerini Aç/Kapat"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "Ana Menüyü Göster"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
 msgstr "Düzenleme"
 
-#: data/resources/shortcuts-dialog.ui:229
+#: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
 msgid "Open Editing View"
 msgstr "Düzenleme Görünümünü Aç"
 
-#: data/resources/shortcuts-dialog.ui:235
+#: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
 msgid "Crop"
 msgstr "Kırp"
 
-#: data/resources/shortcuts-dialog.ui:241
+#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:448
 msgctxt "shortcut window"
 msgid "Replace Original"
 msgstr "Özgünü Değiştir"
 
-#: data/resources/shortcuts-dialog.ui:247
+#: data/resources/shortcuts-dialog.ui:259
 msgctxt "shortcut window"
 msgid "Save As"
 msgstr "Farklı Kaydet"
 
-#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "İptal"
 
-#: data/resources/shortcuts-dialog.ui:271
+#: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
 msgid "Mirror Horizontally"
 msgstr "Yatay Aynala"
 
-#: data/resources/shortcuts-dialog.ui:277
+#: data/resources/shortcuts-dialog.ui:289
 msgctxt "shortcut window"
 msgid "Mirror Vertically"
 msgstr "Dikey Aynala"
 
-#: data/resources/shortcuts-dialog.ui:283
+#: data/resources/shortcuts-dialog.ui:295
 msgctxt "shortcut window"
 msgid "Apply Crop"
 msgstr "Kırpmayı Uygula"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
 msgstr "İşaretleme"
 
-#: data/resources/shortcuts-dialog.ui:294
+#: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
 msgid "Select, Move and Resize Markup"
 msgstr "İşaretlemeyi Seç, Taşı ve Yeniden Boyutlandır"
 
-#: data/resources/shortcuts-dialog.ui:300
+#: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
 msgid "Brush"
 msgstr "Fırça"
 
-#: data/resources/shortcuts-dialog.ui:306
+#: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
 msgid "Line"
 msgstr "Çizgi"
 
-#: data/resources/shortcuts-dialog.ui:312
+#: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
 msgid "Arrow"
 msgstr "Ok"
 
-#: data/resources/shortcuts-dialog.ui:318
+#: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
 msgid "Rectangle"
 msgstr "Dikdörtgen"
 
-#: data/resources/shortcuts-dialog.ui:324
+#: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
 msgid "Ellipse"
 msgstr "Elips"
 
-#: data/resources/shortcuts-dialog.ui:330
+#: data/resources/shortcuts-dialog.ui:342
 msgctxt "shortcut window"
 msgid "Text"
 msgstr "Metin"
 
-#: data/resources/shortcuts-dialog.ui:336
+#: data/resources/shortcuts-dialog.ui:348
 msgctxt "shortcut window"
 msgid "Eraser"
 msgstr "Silgi"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "Videolar"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "Oynat veya Duraklat"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "10 Saniye Geri Atla"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "10 Saniye İleri Atla"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "Önceki Kare"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "Sonraki Kare"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "Önceki veya Sonraki Bölüm"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "Sesi Kapat"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "Tam Ekran"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "Önceki veya Sonraki Dosya"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "Kareyi Kopyala"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "Video Düzenleyici"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "Seçili Tutamacı Bir Kare Taşı"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "Geri Al"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "Yinele"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "Kopyasını Kaydet"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
@@ -381,21 +828,60 @@ msgstr ""
 "Sabri Ünal <yakushabb@gmail.com>\n"
 "Emin Tufan Çetin <etcetin@gmail.com>"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
 msgstr "Blick artık varsayılan resim görüntüleyicisi"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
 msgstr "Blick varsayılan resim görüntüleyici yapılamadı"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick artık öntanımlı video oynatıcı"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "Blick öntanımlı video oynatıcı yapılamadı"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "Daha _Sonra"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "_Güncelle"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} kullanılabilir"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "Fotoğraflar ve Videolar"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "Tüm dosyalar"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "Yeni Pencerede Aç"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "Dizindeki diğer dosyalar listelenemedi."
 
-#. Translators: Display of the f-number
-#. <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the
-#. number
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "Ekran Görüntüleri"
+
+#. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
 msgid "\\u{192}\\u{2215}{}"
 msgstr "\\u{192}\\u{2215}{}"
@@ -420,7 +906,8 @@ msgid "N"
 msgstr "K"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "G"
 
@@ -434,60 +921,254 @@ msgstr "D"
 msgid "W"
 msgstr "B"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
 msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
 msgstr "Display P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
 msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
 msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
 msgstr "Belirtilmemiş"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
 #, rust-format
 msgid "Unknown ({})"
 msgstr "Bilinmeyen ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
 msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
 msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
 msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
 msgstr "Gamma 2.4"
 
 #. / Returns localized date + time format
 #. Translators: This is the date and time format we use in metadata output etc.
-#. The format has to follow
-#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "Resim çöpten geri yüklenemedi"
+
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "Geri"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "Bölümler"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "Konum"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "Önceki Bölüm"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "10 Saniye Geri"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "10 Saniye İleri"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "Sonraki Bölüm"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "Hız"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "Uyku Zamanlayıcı Kapalı"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "{} Dakika Sonra Durdur"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "Uyku Zamanlayıcı"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "Sesli kitap oynatmak için GStreamer’ın temel eklentileri gerekli"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "Duraklat"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "Oynat"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "Sesli kitap oynatıyor"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "İçerik"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "Daha Küçük Metin"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "Daha Büyük Metin"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "Kitap _Yazı Tipi"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "İ_ki Sayfa"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "Metin"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "Kitap Açılamadı"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "Bitir"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "Sonraki: {}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "Devam"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "Sayfaya Git"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "Sayfa"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "_Git"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "Okuyucu Ayarları"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "Kitapları Göster"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "İki Sayfa"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "Kitaplar"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "Bu sayfa okunamadı"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "Çizgi romanın bir bölümü okunamadı"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "Sayfa {} / {}"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "Sayfa {} / {}"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "Okuma Yönü"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "Soldan Sağa"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "Sağdan Sola"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "Sayfa Düzeni"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "Tek Sayfa"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "Sürekli Kaydırma"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "Boyut"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "Sayfayı Sığdır"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "Genişliğe Sığdır"
 
 #: src/widgets/drag_overlay.ui:15
 msgid "Drop Image to View"
@@ -514,76 +1195,143 @@ msgstr "Gölgeler"
 msgid "Saturation"
 msgstr "Doygunluk"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "Ayarlamaları Kopyala veya Yapıştır"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "Ayarlamaları _Kopyala"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "Ayarlamaları _Yapıştır"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
 msgstr "Onaltılık Renk"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "Resimden Renk Seç"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "Düzleştir"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "Dikey"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "Yatay"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "Düzleştirme, {} derece"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "Dikey perspektif, {}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "Yatay perspektif, {}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
 msgstr "Özgür"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
 msgstr "Özgün"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
 msgstr "Kare"
 
-#: src/widgets/edit/crop.rs:842
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
 msgstr "Resim Düzenlenemedi"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr "En Boy Oranı"
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "Dikey Perspektif"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "Yatay Perspektif"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
 msgstr "5:4"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
 msgstr "4:3"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
 msgstr "3:2"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
 msgstr "16:9"
 
-#: src/widgets/edit/crop.ui:188
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
 msgstr "Yatay"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
 msgstr "Dikey"
 
-#: src/widgets/edit/crop.ui:217
-msgid "Rotate Counter Clockwise"
-msgstr "Saat Yönünün Tersine Döndür"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "En Boy Oranı"
 
-#: src/widgets/edit/crop.ui:224
-msgid "Rotate Clockwise"
-msgstr "Saat Yönünde Döndür"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "Düzleştirme ve Perspektif"
 
-#: src/widgets/edit/crop.ui:231
-msgid "Mirror Horizontally"
-msgstr "Yatay Aynala"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "Sola Döndür"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr "Yeniden Boyutlandır"
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "Sağa Döndür"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr "_Sıfırla"
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
+msgstr "Yatay Çevir"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "Yeniden Boyutlandır…"
+
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
 msgstr "Bu Görünümdeki Değişiklikleri Geri Al"
 
@@ -591,123 +1339,199 @@ msgstr "Bu Görünümdeki Değişiklikleri Geri Al"
 msgid "Crop Selection"
 msgstr "Seçimi Kırp"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr "Renk Seç"
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
 msgstr "Mavi"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
 msgstr "Sarı"
 
-#: src/widgets/edit/markup.ui:99
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
 msgstr "Kırmızı"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
 msgstr "Turuncu"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
 msgstr "Yeşil"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr "Dış Çizgi"
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "Özel"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr "Dolu"
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr "İnce"
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr "Orta"
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr "Kalın"
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr "Çok Kalın"
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr "Küçük"
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr "Büyük"
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr "Çok Büyük"
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr "Tırnaksız"
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
 msgstr "Tırnaklı"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
 msgstr "Eş Aralıklı"
 
-#: src/widgets/edit/markup.ui:389
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
 msgstr "El Yazısı"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "Tırnaksız"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "px"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "bulan"
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "boyut"
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "genişlik"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "Metin Biçemi"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "Metin Biçemi: {}, {}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "Silgi Boyutu"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "Silgi Boyutu: {}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "Çizgi Genişliği"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "Çizgi Genişliği: {}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "Metin Boyutu"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "{} piksel"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "Renk: {}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "Dış Çizgi"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "Dolgu"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "Pikselleştir"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "Metin Arka Planı"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "Renk Seç"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
 msgstr "Taşı, Yeniden Boyutlandır ve Döndür"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
 msgstr "Fırça"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
 msgstr "Vurgulayıcı"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
 msgstr "Çizgi"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
 msgstr "Ok"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
 msgstr "Dikdörtgen"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
 msgstr "Daire"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr "Metin"
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "Bulanıklaştır"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
 msgstr "Silgi"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "Renk"
 
 #: src/widgets/edit/resize_dialog.ui:4
 msgid "Resize Image"
 msgstr "Resmi Yeniden Boyutlandır"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
 msgstr "İ_ptal"
 
@@ -727,46 +1551,109 @@ msgstr "_Yükseklik"
 msgid "Size in Percent"
 msgstr "Yüzde Olarak Boyut"
 
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "Resim Kaydediliyor"
+
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
 msgstr[0] " (Düzenlendi {})"
 
-#: src/widgets/edit_window.rs:453
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "Resim kopyalandı."
+
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "Resim kopyalanamadı."
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "Resmin değiştirilebilecek bir dosyası yok."
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "Yalnızca yerel dosyalar değiştirilebilir."
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "Resim dosyası bulunamadı: {}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "{} için düzenlenmiş resim yazılamadı: {}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "Düzenlenmiş resim yazılamadı."
+
+#: src/widgets/edit_window.rs:967
 msgid "Moving Original to Trash"
 msgstr "Özgünü Çöpe Taşı"
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
-msgid "Failed to save image."
-msgstr "Resim kaydedilemedi."
-
-#: src/widgets/edit_window.rs:476
+#: src/widgets/edit_window.rs:998
 msgid "Finalizing Save Operation"
 msgstr "Kayıt İşlemi Sonlandırılıyor"
 
-#: src/widgets/edit_window.rs:531
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"{} değiştirilemedi: {}\n"
+"\n"
+"Özgün dosya çöpte. Düzenlenmiş resim aynı klasörde {} olarak tutuldu."
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "{} değiştirilemedi: {}"
+
+#: src/widgets/edit_window.rs:1038
+msgid "Failed to save image."
+msgstr "Resim kaydedilemedi."
+
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
 msgstr "Resim Düzenleniyor"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
 msgstr "Resim düzenlenemedi."
 
-#: src/widgets/edit_window.rs:610
-msgid "Saving Image"
-msgstr "Resim Kaydediliyor"
-
-#: src/widgets/edit_window.rs:622
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
 msgstr "Resim Kaydedilemedi"
 
-#: src/widgets/edit_window.rs:991
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "_Kes"
+
+#: src/widgets/edit_window.rs:1770
 msgid "Save Changes?"
 msgstr "Değişiklikler Kaydedilsin Mi?"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr ""
+"Kaydedilmemiş video düzenlemeleri var. Kaydetmeden kapatırsanız bu "
+"değişiklikler kalıcı olarak kaybolacak."
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
@@ -774,73 +1661,69 @@ msgstr ""
 "Kaydedilmemiş resim düzenleme değişiklikleri var. Kaydetmeden kapatılırsa "
 "değişiklikler kalıcı olarak yiter."
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "İptal"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "_Gözden Çıkar"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr "Gözden Çıkar"
-
-#: src/widgets/edit_window.rs:999
-msgid "Save"
-msgstr "Kaydet"
-
-#: src/widgets/edit_window.ui:33
-msgid "Hold to Show Original"
-msgstr "Özgünü Göstermek İçin Basılı Tutun"
-
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
-msgid "Undo"
-msgstr "Geri Al"
-
-#: src/widgets/edit_window.ui:46
-msgid "Redo"
-msgstr "Yinele"
-
-#: src/widgets/edit_window.ui:120
-msgid "Crop"
-msgstr "Kırp"
-
-#: src/widgets/edit_window.ui:124
-msgid "Cr_op"
-msgstr "_Kırp"
-
-#: src/widgets/edit_window.ui:133
-msgid "Adjust"
-msgstr "Ayarla"
-
-#: src/widgets/edit_window.ui:137
-msgid "A_djust"
-msgstr "A_yarla"
-
-#: src/widgets/edit_window.ui:146
-msgid "Markup"
-msgstr "İşaretleme"
-
-#: src/widgets/edit_window.ui:150
-msgid "_Markup"
-msgstr "_İşaretleme"
-
-#: src/widgets/edit_window.ui:160
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
 msgid "_Save"
 msgstr "_Kaydet"
 
-#: src/widgets/edit_window.ui:181
+#: src/widgets/edit_window.ui:38
+msgid "Hold to Show Original"
+msgstr "Özgünü Göstermek İçin Basılı Tutun"
+
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
+msgid "Undo"
+msgstr "Geri Al"
+
+#: src/widgets/edit_window.ui:51
+msgid "Redo"
+msgstr "Yinele"
+
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "Resmi Kaydetmeye Hazırlanıyor"
+
+#: src/widgets/edit_window.ui:125
+msgid "Crop"
+msgstr "Kırp"
+
+#: src/widgets/edit_window.ui:129
+msgid "Cr_op"
+msgstr "_Kırp"
+
+#: src/widgets/edit_window.ui:138
+msgid "Adjust"
+msgstr "Ayarla"
+
+#: src/widgets/edit_window.ui:142
+msgid "A_djust"
+msgstr "A_yarla"
+
+#: src/widgets/edit_window.ui:151
+msgid "Markup"
+msgstr "İşaretleme"
+
+#: src/widgets/edit_window.ui:155
+msgid "_Markup"
+msgstr "_İşaretleme"
+
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
 msgstr "Kopya _Kaydet…"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr "Değişiklikleri kaydet ve özgün resmi koru."
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "_Daha Küçük Kopya Kaydet…"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "_Kareyi Resim Olarak Kaydet"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
 msgstr "Özgünü _Değiştir"
-
-#: src/widgets/edit_window.ui:217
-msgid "Original image will be moved to the trash."
-msgstr "Özgün resim çöpe taşınacak."
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -876,7 +1759,993 @@ msgstr "Hata İletisini Kopyala"
 msgid "Report _Issue"
 msgstr "_Hata Bildir"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "Ocak"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "Şubat"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "Mart"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "Nisan"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "Mayıs"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "Haziran"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "Temmuz"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "Ağustos"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "Eylül"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "Ekim"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "Kasım"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "Aralık"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} fotoğraf"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} video"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "Harita"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "Yerler"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "Filmler"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "Diziler"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "Kişiler"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "Sonuç Yok"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "Başka bir sözcük, yer, tarih veya ad deneyin"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "Henüz Gözde Yok"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "Burada bulmak için bir fotoğrafı veya videoyu kalple işaretleyin"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "Son Silinenler Boş"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr "Sildiğiniz fotoğraf ve videolar çöp boşaltılana dek burada kalır"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "Video Yok"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "Kitaplık klasörlerinizdeki videolar burada görünür"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "Ekran Görüntüsü Yok"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "Aldığınız ekran görüntüleri burada görünür"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "Bu Güne Ait Bir Şey Yok"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "Önceki yıllarda bu gün çekilen fotoğraflar burada görünür"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "Yinelenen Yok"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "Kitaplığınızda hiçbir fotoğraf iki kez yok"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "Çizgi Roman Yok"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr ""
+"Kitaplık klasörlerinizdeki çizgi romanlar burada görünür: CBZ, CBR, CB7 ve "
+"CBT dosyaları"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "Kitap Yok"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"Kitaplık klasörlerinizdeki EPUB dosyaları ve Books adlı klasördeki PDF "
+"dosyaları burada görünür"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "Sesli Kitap Yok"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr ""
+"M4B dosyaları ve Audiobooks adlı klasördeki ses dosyası klasörleri burada "
+"görünür"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "Fotoğraf Yok"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "Sunucu bu kişinin fotoğrafını bulamadı veya yanıt vermedi"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "Gizlenen Yok"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "Gizlediğiniz fotoğraflar yalnızca burada görünür"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "Burada Bir Şey Yok"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "Bu sayfanın fotoğraf ve videoları burada görünür"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "Kitaplık"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "Gözdeler"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "Son Eklenenler"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "Yinelenenler"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "Gizli"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "Son Silinenler"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "Tarihte Bugün"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "Panoramalar"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "360° Fotoğraflar"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "Hareketli"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "Hareketli Fotoğraflar"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "Videolar"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "Çizgi Romanlar"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "Sesli Kitaplar"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "Albümler"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "Tüm Albümler"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "Daha Çok"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "Parolayı Yinele"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "Yeni Parola"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "Parola Belirle"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "Gizlenen fotoğraf ve videolar yalnızca bu parolayla açılır."
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "Parola"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "Gizlenenler Kilitli"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "_Belirle"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "_Kilidi Aç"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "100 MB Üstü"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "10-100 MB"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "1-10 MB"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "1 MB Altı"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "_Yeni Albüm…"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "Yeni Albüm…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "Bu Albümden Kaldır"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "Albüm Adı"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "Yeni Albüm"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "_Oluştur"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "Akıllı Albümü _Kaldır"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "_Yeniden Adlandır…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "Albümü _Sil"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "Sabitlemek için kenar çubuğuna sürükleyin"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "{} albümüne ekleniyor…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "{} albümüne eklendi"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "{} oluşturuldu"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "Albümü Yeniden Adlandır"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "_Yeniden Adlandır"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "{} silinsin mi?"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "Albüm {} üzerinden silinir. Fotoğrafları orada kalır."
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "_Sil"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "Albüm Silinsin mi?"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "Albümün klasörü ve içindeki her şey çöpe gider."
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "Ana Menü"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "Yıllar"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "Aylar"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "Tüm Fotoğraflar"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "Daha Küçük Küçük Resimler"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "Daha Büyük Küçük Resimler"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "_Aç…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "Ye_ni Pencere"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "_Slayt Gösterisi"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "_Tercihler"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "_Klavye Kısayolları"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "Blick _Hakkında"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "Kenar Çubuğunu Göster"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "Önce En _Yeni"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "Önce En _Eski"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "_Ad (A–Z)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "_Boyut (Önce En Büyük)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "_Tür"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "_Fotoğrafların Tamamını Göster"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "Sırala"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "Ara"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "Albüm Olarak _Kaydet"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "Ad, tarih, yer ve metin ara"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "Seç"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "_İçe Aktar"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "Fazla Kopyaları Seç"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "Her birinin en iyi kopyasını tutar, kalanları seçer"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "Tümünü seç"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "Fotoğraf Ekle"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "Kitaplık klasörlerinizdeki fotoğraf ve videolar burada görünür"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "Henüz Kişi Yok"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr ""
+"Immich veya PhotoPrism’de kişileri adlandırın, fotoğraflarıyla burada "
+"görünsünler"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "Konumlu Fotoğraf Yok"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "Konum açıkken çekilen fotoğraflar burada görünür"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "Albüm Boş"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr ""
+"Bilgisayarınızdan fotoğraf ve video ekleyin veya kitaplıkta seçip Albüme "
+"Ekle’yi seçin"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "_Fotoğraf Ekle…"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "_Albüme Ekle"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "_Yükle"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "_Gözde"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "_Geri Yükle"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "_Kalıcı Olarak Sil"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "{} kitap okunmadı"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "%{} okundu"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "Tüm Kitaplar"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "Tüm Çizgi Romanlar"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "Tamamlandı"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "{} kaldı"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "Yeniden Oku"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "Başla"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "Sırada Okunacaklar"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "Tümünü _Okundu İşaretle"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "Tümünü Oku_nmadı İşaretle"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "{} Kitap"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "İndiriliyor…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} dk"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} sa {} dk"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · {}. Sezon"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "Bunları çöpe taşımak {} yer açar"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "Öge Seç"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "{} Seçili"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "Bulut fotoğrafları kendi sunucularında değiştirilir ve silinir"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "İndirilemedi: {}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "Sunucudan da Silinsin mi?"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "Sunucudan Silinsin mi?"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] ""
+"{} fotoğraf sunucunun kendi çöpüne gider, bir süre oradan geri yüklenebilir."
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "Yalnızca _Buradan"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "Buradan ve _Sunucudan"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "{} öge geri yüklendi"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "{} Öge Kalıcı Olarak Silinsin mi?"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "Geri yüklenemezler."
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr ""
+"RAW fotoğraflar olduğu gibi kalır; döndürülmüş bir kopya kaydetmek için "
+"birini açın"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "Yalnızca bu bilgisayardaki fotoğraflar ayarlanabilir"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "{} Fotoğraf Ayarlansın mı?"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "Fotoğraflar değiştirilir, öncekiler çöpe gider."
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "_Ayarla"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "Ad, 1’den numaralanır"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "{} Ögeyi Yeniden Adlandır"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "Bunlar zaten sunucuda"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "{} dosya {} hesabına yükleniyor…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "Özgün Boyut"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "Büyük (2560 piksel)"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "Orta (1280 piksel)"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "Küçük (640 piksel)"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "{} Fotoğrafı Dışa Aktar"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "Kopyalar seçtiğiniz bir klasöre kaydedilir."
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "Klasör _Seç…"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "Bu aygıttaki her şey zaten içe aktarılmış"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "İçe aktardıktan sonra aygıttan sil"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "{} Yeni Öge İçe Aktarılsın mı?"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "Kitaplığınızda yeni bir klasöre kopyalanırlar."
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "{}. Sezon"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "{} bölüm"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "{} sezon"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "S{} B{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "Sürdür {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "{} Oynat"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "Baştan Başla"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "{} Bölüm"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "{}. Bölüm"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "İzlendi · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "{} dk kaldı"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "İzlendi"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "Daralt"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "Daha Çok Göster"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "Okuma"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "Eşzamanlananlar"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "Aygıtlar"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "Sabitlemeyi _Kaldır"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "Yeni Akıllı Albüm"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "“{}” için bulunan tüm fotoğraf ve videoları, yenilerini de gösterir."
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "Önceki Fotoğraf"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "Sonraki Fotoğraf"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "Kapat"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "Burada gösterilecek fotoğraf yok"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "Slayt gösterisi oynatılıyor"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "Hareketli Fotoğrafı Oynat"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "Etrafa Bak"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "Fotoğraf İndirilemedi"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -885,26 +2754,28 @@ msgstr ""
 "Kullanılabilir resim yükleyici yok. “{}” sürümüyle uyumlu “glycin-loaders” "
 "paketi kurulu olmayabilir."
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "“{} ({})” resim biçimi biliniyor ancak kurulu değil."
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "Bilinmeyen resim biçimi “{} ({}).”"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "Bu resmi yüklemek için yeterli boş bellek yok."
 
-#: src/widgets/image_page.rs:280
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
 #, rust-format
 msgid "Failed to load image file: {}"
 msgstr "Resim dosyası yüklenemedi: {}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr "Resim dosyası bozuk ya da desteklenmeyen ögeler içeriyor."
 
@@ -918,17 +2789,13 @@ msgstr "Birlikte _Aç…"
 msgid "_Print…"
 msgstr "_Yazdır…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "Döndür"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "_Arka Plan Olarak Ayarla…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-msgid "_Delete"
-msgstr "_Sil"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -946,156 +2813,701 @@ msgstr "Daha Çok _Bilgi"
 msgid "_Reload"
 msgstr "_Yeniden Yükle"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "Sola Döndür"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "Sağa Döndür"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "Arka plan olarak ayarla."
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "Arka plan ayarlanamadı."
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "Önceki Resim"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "Sonraki Resim"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "Uzaklaştır"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "Yakınlaştır"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
 msgstr "Yakınlığı Değiştir"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
 msgstr "Belirli Düzeye Yaklaş"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
 msgstr "Özel Yakınlaştırma Düzeyi"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
 msgstr "Belirli Düzeye Yaklaş"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "Desteklenen resim biçimleri"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "Tüm dosyalar"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "Resim Aç"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
 msgstr "_Güncellemeler"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "Kare panoya kopyalandı"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "Resim panoya kopyalandı"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "Resim çöpe taşındı"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "Resim çöpe taşınamadı"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "Bulut fotoğraflarını sunucularından sil"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "Resim Kalıcı Olarak Silinsin Mi?"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "“{}” resmi silindikten sonra kalıcı olarak yitirilecek."
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "Sil"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "Resim silinemedi"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "Ye_ni Pencere"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "_Şuraya Taşı…"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "_Aç…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "Şuraya _Kopyala…"
 
-#: src/widgets/image_window.ui:64
-msgid "_Make Default Image Viewer"
-msgstr "_Varsayılan Resim Görüntüleyici Yap"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "_Arşiv Oluştur…"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "_Yardım"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "_Hareketli Fotoğrafı Oynat"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "_Klavye Kısayolları"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "_Kareyi Kaydet"
 
-#: src/widgets/image_window.ui:82
-msgid "_About Blick"
-msgstr "Blick _Hakkında"
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "_Özgününe Geri Döndür"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "Tüm Resimler İçin Eylemler"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "Kenar Çubuğunu Aç/Kapa"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "Tam Ekranı Aç/Kapat"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "Ana Menü"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "Resim Özellikleri"
 
-#: src/widgets/image_window.ui:197
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
 msgstr "Resmi Düzenle"
 
-#: src/widgets/image_window.ui:204
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
 msgstr "Görüntüdeki metni seç"
 
-#: src/widgets/image_window.ui:292
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "Sonraki Bölüm"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "Gözde"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
 msgstr "Resimleri Görüntüle ve Düzenle"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "Resimleri sürükleyip buraya bırakın"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "Dosya _Aç…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "Resimleri Şuraya Taşı"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "Resimleri Şuraya Kopyala"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "Tüm resimler taşınamadı"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "Tüm resimler kopyalanamadı"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "Arşiv oluşturulamadı"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "Genel"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "Görünüm"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "Sistemi İzle"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "Açık"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "Koyu"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "Vurgu Rengi"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "Deniz Mavisi"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "Pembe"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "Mor"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "Kayrak"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "Öntanımlı Uygulama"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "Öntanımlı Fotoğraf Görüntüleyici ve Video Oynatıcı"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "Dosyalar’daki fotoğraf ve videoları Blick ile aç"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "Öntanımlı Yap"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "Öntanımlı"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "Güncellemeler"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "Güncellemeleri Anımsat"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "GitHub’da yeni sürüm çıktığında haber verir"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "Klavye Kısayolları"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "Klasörler"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr ""
+"Bu klasörlerdeki ve alt klasörlerindeki fotoğraf ve videolar kitaplıkta "
+"görünür"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "_Klasör Ekle…"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "_Ağ Klasörü Ekle…"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "Gösterilenler"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "Simgeleri ve Küçük Resimleri Atla"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "400 pikselden küçük görselleri dışarıda bırakır"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "Videoları Kitaplıkta Göster"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "Fotoğraflardaki Metinde Ara"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr ""
+"Fotoğrafları bilgisayar prize takılıyken bu bilgisayarda okur; hiçbir yere "
+"bir şey gönderilmez"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "Tüm PDF Dosyalarını Kitap Olarak Göster"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr "Yoksa yalnızca Books, Comics veya Calibre Library adlı klasördekiler"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "Gözdeleri Diğer Uygulamalarla Paylaş"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"Onları her fotoğrafın yanındaki XMP dosyasında beş yıldız olarak tutar; "
+"digiKam, darktable ve Immich bunu okur"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "Fotoğrafların Tamamını Göster"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "Her fotoğrafı kırpılmış kare yerine kendi biçiminde gösterir"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "Şuna Göre Sırala"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "Önce En Yeni"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "Önce En Eski"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "Ad"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "Tür"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "Gizlilik"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "İnternet"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "Poster ve Bölüm Adlarını İndir"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr ""
+"TVmaze, iTunes ve Wikipedia’ya yalnızca dizinin veya filmin adını gönderir"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "Çizgi Roman Açıklamalarını Ara"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr ""
+"Kendi açıklaması veya türü olmayan çizgi romanlar için AniList’e yalnızca "
+"başlığı gönderir"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "Depolama"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "Düzenlenen Fotoğrafların Özgünlerini Tut"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"Özgününe Geri Döndür’ün bir düzenlemeyi geri almasını sağlar. Özgünler bu "
+"bilgisayarda kalır, yani bulanıklaştırılan bir yüz onlarda durur"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr ""
+"Gerektiğinde yeniden oluşturulurlar, bu da bir sonraki sefer biraz zaman "
+"alır."
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "Küçük Resimler"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "Posterler ve Bölüm Adları"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "Fotoğraflarda Bulunan Metin"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "Düzenlenen Fotoğrafların Özgünleri"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "Düzenlenen fotoğraflar artık özgününe döndürülemez."
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "Sayılıyor…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "Temizle"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "Klasörü Kaldır"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "Eşzamanlama"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "Hesaplar"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr ""
+"Sunucularınızdaki ve hesaplarınızdaki fotoğraf, video, çizgi roman ve "
+"kitaplar kitaplıkta görünür"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "_Hesap Ekle…"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "Kopyaları Bu Bilgisayarda Tut"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr ""
+"Her fotoğrafı açıldığında indirmek yerine hepsini indirir, böylece tümü "
+"internetsiz açılır"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "İndirilenler"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "Yedekle"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr ""
+"Bu bilgisayardaki fotoğraf ve videolar hesaba kopyalanır, yenileri de "
+"geldikçe"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "Şuraya Yedekle"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "Durum"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "Ağ Klasörü Ekle"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "Bir sunucu veya başka bir bilgisayarca paylaşılan klasörün adresi."
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "_Ekle"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "Adres smb://, sftp:// veya nfs:// ile başlar"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "Yedeği Denetle"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "Sunucudan, kopyalanan her dosyayı sorar"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "Denetle"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "Yer Aç…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "Hesabı Kaldır"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "Hesap Ekle"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "Film, Çizgi Roman ve Kitaplar"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "Giri_ş Yap"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "E-posta"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "Parola veya API Anahtarı"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"API anahtarı için e-postayı boş bırakın. Tek oturum açmada Immich’te Hesap "
+"Ayarları altından bir tane oluşturun"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "Kullanıcı Adı"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "Uygulama Parolası"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr ""
+"Tarayıcıyla oturum açın veya Nextcloud’da Ayarlar, Güvenlik altından bir "
+"uygulama parolası oluşturun"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "Parola"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "Oturum açmayan bir sunucu için ikisini de boş bırakın"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente oturum açmanız için e-postayla bir kod gönderir. Ente’nin kendi "
+"sunucuları için adresi boş bırakın"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr ""
+"Fotoğraflarınızın bulunduğu klasörün adresi, https://nas.example/dav/photos "
+"gibi"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "Erişim Anahtarı"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "Gizli Anahtar"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"Kovanın adresi, https://s3.example/photos gibi. Garage, MinIO, Backblaze ve "
+"diğerleriyle çalışır"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr ""
+"Veya ikisini de boş bırakıp Quick Connect kullanın. Film ve diziler "
+"sunucudan oynatılır"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr ""
+"API anahtarı için e-postayı boş bırakın. Okumayı bıraktığınız yer sunucuda "
+"tutulur"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "API Anahtarı"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr ""
+"API anahtarı Kavita’da Ayarlar, Hesap altındadır. Okumayı bıraktığınız yer "
+"sunucuda tutulur"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr ""
+"Tarayıcınızda Dropbox’a giriş yapıp Blick’e izin verin, sonra Dropbox’ın "
+"gösterdiği kodu yapıştırın"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "Sunucu Adresi"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "Quick Connect Kullan"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "Tarayıcıyla Oturum Aç"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "Dropbox’ı _Aç"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "Blick’in bu kopyası Dropbox olmadan derlenmiş"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "Bu Sunucuya Güvenilsin mi?"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} kimsenin kefil olmadığı kendi sertifikasını kullanıyor. Bu parmak izini "
+"sunucunuzdakiyle karşılaştırın:"
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "_Güven"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1126,11 +3538,6 @@ msgstr "cm"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "inç"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "px"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1195,7 +3602,8 @@ msgstr "_Yatay"
 msgid "_Vertical"
 msgstr "_Dikey"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "Resim Boyutu"
 
@@ -1211,72 +3619,95 @@ msgstr "_Dolgu Boşluğu"
 msgid "H_eight"
 msgstr "_Yükseklik"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "Resim Biçimi"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "Çözünürlük"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "Biçim"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} fps"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "Bilinmeyen"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr ", saydam"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr ", gri tonlama"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr ", {}\\u{202F}bit"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
 msgstr " cm"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
 msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
+#: src/widgets/properties_view.rs:456
 msgid " m"
 msgstr " m"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
 msgstr " mm"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
 msgstr " pc"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
 msgstr " pt"
 
-#: src/widgets/properties_view.rs:386
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
 msgstr "{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:407
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 msgstr "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "Resim Koordinatları Kopyalandı"
 
@@ -1296,179 +3727,505 @@ msgstr "URI"
 msgid "Physical Size"
 msgstr "Fiziksel Boyut"
 
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr "Çözünürlük"
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "Resim Biçimi"
-
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "Süre"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "Kare Hızı"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "Video Kodlayıcı"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "Ses Kodlayıcı"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "Dosya Boyutu"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "Oluşturulma"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "Değiştirilme"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "Konum"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "Koordinatları Kopyala"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "Konumu Aç"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "Özgün Oluşturulma"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
 msgstr "Oluşturan"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
 msgstr "Telif Hakkı"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
 msgstr "Yorum"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "Açıklık"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "Pozlama"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ISO"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "Odak Uzaklığı"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "Üretici, Model"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
 msgstr "Lens"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
 msgstr "Yazılım"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
 msgstr "ICC Profili"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
 msgstr "CICP"
+
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "Zaman Çizelgesi"
 
 #: src/widgets/text_layer.rs:116
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr "Tümünü seç"
-
 #: src/widgets/text_layer.rs:844
 msgid "Text copied to clipboard"
 msgstr "Metin panoya kopyalandı"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "Kümeden Kaldır"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
 msgstr "Yenilikler"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
 msgstr "Güncellemeler denetleniyor…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr "Kapat"
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
 msgstr "Blick güncel"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
 msgstr "Sürüm {}"
 
-#: src/widgets/update_dialog.rs:207
+#: src/widgets/update_dialog.rs:227
 msgid "Could Not Check for Updates"
 msgstr "Güncellemeler denetlenemedi"
 
-#: src/widgets/update_dialog.rs:210
+#: src/widgets/update_dialog.rs:230
 msgid "Check your internet connection and try again."
 msgstr "İnternet bağlantınızı denetleyip yeniden deneyin."
 
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
 msgid "Try Again"
 msgstr "Yeniden Dene"
 
-#: src/widgets/update_dialog.rs:220
+#: src/widgets/update_dialog.rs:240
 #, rust-format
 msgid "Blick {} Is Available"
 msgstr "Blick {} kullanılabilir"
 
-#: src/widgets/update_dialog.rs:224
+#: src/widgets/update_dialog.rs:244
 #, rust-format
 msgid "You have version {}"
 msgstr "Sizdeki sürüm: {}"
 
-#: src/widgets/update_dialog.rs:227
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
 msgstr "Daha Sonra"
 
-#: src/widgets/update_dialog.rs:232
+#: src/widgets/update_dialog.rs:252
 msgid "Update"
 msgstr "Güncelle"
 
-#: src/widgets/update_dialog.rs:236
+#: src/widgets/update_dialog.rs:256
 msgid "Open Download Page"
 msgstr "İndirme Sayfasını Aç"
 
-#: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr "İndiriliyor…"
-
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
 msgstr "İndirme başarısız oldu."
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
 msgstr "Yeni sürümü kullanmak için Blick’i yeniden başlatın."
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
 msgstr "Blick’i Yeniden Başlat"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
 msgstr "Kurulumu açılan pencerede tamamlayın."
 
-#: src/widgets/window.rs:251
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "Sesi Kaldır"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr ""
+"Tek karelere yakınlaştırıldı. Uzaklaşmak için bırakın, ← ve → bir kare "
+"ilerletir."
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
+msgstr ""
+"Kesmek için uçları sürükleyin. Tek karelere yakınlaşmak için tutamacı basılı "
+"tutun veya yavaşça kaydırın."
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "Uzunluk {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "Video Kaydedilemedi"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "_Kapat"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "Yalnızca yerel klasörlerdeki videolar düzenlenebilir"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "Bu videonun uzunluğu bilinmiyor, bu yüzden kaydedilemez"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "Düzenlendi"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "Video Kaydediliyor"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr "Özgün dosya değiştirilemedi, düzenlenen video {} olarak tutuldu: {}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "Küçük"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "Orta"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "Özgün Nitelik"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}, yaklaşık {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "Daha Küçük Kopya Kaydet"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "Kopya yeniden kodlanır, özgün dosya olduğu gibi kalır."
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "_Kaydet…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "Daha Küçük"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "Daha Küçük Kopya Kaydediliyor"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "Kare alınamadı"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "Kare {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "Kare kaydedilemedi: {}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "10 Saniye Geri Git"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "10 Saniye İleri Git"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "Geçen/Kalan Süreyi Değiştir"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "Ses"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "Sesi Kapat/Aç"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "Sesi Ayarla"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "Yinele"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "Alt Yazıları Daha Erken Göster"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "Alt Yazıları Daha Geç Göster"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "Gecikme"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "O"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "B"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "Alt Yazılar"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "Biçem"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "Beyaz"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "Camgöbeği"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "Başka Renk"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "Metin Matlığı"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "Hiçbiri"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "Gölge"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "Kenar"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "Kutu"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "Opak"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "Arka Plan"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "Yükseklik"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "Yazı Tipi"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "Kalın"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "Biçemi Sıfırla"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "Kapalı"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "Alt Yazı Dosyası Ekle…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "Ses"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} sn"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "Alt yazılar okunamadı"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr "Bu videoyu oynatmak için “{}” desteği gerekiyor, ancak kurulu değil."
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr ""
+"Video oynatılamadı. Dosya hasarlı olabilir veya desteklenmeyen bir biçim "
+"kullanıyor olabilir."
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "Video oynatıyor"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · S{} B{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"Video oynatma kullanılamıyor. GStreamer “playbin3” ve “gtk4paintablesink” "
+"ögeleri gerekli."
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "Alt Yazı Aç"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "Parça {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "Kes"
+
+#: src/widgets/window.rs:391
 msgid "Show Details"
 msgstr "Ayrıntıları Göster"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "Özgününe geri döndürüldü"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "Özgününe geri döndürülemedi"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "Kare kaydedilemedi"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "{} kaydedildi"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "Bu fotoğrafta hareket yok"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "Hareketli Fotoğraf"

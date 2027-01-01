@@ -18,7 +18,8 @@ Architecture: amd64 arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}, glycin-loaders, bubblewrap,
  tesseract-ocr-eng, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good,
  gstreamer1.0-gtk4
-Recommends: gstreamer1.0-libav, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly,
+Recommends: libraw23t64, libpoppler-glib8t64,
+ gstreamer1.0-libav, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly,
  ffmpeg, tesseract-ocr-spa, tesseract-ocr-fra, tesseract-ocr-deu, tesseract-ocr-por,
  tesseract-ocr-rus, tesseract-ocr-pol, tesseract-ocr-tur
 Breaks: glance-viewer, glance (<< 1.2)

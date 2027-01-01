@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2026-08-18 20:08+0300\n"
 "Last-Translator: Jiri Grönroos <jiri.gronroos+l10n@iki.fi>\n"
 "Language-Team: Finnish <lokalisointi-lista@googlegroups.com>\n"
@@ -19,72 +19,441 @@ msgstr ""
 "X-Generator: Poedit 3.9\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
-#, fuzzy
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
-msgstr "Peru"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "Kuvakatselin"
+msgid "Image Viewer and Video Player"
+msgstr "Kuvakatselin ja videosoitin"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-msgid "View and edit images"
-msgstr "Katsele ja muokkaa kuvia"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "Katsele ja muokkaa kuvia ja videoita"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "Picture;Graphics;Loupe;kuva;grafiikka;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr "Kuva;Grafiikka;Loupe;Blick;Video;Elokuva;Valokuva;Kuvakatselin;Videosoitin;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "Näytä kuvan ominaisuuksien sivupalkki"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick on kuvakatselin ja videosoitin, jossa on sisäänrakennettu muokkaus. "
+"Selaa valokuvia ja videoita, katso niiden tiedot ja tee nopeita muokkauksia "
+"avaamatta erillistä muokkainta."
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
 msgid ""
 "Mark up images with a brush, highlighter, lines, arrows, shapes and text"
 msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
-msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+"Tee kuviin merkintöjä siveltimellä, korostuskynällä, viivoilla, nuolilla, "
+"muodoilla ja tekstillä"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
-msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgid "Adjust brightness, contrast, highlights, shadows and saturation"
 msgstr ""
+"Säädä kirkkautta, kontrastia, huippuvaloja, varjoja ja värikylläisyyttä"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgstr "Rajaa kuvasuhteeseen, kierrä, peilaa ja muuta kokoa"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
 msgstr ""
+"Kumoa ja tee uudelleen kaikki muokkaukset sekä tallenna kopio tai korvaa "
+"alkuperäinen"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
-msgid "Blick is based on Loupe, the GNOME image viewer."
+msgid "Play videos with subtitles, audio tracks and a frame preview"
 msgstr ""
+"Toista videoita tekstityksillä, ääniraidoilla ja ruutujen esikatselulla"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
-msgid "Marking up an image"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
-msgid "Adjusting colours"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
-msgid "Cropping"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr ""
+"Leikkaa videot ruudun tarkkuudella, poista ääni, kierrä, peilaa ja tallenna "
+"pienempiä kopioita"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
+msgid "Blick is based on Loupe, the GNOME image viewer."
+msgstr "Blick perustuu Loupeen, Gnomen kuvakatselimeen."
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
+msgid "Marking up an image"
+msgstr "Merkintöjen tekeminen kuvaan"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
+msgid "Adjusting colours"
+msgstr "Värien säätäminen"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
+msgid "Cropping"
+msgstr "Rajaaminen"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
+msgid ""
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
@@ -121,258 +490,390 @@ msgstr "Aseta taustakuvaksi"
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Asetukset"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "Uusi ikkuna"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "Avaa ohje"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "Näytä pikanäppäimet"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "Sulje ikkuna"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "Lopeta"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "Kuvien välillä liikkuminen"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "Seuraava kuva"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "Edellinen kuva"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "Ensimmäinen kuva"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "Viimeinen kuva"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "Kierrä kuvaa"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "Kierrä myötäpäivään"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "Kierrä vastapäivään"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "Suurenna kuvaa"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "Lähennä"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "Loitonna"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "Paras sovitus"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "Alkuperäinen skaalaus"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "200 %:in skaalaus"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "Panoroi näkymää"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "Panoroi vasemmalle"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "Panoroi oikealle"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "Panoroi ylös"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "Panoroi alas"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "Näkymä"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "Koko näyttö päälle/pois"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "Aloita diaesitys kirjastossa"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "Poistu koko näytön tilasta"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "Näytä/piilota kuvan ominaisuudet"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "Näytä päävalikko"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
 msgstr "Muokkaaminen"
 
-#: data/resources/shortcuts-dialog.ui:229
+#: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
 msgid "Open Editing View"
 msgstr "Avaa muokkausnäkymä"
 
-#: data/resources/shortcuts-dialog.ui:235
-#, fuzzy
+#: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
 msgid "Crop"
-msgstr "Rajaustyökalu"
+msgstr "Rajaus"
 
-#: data/resources/shortcuts-dialog.ui:241
+#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:448
 msgctxt "shortcut window"
 msgid "Replace Original"
 msgstr "Korvaa alkuperäinen"
 
-#: data/resources/shortcuts-dialog.ui:247
+#: data/resources/shortcuts-dialog.ui:259
 msgctxt "shortcut window"
 msgid "Save As"
 msgstr "Tallenna nimellä"
 
-#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "Peru"
 
-#: data/resources/shortcuts-dialog.ui:271
+#: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
 msgid "Mirror Horizontally"
 msgstr "Peilaa vaakasuunnassa"
 
-#: data/resources/shortcuts-dialog.ui:277
+#: data/resources/shortcuts-dialog.ui:289
 msgctxt "shortcut window"
 msgid "Mirror Vertically"
 msgstr "Peilaa pystysuunnassa"
 
-#: data/resources/shortcuts-dialog.ui:283
+#: data/resources/shortcuts-dialog.ui:295
 msgctxt "shortcut window"
 msgid "Apply Crop"
 msgstr "Toteuta rajaus"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:294
-msgctxt "shortcut window"
-msgid "Select, Move and Resize Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:300
-msgctxt "shortcut window"
-msgid "Brush"
-msgstr ""
+msgstr "Merkkaus"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
-msgid "Line"
-msgstr ""
+msgid "Select, Move and Resize Markup"
+msgstr "Valitse, siirrä ja muuta merkintöjen kokoa"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
-msgid "Arrow"
-msgstr ""
+msgid "Brush"
+msgstr "Sivellin"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
-msgid "Rectangle"
-msgstr ""
+msgid "Line"
+msgstr "Viiva"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
-msgid "Ellipse"
-msgstr ""
+msgid "Arrow"
+msgstr "Nuoli"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
-msgid "Text"
-msgstr ""
+msgid "Rectangle"
+msgstr "Suorakulmio"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
+msgid "Ellipse"
+msgstr "Ellipsi"
+
+#: data/resources/shortcuts-dialog.ui:342
+msgctxt "shortcut window"
+msgid "Text"
+msgstr "Teksti"
+
+#: data/resources/shortcuts-dialog.ui:348
+msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "Pyyhekumi"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "Videot"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "Toista tai keskeytä"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "Siirry 10 sekuntia taaksepäin"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "Siirry 10 sekuntia eteenpäin"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "Edellinen ruutu"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "Seuraava ruutu"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "Edellinen tai seuraava luku"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "Vaimenna"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "Koko näyttö"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "Edellinen tai seuraava tiedosto"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "Kopioi ruutu"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "Videomuokkain"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "Siirrä valittua kahvaa yhden ruudun verran"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "Kumoa"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "Tee uudelleen"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "Tallenna kopio"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
 msgid "translator-credits"
 msgstr "Jiri Grönroos"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick on nyt oletuskuvakatselin"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
-msgstr ""
+msgstr "Blickiä ei voitu asettaa oletuskuvakatselimeksi"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick on nyt oletusvideosoitin"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "Blickiä ei voitu asettaa oletusvideosoittimeksi"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "_Myöhemmin"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "_Päivitä"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} on saatavilla"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "Valokuvat ja videot"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "Kaikki tiedostot"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "Avaa uudessa ikkunassa"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "Muita kansion tiedostoja ei voitu listata."
+
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "Kuvakaappaukset"
 
 #. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
@@ -399,7 +900,8 @@ msgid "N"
 msgstr "N"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "S"
 
@@ -413,44 +915,44 @@ msgstr "E"
 msgid "W"
 msgstr "W"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
 msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
 msgstr "Display P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
 msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
 msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
 msgstr "Määrittämätön"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
 #, rust-format
 msgid "Unknown ({})"
 msgstr "Tuntematon ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
 msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
 msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
 msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
 msgstr "Gamma 2.4"
 
@@ -459,13 +961,209 @@ msgstr "Gamma 2.4"
 #. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "Kuvan palauttaminen roskakorista epäonnistui"
+
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "Takaisin"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "Luvut"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "Kohta"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "Edellinen luku"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "10 sekuntia taaksepäin"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "10 sekuntia eteenpäin"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "Seuraava luku"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "Nopeus"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "Uniajastin pois"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "Pysäytys {} minuutin kuluttua"
+msgstr[1] "Pysäytys {} minuutin kuluttua"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "Uniajastin"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "Äänikirjojen toistaminen vaatii GStreamerin base-liitännäiset"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "Keskeytä"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "Toista"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "Toistetaan äänikirjaa"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "Sisältö"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "Pienempi teksti"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "Suurempi teksti"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "Kirjan _fontti"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "_Kaksi sivua"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "Teksti"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "Kirjaa ei voitu avata"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "Loppuun"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "Seuraava: {}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "Jatka"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "Siirry sivulle"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "Sivu"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "_Siirry"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "Lukijan asetukset"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "Näytä kirjat"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "Kaksi sivua"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "Kirjat"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "Tätä sivua ei voitu lukea"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "Osaa sarjakuvasta ei voitu lukea"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "Sivut {} / {}"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "Sivu {} / {}"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "Lukusuunta"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "Vasemmalta oikealle"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "Oikealta vasemmalle"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "Sivun asettelu"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "Yksi sivu"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "Jatkuva vieritys"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "Koko"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "Sovita sivu"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "Sovita leveyteen"
 
 #: src/widgets/drag_overlay.ui:15
 msgid "Drop Image to View"
@@ -474,95 +1172,161 @@ msgstr "Pudota kuva katsellaksesi sitä"
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "Kirkkaus"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "Kontrasti"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "Huippuvalot"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "Varjot"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "Värikylläisyys"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "Kopioi tai liitä säädöt"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "_Kopioi säädöt"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "_Liitä säädöt"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
-msgstr ""
+msgstr "Heksaväri"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "Poimi väri kuvasta"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "Suorista"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "Pysty"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "Vaaka"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "Suoristus, {} astetta"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "Pystyperspektiivi, {}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "Vaakaperspektiivi, {}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
 msgstr "Vapaa"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
 msgstr "Alkuperäinen"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
 msgstr "Neliö"
 
-#: src/widgets/edit/crop.rs:842
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
 msgstr "Kuvan muokkaaminen epäonnistui"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr "Kuvasuhde"
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "Pystyperspektiivi"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "Vaakaperspektiivi"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
 msgstr "5:4"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
 msgstr "4:3"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
 msgstr "3:2"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
 msgstr "16:9"
 
-#: src/widgets/edit/crop.ui:188
-#, fuzzy
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
-msgstr "Vaakasuunta"
+msgstr "Vaaka"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
-msgstr ""
+msgstr "Pysty"
 
-#: src/widgets/edit/crop.ui:217
-msgid "Rotate Counter Clockwise"
-msgstr "Kierrä vastapäivään"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "Kuvasuhde"
 
-#: src/widgets/edit/crop.ui:224
-msgid "Rotate Clockwise"
-msgstr "Kierrä myötäpäivään"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "Suoristus ja perspektiivi"
 
-#: src/widgets/edit/crop.ui:231
-msgid "Mirror Horizontally"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "Kierrä vasemmalle"
+
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "Kierrä oikealle"
+
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
 msgstr "Peilaa vaakasuunnassa"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr ""
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "Muuta kokoa…"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr "_Nollaa"
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "Nollaa"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
 msgstr "Kumoa muutokset tässä näkymässä"
 
@@ -570,188 +1334,324 @@ msgstr "Kumoa muutokset tässä näkymässä"
 msgid "Crop Selection"
 msgstr "Rajaa valinta"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
-msgstr ""
+msgstr "Sininen"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
-msgstr ""
+msgstr "Keltainen"
 
-#: src/widgets/edit/markup.ui:99
-#, fuzzy
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
-msgstr "_Lataa uudelleen"
+msgstr "Punainen"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
-msgstr ""
+msgstr "Oranssi"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
-msgstr ""
+msgstr "Vihreä"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr ""
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "Mukautettu"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
-msgstr ""
+msgstr "Antiikva"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
-msgstr ""
+msgstr "Tasalevyinen"
 
-#: src/widgets/edit/markup.ui:389
-#, fuzzy
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
-msgstr "Muokkaaminen"
+msgstr "Käsiala"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "Groteski"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "px"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "sum."
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "koko"
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "leveys"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "Tekstin tyyli"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "Tekstin tyyli: {}, {}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "Pyyhekumin koko"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "Pyyhekumin koko: {}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "Viivan leveys"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "Viivan leveys: {}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "Tekstin koko"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "{} pikseli"
+msgstr[1] "{} pikseliä"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "Väri: {}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "Ääriviiva"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "Täyttö"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "Pikselöi"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "Tekstin tausta"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "Valitse väri"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "Siirrä, muuta kokoa ja kierrä"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
-msgstr ""
+msgstr "Pensseli"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
-msgstr ""
+msgstr "Korostuskynä"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
-msgstr ""
+msgstr "Viiva"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
-msgstr ""
+msgstr "Nuoli"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
-msgstr ""
+msgstr "Suorakulmio"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
-msgstr ""
+msgstr "Ympyrä"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr ""
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "Sumenna"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
-msgstr ""
+msgstr "Pyyhekumi"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "Väri"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
 msgid "Resize Image"
-msgstr "Kierrä kuvaa"
+msgstr "Muuta kuvan kokoa"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
 msgstr "_Peru"
 
 #: src/widgets/edit/resize_dialog.ui:22
-#, fuzzy
 msgid "_Resize"
-msgstr "_Nollaa"
+msgstr "_Muuta kokoa"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "_Leveys"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
 msgid "_Height"
 msgstr "_Korkeus"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "Koko prosentteina"
+
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "Tallennetaan kuva"
 
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
 msgstr[0] " (Muokattu)"
 msgstr[1] " (Muokattu {})"
 
-#: src/widgets/edit_window.rs:453
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "Kuva kopioitu."
+
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "Kuvaa ei voitu kopioida."
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "Kuvalla ei ole tiedostoa, jonka voisi korvata."
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "Vain paikalliset tiedostot voidaan korvata."
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "Kuvatiedostoa ei löytynyt: {}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "Muokatun kuvan kirjoittaminen epäonnistui kohteelle {}: {}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "Muokatun kuvan kirjoittaminen epäonnistui."
+
+#: src/widgets/edit_window.rs:967
 msgid "Moving Original to Trash"
 msgstr "Siirretään alkuperäinen roskakoriin"
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
-msgid "Failed to save image."
-msgstr "Kuvan tallentaminen epäonnistui."
-
-#: src/widgets/edit_window.rs:476
+#: src/widgets/edit_window.rs:998
 msgid "Finalizing Save Operation"
 msgstr "Viimeistellään tallennusta"
 
-#: src/widgets/edit_window.rs:531
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"Kohteen {} korvaaminen epäonnistui: {}\n"
+"\n"
+"Alkuperäinen on roskakorissa. Muokattu kuva säilytettiin nimellä {} samassa "
+"kansiossa."
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "Kohteen {} korvaaminen epäonnistui: {}"
+
+#: src/widgets/edit_window.rs:1038
+msgid "Failed to save image."
+msgstr "Kuvan tallentaminen epäonnistui."
+
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
 msgstr "Muokataan kuvaa"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
 msgstr "Kuvan muokkaaminen epäonnistui."
 
-#: src/widgets/edit_window.rs:610
-msgid "Saving Image"
-msgstr "Tallennetaan kuva"
-
-#: src/widgets/edit_window.rs:622
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
 msgstr "Kuvan tallentaminen epäonnistui"
 
-#: src/widgets/edit_window.rs:991
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "_Leikkaa"
+
+#: src/widgets/edit_window.rs:1770
 msgid "Save Changes?"
 msgstr "Tallennetaanko muutokset?"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr ""
+"Videossa on tallentamattomia muutoksia. Jos suljet tallentamatta, muutokset "
+"menetetään pysyvästi."
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
@@ -759,76 +1659,69 @@ msgstr ""
 "Kaikkia muokkauksia kuvaan ei ole tallennettu. Kuvan sulkeminen "
 "tallentamatta kadottaa kyseiset muutokset."
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "Peru"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "_Hylkää"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr "Hylkää"
-
-#: src/widgets/edit_window.rs:999
-msgid "Save"
-msgstr "Tallenna"
-
-#: src/widgets/edit_window.ui:33
-msgid "Hold to Show Original"
-msgstr ""
-
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
-msgid "Undo"
-msgstr "Kumoa"
-
-#: src/widgets/edit_window.ui:46
-msgid "Redo"
-msgstr ""
-
-#: src/widgets/edit_window.ui:120
-#, fuzzy
-msgid "Crop"
-msgstr "Rajaustyökalu"
-
-#: src/widgets/edit_window.ui:124
-msgid "Cr_op"
-msgstr ""
-
-#: src/widgets/edit_window.ui:133
-msgid "Adjust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:137
-msgid "A_djust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:146
-msgid "Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:150
-msgid "_Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:160
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
 msgid "_Save"
 msgstr "_Tallenna"
 
-#: src/widgets/edit_window.ui:181
-#, fuzzy
+#: src/widgets/edit_window.ui:38
+msgid "Hold to Show Original"
+msgstr "Näytä alkuperäinen pitämällä pohjassa"
+
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
+msgid "Undo"
+msgstr "Kumoa"
+
+#: src/widgets/edit_window.ui:51
+msgid "Redo"
+msgstr "Tee uudelleen"
+
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "Valmistellaan kuvan tallennusta"
+
+#: src/widgets/edit_window.ui:125
+msgid "Crop"
+msgstr "Rajaus"
+
+#: src/widgets/edit_window.ui:129
+msgid "Cr_op"
+msgstr "_Rajaus"
+
+#: src/widgets/edit_window.ui:138
+msgid "Adjust"
+msgstr "Säätö"
+
+#: src/widgets/edit_window.ui:142
+msgid "A_djust"
+msgstr "_Säätö"
+
+#: src/widgets/edit_window.ui:151
+msgid "Markup"
+msgstr "Merkkaus"
+
+#: src/widgets/edit_window.ui:155
+msgid "_Markup"
+msgstr "_Merkkaus"
+
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
-msgstr "_Tallenna nimellä…"
+msgstr "Ta_llenna kopio…"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr ""
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "Tallenna _pienempi kopio…"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "Tallenna _ruutu kuvana"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
 msgstr "_Korvaa alkuperäinen"
-
-#: src/widgets/edit_window.ui:217
-#, fuzzy
-msgid "Original image will be moved to the trash."
-msgstr "Alkuperäinen kuva siirretään roskakoriin"
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -864,7 +1757,1010 @@ msgstr "Kopioi virheviesti"
 msgid "Report _Issue"
 msgstr "_Ilmoita ongelmasta"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "Tammikuu"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "Helmikuu"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "Maaliskuu"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "Huhtikuu"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "Toukokuu"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "Kesäkuu"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "Heinäkuu"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "Elokuu"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "Syyskuu"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "Lokakuu"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "Marraskuu"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "Joulukuu"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} valokuva"
+msgstr[1] "{} valokuvaa"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} video"
+msgstr[1] "{} videota"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "Kartta"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "Sijainnit"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "Elokuvat"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "TV-sarjat"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "Henkilöt"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "Ei tuloksia"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "Kokeile toista sanaa, paikkaa, päivämäärää tai nimeä"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "Ei vielä suosikkeja"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "Merkitse valokuva tai video sydämellä, niin löydät sen täältä"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "Äskettäin poistetut on tyhjä"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr ""
+"Poistamasi valokuvat ja videot pysyvät täällä, kunnes roskakori tyhjennetään"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "Ei videoita"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "Kirjastokansioidesi videot näkyvät täällä"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "Ei kuvakaappauksia"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "Ottamasi kuvakaappaukset näkyvät täällä"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "Ei mitään tältä päivältä"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "Aiempina vuosina tänä päivänä otetut kuvat näkyvät täällä"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "Ei kaksoiskappaleita"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "Mikään valokuva ei ole kirjastossa kahdesti"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "Ei sarjakuvia"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr ""
+"Kirjastokansioidesi sarjakuvat näkyvät täällä: CBZ-, CBR-, CB7- ja CBT-"
+"tiedostot"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "Ei kirjoja"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"Kirjastokansioidesi EPUB-tiedostot näkyvät täällä, samoin PDF-tiedostot "
+"kansiossa, jonka nimi on Books"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "Ei äänikirjoja"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr ""
+"M4B-tiedostot näkyvät täällä, samoin äänitiedostokansiot kansiossa, jonka "
+"nimi on Audiobooks"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "Ei valokuvia"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "Palvelin ei löytänyt kuvia tästä henkilöstä tai ei vastannut"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "Ei piilotettuja"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "Piilottamasi valokuvat näkyvät vain täällä"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "Täällä ei ole mitään"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "Tämän sivun valokuvat ja videot näkyvät täällä"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "Kirjasto"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "Suosikit"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "Äskettäin lisätyt"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "Kaksoiskappaleet"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "Piilotettu"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "Äskettäin poistetut"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "Tänä päivänä"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "Panoraamat"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "360°-kuvat"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "Animoidut"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "Liikekuvat"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "Videot"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "Sarjakuvat"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "Äänikirjat"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "Albumit"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "Kaikki albumit"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "Enemmän"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "Toista pääsykoodi"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "Uusi pääsykoodi"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "Aseta pääsykoodi"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "Piilotetut valokuvat ja videot avautuvat vain tällä pääsykoodilla."
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "Pääsykoodi"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "Piilotetut on lukittu"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "_Aseta"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "_Avaa lukitus"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "Yli 100 Mt"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "10–100 Mt"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "1–10 Mt"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "Alle 1 Mt"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "_Uusi albumi…"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "Uusi albumi…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "Poista tästä albumista"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "Albumin nimi"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "Uusi albumi"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "_Luo"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "_Poista älyalbumi"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "_Nimeä uudelleen…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "P_oista albumi"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "Kiinnitä vetämällä sivupaneeliin"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "Lisätään albumiin {}…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "Lisätty albumiin {}"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "Luotiin {}"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "Nimeä albumi uudelleen"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "_Nimeä uudelleen"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "Poistetaanko {}?"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "Albumi poistetaan palvelusta {}. Sen kuvat säilyvät siellä."
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "_Poista"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "Poistetaanko albumi?"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "Albumin kansio ja kaikki sen sisältö siirretään roskakoriin."
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "Päävalikko"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "Vuodet"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "Kuukaudet"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "Kaikki kuvat"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "Pienemmät pienoiskuvat"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "Suuremmat pienoiskuvat"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "_Avaa…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "_Uusi ikkuna"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "_Diaesitys"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "_Asetukset"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "_Pikanäppäimet"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "_Tietoja: Blick"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "Näytä sivupaneeli"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "_Uusimmat ensin"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "_Vanhimmat ensin"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "_Nimi (A–Ö)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "_Koko (suurin ensin)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "_Tyyppi"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "Näytä _kokonaiset kuvat"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "Järjestä"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "Etsi"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "_Tallenna albumina"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "Etsi nimiä, päivämääriä, paikkoja ja tekstiä"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "Valitse"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "_Tuo"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "Valitse ylimääräiset kopiot"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "Säilyttää kustakin parhaan kopion ja valitsee loput"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "Valitse kaikki"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "Lisää kuvia"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "Kirjastokansioidesi valokuvat ja videot näkyvät täällä"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "Ei vielä henkilöitä"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr ""
+"Nimeä henkilöt Immichissä tai PhotoPrismissa, niin he näkyvät täällä kuvineen"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "Ei sijaintitiedollisia kuvia"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "Sijainti käytössä otetut kuvat näkyvät täällä"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "Albumi on tyhjä"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr ""
+"Lisää valokuvia ja videoita tietokoneelta tai valitse ne kirjastossa ja "
+"valitse Lisää albumiin"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "_Lisää kuvia…"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "_Lisää albumiin"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "_Lähetä"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "_Suosikki"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "Pa_lauta"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "Poista _pysyvästi"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "{} lukematon kirja"
+msgstr[1] "{} lukematonta kirjaa"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "{} % luettu"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "Kaikki kirjat"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "Kaikki sarjakuvat"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "Luetut"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "{} jäljellä"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "Lue uudelleen"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "Aloita"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "Lue seuraavaksi"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "Merkitse kaikki _luetuiksi"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "Merkitse kaikki l_ukemattomiksi"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "{} kirja"
+msgstr[1] "{} kirjaa"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "Ladataan…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} min"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} t {} min"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · Kausi {}"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "Näiden siirtäminen roskakoriin vapauttaa {}"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "Valitse kohteita"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "{} valittu"
+msgstr[1] "{} valittua"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "Pilvikuvia muutetaan ja poistetaan niiden palvelimella"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "Lataaminen epäonnistui: {}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "Poistetaanko myös palvelimelta?"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "Poistetaanko palvelimelta?"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] ""
+"{} kuva siirtyy palvelimen omaan roskakoriin, josta sen voi palauttaa jonkin "
+"aikaa."
+msgstr[1] ""
+"{} kuvaa siirtyy palvelimen omaan roskakoriin, josta ne voi palauttaa jonkin "
+"aikaa."
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "Vain _täältä"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "Täältä ja _palvelimelta"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "Palautettiin {} kohde"
+msgstr[1] "Palautettiin {} kohdetta"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "Poistetaanko {} kohde pysyvästi?"
+msgstr[1] "Poistetaanko {} kohdetta pysyvästi?"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "Niitä ei voi palauttaa."
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr "RAW-kuvat pysyvät ennallaan; avaa kuva tallentaaksesi käännetyn kopion"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "Vain tällä tietokoneella olevia kuvia voi säätää"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "Säädetäänkö {} kuva?"
+msgstr[1] "Säädetäänkö {} kuvaa?"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "Kuvat korvataan, ja aiemmat versiot siirretään roskakoriin."
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "_Säädä"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "Nimi, numeroidaan 1:stä"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "Nimeä {} kohde uudelleen"
+msgstr[1] "Nimeä {} kohdetta uudelleen"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "Nämä ovat jo palvelimella"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "Lähetetään {} tiedosto tilille {}…"
+msgstr[1] "Lähetetään {} tiedostoa tilille {}…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "Alkuperäinen koko"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "Suuri (2560 pikseliä)"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "Keskikokoinen (1280 pikseliä)"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "Pieni (640 pikseliä)"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "Vie {} kuva"
+msgstr[1] "Vie {} kuvaa"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "Kopiot tallennetaan valitsemaasi kansioon."
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "_Valitse kansio…"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "Kaikki tämän laitteen sisältö on jo tuotu"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "Poista laitteelta tuonnin jälkeen"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "Tuodaanko {} uusi kohde?"
+msgstr[1] "Tuodaanko {} uutta kohdetta?"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "Ne kopioidaan uuteen kansioon kirjastossasi."
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "Kausi {}"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "{} jakso"
+msgstr[1] "{} jaksoa"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "{} kausi"
+msgstr[1] "{} kautta"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "K{} J{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "Jatka {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "Toista {}"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "Alusta"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "{} jakso"
+msgstr[1] "{} jaksoa"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "Jakso {}"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "Katsottu · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "{} min jäljellä"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "Katsottu"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "Supista"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "Näytä lisää"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "Valokuvat"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "Lukeminen"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "Synkronoitu"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "Laitteet"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "_Irrota"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "Uusi älyalbumi"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "Näyttää kaikki haulla ”{}” löytyvät valokuvat ja videot, myös uudet."
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "Edellinen kuva"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "Seuraava kuva"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "Sulje"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "Täällä ei ole näytettäviä kuvia"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "Diaesitys käynnissä"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "Toista liikekuva"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "Katsele ympärille"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "Kuvaa ei voitu ladata"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -873,26 +2769,28 @@ msgstr ""
 "Kuvalataimia ei ole käytettävissä. Kenties “glycin-loaders”-paketti "
 "yhteensopivuusversiolla “{}” ei ole asennettu."
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "Kuvamuoto “{} ({})” on tunnettu, mutta ei asennettu."
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "Tuntematon kuvamuoto “{} ({}).”"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "Vapaata muistia ei ole riittävästi tämän kuvan lataamiseksi."
 
-#: src/widgets/image_page.rs:280
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
 #, rust-format
 msgid "Failed to load image file: {}"
 msgstr "Kuvatiedoston tietojen lukeminen epäonnistui: {}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr "Joko kuva on rikkoutunut tai se sisältää elementtejä, joita ei tueta."
 
@@ -906,17 +2804,13 @@ msgstr "_Avaa sovelluksella…"
 msgid "_Print…"
 msgstr "_Tulosta…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "Kierrä"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "_Aseta taustakuvaksi…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-msgid "_Delete"
-msgstr "_Poista"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -934,159 +2828,701 @@ msgstr "_Lisätietoja"
 msgid "_Reload"
 msgstr "_Lataa uudelleen"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "Kierrä vasemmalle"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "Kierrä oikealle"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "Aseta taustakuvaksi."
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "Taustakuvaa ei voitu asettaa."
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "Edellinen kuva"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "Seuraava kuva"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "Loitonna"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "Lähennä"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
 msgstr "Suurennus päällä/pois"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
 msgstr "Suurenna tiettyyn tasoon"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
 msgstr "Mukautettu suurennustaso"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
 msgstr "Suurenna määrättyyn tasoon"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "Tuetut kuvamuodot"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "Kaikki tiedostot"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "Avaa kuva"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
-msgstr ""
+msgstr "_Päivitykset"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "Ruutu kopioitu leikepöydälle"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "Kuva kopioitu leikepöydälle"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "Kuva siirretty roskakoriin"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "Kuvan siirtäminen roskakoriin epäonnistui"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "Poista pilvikuvat niiden palvelimelta"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "Poistetaanko kuva pysyvästi?"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "Kuvan “{}” poistamisen jälkeen se on pysyvästi poissa."
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "Peru"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "Poista"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "Kuvan poistaminen epäonnistui"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "_Uusi ikkuna"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "_Siirrä kansioon…"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "_Avaa…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "_Kopioi kansioon…"
 
-#: src/widgets/image_window.ui:64
-#, fuzzy
-msgid "_Make Default Image Viewer"
-msgstr "_Tietoja - Kuvakatselin"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "Luo _arkisto…"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "O_hje"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "Toista _liikekuva"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "_Pikanäppäimet"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "Tallenna _ruutu"
 
-#: src/widgets/image_window.ui:82
-#, fuzzy
-msgid "_About Blick"
-msgstr "_Tietoja - Loupe"
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "_Palauta alkuperäiseen"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "Toiminnot kaikille kuville"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "Näytä tai piilota sivupaneeli"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "Koko näyttö päälle/pois"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "Päävalikko"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "Kuvan ominaisuudet"
 
-#: src/widgets/image_window.ui:197
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
 msgstr "Muokkaa kuvaa"
 
-#: src/widgets/image_window.ui:204
-#, fuzzy
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
-msgstr "Seuraava kuva"
+msgstr "Valitse teksti kuvasta"
 
-#: src/widgets/image_window.ui:292
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "Seuraava jakso"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "Suosikki"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
 msgstr "Katso ja muokkaa kuvia"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "Vedä ja pudota kuvat tähän"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "_Avaa tiedostoja…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "Siirrä kuvat kansioon"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "Kopioi kuvat kansioon"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "Kaikkia kuvia ei voitu siirtää"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "Kaikkia kuvia ei voitu kopioida"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "Arkistoa ei voitu luoda"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "Yleiset"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "Ulkoasu"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "Seuraa järjestelmää"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "Vaalea"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "Tumma"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "Korostusväri"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "Sinivihreä"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "Pinkki"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "Violetti"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "Liuske"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "Oletussovellus"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "Oletuskuvakatselin ja -videosoitin"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "Avaa valokuvat ja videot Tiedostoista Blickillä"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "Aseta oletukseksi"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "Oletus"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "Päivitykset"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "Muistuta päivityksistä"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "Ilmoittaa, kun GitHubissa on uusi versio"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "Pikanäppäimet"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "Kansiot"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr ""
+"Näiden kansioiden ja niiden alikansioiden valokuvat ja videot näkyvät "
+"kirjastossa"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "_Lisää kansio…"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "Lisää _verkkokansio…"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "Näytettävät"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "Ohita kuvakkeet ja pienet kuvat"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "Jättää pois alle 400 pikselin kuvat"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "Näytä videot kirjastossa"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "Etsi tekstiä valokuvista"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr ""
+"Lukee tämän tietokoneen kuvat, kun se on kytketty verkkovirtaan; mitään ei "
+"lähetetä minnekään"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "Näytä kaikki PDF-tiedostot kirjoina"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr ""
+"Muuten vain ne, jotka ovat Books-, Comics- tai Calibre Library -nimisessä "
+"kansiossa"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "Jaa suosikit muiden sovellusten kanssa"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"Tallentaa ne viitenä tähtenä XMP-tiedostoon kunkin kuvan viereen; digiKam, "
+"darktable ja Immich lukevat ne"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "Näytä kokonaiset kuvat"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "Näyttää jokaisen kuvan omassa muodossaan rajatun neliön sijaan"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "Lajitteluperuste"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "Uusimmat ensin"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "Vanhimmat ensin"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "Nimi"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "Tyyppi"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "Yksityisyys"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "Internet"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "Lataa julisteet ja jaksojen nimet"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr ""
+"Lähettää vain sarjan tai elokuvan nimen TVmazeen, iTunesiin ja Wikipediaan"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "Hae sarjakuvien kuvaukset"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr ""
+"Lähettää vain sarjakuvan nimen AniListiin, jos sarjakuvalla ei ole omaa "
+"kuvausta tai lajityyppejä"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "Tallennustila"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "Säilytä muokattujen kuvien alkuperäiset"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"Sallii muokkauksen kumoamisen toiminnolla Palauta alkuperäiseen. "
+"Alkuperäiset säilyvät tällä tietokoneella, joten sumennetut kasvot ovat "
+"niissä yhä"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr ""
+"Ne luodaan tarvittaessa uudelleen, mikä vie seuraavalla kerralla hetken."
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "Pienoiskuvat"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "Julisteet ja jaksojen nimet"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "Kuvista löydetty teksti"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "Muokattujen kuvien alkuperäiset"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "Muokattuja kuvia ei voi enää palauttaa alkuperäisiksi."
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "Lasketaan…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "Tyhjennä"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "Poista kansio"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "Synkronointi"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "Tilit"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr ""
+"Palvelimiesi ja tiliesi valokuvat, videot, sarjakuvat ja kirjat näkyvät "
+"kirjastossa"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "_Lisää tili…"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "Säilytä kopiot tällä tietokoneella"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr ""
+"Lataa kaikki kuvat, jotta ne avautuvat ilman internetiä, eikä vasta "
+"avattaessa"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "Lataukset"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "Varmuuskopiointi"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr ""
+"Tämän tietokoneen valokuvat ja videot kopioidaan tilille, uudet sitä mukaa "
+"kuin niitä tulee"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "Varmuuskopioi kohteeseen"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "Tila"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "Lisää verkkokansio"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "Palvelimen tai toisen tietokoneen jakaman kansion osoite."
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "_Lisää"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "Osoite alkaa smb://, sftp:// tai nfs://"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "Tarkista varmuuskopio"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "Kysyy palvelimelta jokaista sinne kopioitua tiedostoa"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "Tarkistus"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "Vapauta tilaa…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "Poista tili"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "Lisää tili"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "Elokuvat, sarjakuvat ja kirjat"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "_Kirjaudu"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "Sähköposti"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "Salasana tai API-avain"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"Jos käytät API-avainta, jätä sähköposti tyhjäksi. Kertakirjautumisessa luo "
+"avain Immichin kohdassa Account Settings"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "Käyttäjätunnus"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "Sovellussalasana"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr ""
+"Kirjaudu selaimella tai luo sovellussalasana Nextcloudin kohdassa Asetukset, "
+"Turvallisuus"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "Salasana"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "Jos palvelin ei vaadi kirjautumista, jätä molemmat tyhjiksi"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente lähettää sinulle sähköpostitse kirjautumiskoodin. Enten omia palvelimia "
+"varten jätä osoite tyhjäksi"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr "Kuvakansiosi osoite, kuten https://nas.example/dav/photos"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "Käyttöavain"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "Salainen avain"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"Säiliön osoite, kuten https://s3.example/photos. Toimii Garagen, MinIOn, "
+"Backblazen ja muiden kanssa"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr ""
+"Tai jätä molemmat tyhjiksi ja käytä Quick Connectia. Elokuvat ja sarjat "
+"toistetaan palvelimelta"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr ""
+"Jos käytät API-avainta, jätä sähköposti tyhjäksi. Lukukohtasi säilytetään "
+"palvelimella"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "API-avain"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr ""
+"API-avain löytyy Kavitan kohdasta Settings, Account. Lukukohtasi säilytetään "
+"palvelimella"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr ""
+"Kirjaudu Dropboxiin selaimessa ja salli Blick, liitä sitten Dropboxin "
+"näyttämä koodi"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "Palvelimen osoite"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "Käytä Quick Connectia"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "Kirjaudu selaimella"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "_Avaa Dropbox"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "Tämä Blickin versio on koostettu ilman Dropbox-tukea"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "Luotetaanko tähän palvelimeen?"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} käyttää omaa varmennettaan, jota kukaan ei takaa. Vertaa tätä "
+"sormenjälkeä palvelimesi sormenjälkeen:"
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "_Luota"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1117,11 +3553,6 @@ msgstr "cm"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "in"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "px"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1186,7 +3617,8 @@ msgstr "_Vaakasuunta"
 msgid "_Vertical"
 msgstr "_Pystysuunta"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "Kuvan koko"
 
@@ -1202,72 +3634,95 @@ msgstr "T_äytä tila"
 msgid "H_eight"
 msgstr "_Korkeus"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "Kuvan muoto"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "Resoluutio"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "Muoto"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} fps"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "Tuntematon"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr ", läpinäkyvä"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr ", harmaasävy"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr ", {}\\u{202F} bit"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
 msgstr " cm"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
 msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
+#: src/widgets/properties_view.rs:456
 msgid " m"
 msgstr " m"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
 msgstr " mm"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
 msgstr " pc"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
 msgstr " pt"
 
-#: src/widgets/properties_view.rs:386
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
 msgstr "{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:407
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 msgstr "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "Kuvan koordinaatit kopioitu"
 
@@ -1287,181 +3742,507 @@ msgstr "URI"
 msgid "Physical Size"
 msgstr "Fyysinen koko"
 
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr "Resoluutio"
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "Kuvan muoto"
-
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "Kesto"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "Kuvataajuus"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "Videokoodekki"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "Äänikoodekki"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "Tiedoston koko"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "Tiedosto luotu"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "Tiedostoa muokattu"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "Sijainti"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "Kopioi koordinaatit"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "Avaa sijainti"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "Luotu alunperin"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
 msgstr "Tekijä"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
 msgstr "Tekijänoikeus"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
 msgstr "Kommentti"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "Aukon koko"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "Valotusaika"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ISO"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "Polttoväli"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "Merkki, malli"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
 msgstr "Linssi"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
 msgstr "Ohjelmisto"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
 msgstr "ICC-profiili"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
 msgstr "CICP"
 
-#: src/widgets/text_layer.rs:116
-#, fuzzy
-msgid "Copy"
-msgstr "_Kopioi"
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "Aikajana"
 
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr ""
+#: src/widgets/text_layer.rs:116
+msgid "Copy"
+msgstr "Kopioi"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
 msgid "Text copied to clipboard"
-msgstr "Kuva kopioitu leikepöydälle"
+msgstr "Teksti kopioitu leikepöydälle"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "Poista joukosta"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
-msgstr ""
+msgstr "Mitä uutta"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "Tarkistetaan päivityksiä…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick on ajan tasalla"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:207
-msgid "Could Not Check for Updates"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:210
-msgid "Check your internet connection and try again."
-msgstr ""
-
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
-msgid "Try Again"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:220
-#, rust-format
-msgid "Blick {} Is Available"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:224
-#, rust-format
-msgid "You have version {}"
-msgstr ""
+msgstr "Versio {}"
 
 #: src/widgets/update_dialog.rs:227
+msgid "Could Not Check for Updates"
+msgstr "Päivityksiä ei voitu tarkistaa"
+
+#: src/widgets/update_dialog.rs:230
+msgid "Check your internet connection and try again."
+msgstr "Tarkista internetyhteytesi ja yritä uudelleen."
+
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
+msgid "Try Again"
+msgstr "Yritä uudelleen"
+
+#: src/widgets/update_dialog.rs:240
+#, rust-format
+msgid "Blick {} Is Available"
+msgstr "Blick {} on saatavilla"
+
+#: src/widgets/update_dialog.rs:244
+#, rust-format
+msgid "You have version {}"
+msgstr "Sinulla on versio {}"
+
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:232
-msgid "Update"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:236
-msgid "Open Download Page"
-msgstr ""
+msgstr "Myöhemmin"
 
 #: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr ""
+msgid "Update"
+msgstr "Päivitä"
 
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:256
+msgid "Open Download Page"
+msgstr "Avaa lataussivu"
+
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
-msgstr ""
+msgstr "Lataus epäonnistui."
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "Käynnistä Blick uudelleen ottaaksesi uuden version käyttöön."
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
-msgstr ""
+msgstr "Käynnistä Blick uudelleen"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "Viimeistele asennus avautuneessa ikkunassa."
 
-#: src/widgets/window.rs:251
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "Poista ääni"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr ""
+"Lähennetty yksittäisiin ruutuihin. Loitonna päästämällä irti, ← ja → "
+"siirtävät yhden ruudun."
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
+msgstr ""
+"Leikkaa vetämällä päitä. Lähennä yksittäisiin ruutuihin pitämällä kahvaa tai "
+"siirtämällä sitä hitaasti."
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "Pituus {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "Videota ei voitu tallentaa"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "_Sulje"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "Vain paikallisissa kansioissa olevia videoita voi muokata"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "Videon pituus ei ole tiedossa, joten sitä ei voi tallentaa"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "Muokattu"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "Tallennetaan videota"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr ""
+"Alkuperäistä ei voitu korvata, muokattu video säilytetään nimellä {}: {}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "Pieni"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "Keskikokoinen"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "Alkuperäinen laatu"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}, noin {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "Tallenna pienempi kopio"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "Kopio koodataan uudelleen ja alkuperäinen säilyy ennallaan."
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "_Tallenna…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "Pienempi"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "Tallennetaan pienempää kopiota"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "Ruutua ei voitu poimia"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "Ruutu {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "Ruutua ei voitu tallentaa: {}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "Siirry takaisin 10 sekuntia"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "Siirry eteen 10 sekuntia"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "Vaihda keston ja jäljellä olevan ajan välillä"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "Äänenvoimakkuus"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "Äänen mykistys päällä/pois"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "Säädä äänenvoimakkuutta"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "Kertaa"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "Näytä tekstitys aiemmin"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "Näytä tekstitys myöhemmin"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "Viive"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "M"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "L"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "Tekstitykset"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "Tyyli"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "Valkoinen"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "Syaani"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "Muu väri"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "Tekstin peittävyys"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "Ei mitään"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "Varjo"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "Reuna"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "Laatikko"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "Peittävä"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "Tausta"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "Korkeus"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "Fontti"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "Lihavoitu"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "Palauta tyyli"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "Pois"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "Lisää tekstitystiedosto…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "Ääni"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} s"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "Tekstitystä ei voitu lukea"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr ""
+"Tämän videon toistaminen vaatii tuen muodolle ”{}”, jota ei ole asennettu."
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr ""
+"Videota ei voitu toistaa. Tiedosto voi olla vioittunut tai käyttää muotoa, "
+"jota ei tueta."
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "Toistetaan video"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · K{} J{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"Videotoisto ei ole käytettävissä. GStreamerin ”playbin3”- ja "
+"”gtk4paintablesink”-elementit tarvitaan."
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "Avaa tekstitys"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "Raita {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "Leikkaa"
+
+#: src/widgets/window.rs:391
 msgid "Show Details"
 msgstr "Näytä tiedot"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "Palautettiin alkuperäiseen"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "Alkuperäiseen palauttaminen epäonnistui"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "Ruutua ei voitu tallentaa"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "Tallennettiin {}"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "Tässä kuvassa ei ole liikettä"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "Liikekuva"

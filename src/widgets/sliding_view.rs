@@ -824,6 +824,11 @@ impl SlidingViewEditor {
     pub fn clear_lazy(&self) {
         self.clear(true)
     }
+
+    /// Removes all pages, the current one too
+    pub fn clear_all(&self) {
+        self.clear(false)
+    }
 }
 
 impl std::ops::Deref for SlidingViewEditor {

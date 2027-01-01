@@ -1,13 +1,8 @@
-# Chinese (Taiwan) translation for loupe.
-# Copyright (C) 2023 loupe's COPYRIGHT HOLDER
-# This file is distributed under the same license as the loupe package.
-# Freddy Cheng <freddy4212@gmail.com>, 2023.
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2025-03-22 23:12+0800\n"
 "Last-Translator: taijuin <taijuin@gmail.com>\n"
 "Language-Team: Chinese (Taiwan) <chinese-l10n@googlegroups.com>\n"
@@ -19,73 +14,434 @@ msgstr ""
 "X-Generator: Poedit 3.5\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
-#, fuzzy
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
-msgstr "取消"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "影像檢視器"
+msgid "Image Viewer and Video Player"
+msgstr "影像檢視器與影片播放器"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-#, fuzzy
-msgid "View and edit images"
-msgstr "檢視各種影像檔案"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "檢視與編輯影像和影片"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "Picture;Graphics;Loupe;圖片;圖形;影像;秀圖;檢視器;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr ""
+"Picture;Graphics;Loupe;Blick;Video;Movie;圖片;影像;相片;照片;圖形;影片;視訊;"
+"電影;檢視器;播放器;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "顯示影像屬性側邊欄"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
-msgid ""
-"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
 msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick 是內建編輯功能的影像檢視器與影片播放器。瀏覽相片和影片、查看詳細資訊，"
+"不必另開編輯器就能快速編輯。"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
-msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+msgid ""
+"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+msgstr "以筆刷、螢光筆、直線、箭頭、圖形和文字標記影像"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
-msgid "Crop to an aspect ratio, rotate, flip and resize"
-msgstr ""
+msgid "Adjust brightness, contrast, highlights, shadows and saturation"
+msgstr "調整亮度、對比、亮部、陰影和飽和度"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgstr "依長寬比裁剪、旋轉、翻轉與調整大小"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
-msgstr ""
+msgstr "每項編輯都能復原和重做，並可儲存副本或取代原始檔"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
-msgid "Blick is based on Loupe, the GNOME image viewer."
-msgstr ""
+msgid "Play videos with subtitles, audio tracks and a frame preview"
+msgstr "播放影片，支援字幕、音軌和影格預覽"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
-msgid "Marking up an image"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
-msgid "Adjusting colours"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
-msgid "Cropping"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr "精確到影格修剪影片、移除聲音、旋轉、翻轉並儲存較小的副本"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
+msgid "Blick is based on Loupe, the GNOME image viewer."
+msgstr "Blick 以 GNOME 影像檢視器 Loupe 為基礎。"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
+msgid "Marking up an image"
+msgstr "標記影像"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
+msgid "Adjusting colours"
+msgstr "調整色彩"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
+msgid "Cropping"
+msgstr "裁剪"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
+msgid ""
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
@@ -122,240 +478,332 @@ msgstr "設為背景"
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "偏好設定"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "新視窗"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "開啟求助"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "顯示鍵盤快捷鍵"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "關閉視窗"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "退出"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "導覽影像"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "下一張影像"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "上一張影像"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "第一張影像"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "最後一張影像"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "旋轉影像"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "順時針旋轉"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "逆時針旋轉"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "調整影像遠近"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "拉近"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "拉遠"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "符合視窗大小"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "原始大小"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "放大 200%"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "移動檢視"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "向左移"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "向右移"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "向上移"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "向下移"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "檢視"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "進入全螢幕"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "在媒體庫開始投影片播放"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "退出全螢幕"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "顯示/隱藏影像屬性"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "顯示主選單"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
 msgstr "編輯"
 
-#: data/resources/shortcuts-dialog.ui:229
+#: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
 msgid "Open Editing View"
 msgstr "開啟編輯檢視"
 
-#: data/resources/shortcuts-dialog.ui:235
+#: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
 msgid "Crop"
-msgstr ""
+msgstr "裁剪"
 
-#: data/resources/shortcuts-dialog.ui:241
+#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:448
 msgctxt "shortcut window"
 msgid "Replace Original"
 msgstr "取代原始影像"
 
-#: data/resources/shortcuts-dialog.ui:247
+#: data/resources/shortcuts-dialog.ui:259
 msgctxt "shortcut window"
 msgid "Save As"
 msgstr "另存新檔"
 
-#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "取消"
 
-#: data/resources/shortcuts-dialog.ui:271
+#: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
 msgid "Mirror Horizontally"
 msgstr "水平鏡像"
 
-#: data/resources/shortcuts-dialog.ui:277
+#: data/resources/shortcuts-dialog.ui:289
 msgctxt "shortcut window"
 msgid "Mirror Vertically"
 msgstr "垂直鏡像"
 
-#: data/resources/shortcuts-dialog.ui:283
+#: data/resources/shortcuts-dialog.ui:295
 msgctxt "shortcut window"
 msgid "Apply Crop"
 msgstr "套用裁切"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:294
-msgctxt "shortcut window"
-msgid "Select, Move and Resize Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:300
-msgctxt "shortcut window"
-msgid "Brush"
-msgstr ""
+msgstr "標記"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
-msgid "Line"
-msgstr ""
+msgid "Select, Move and Resize Markup"
+msgstr "選取、移動標記及調整大小"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
-msgid "Arrow"
-msgstr ""
+msgid "Brush"
+msgstr "筆刷"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
-msgid "Rectangle"
-msgstr ""
+msgid "Line"
+msgstr "直線"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
-msgid "Ellipse"
-msgstr ""
+msgid "Arrow"
+msgstr "箭頭"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
-msgid "Text"
-msgstr ""
+msgid "Rectangle"
+msgstr "矩形"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
+msgid "Ellipse"
+msgstr "橢圓形"
+
+#: data/resources/shortcuts-dialog.ui:342
+msgctxt "shortcut window"
+msgid "Text"
+msgstr "文字"
+
+#: data/resources/shortcuts-dialog.ui:348
+msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "橡皮擦"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "影片"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "播放或暫停"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "倒退 10 秒"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "快轉 10 秒"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "上一個影格"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "下一個影格"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "上一章或下一章"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "靜音"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "全螢幕"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "上一個或下一個檔案"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "複製影格"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "影片編輯器"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "將選取的控點移動一個影格"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "還原"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "重做"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "儲存副本"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
@@ -364,17 +812,58 @@ msgstr ""
 "Freddy Cheng <freddy4212@gmail.com>, 2023\n"
 "taijuin <taijuin@gmail.com>, 2025"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick 現在是預設的影像檢視器"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
-msgstr ""
+msgstr "無法將 Blick 設為預設的影像檢視器"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick 現在是預設的影片播放器"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "無法將 Blick 設為預設的影片播放器"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "稍後再說(_L)"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "更新(_U)"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} 已可更新"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "相片與影片"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "所有檔案"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "在新視窗中開啟"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "無法列出目錄中的其他檔案。"
+
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "螢幕快照"
 
 #. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
@@ -401,7 +890,8 @@ msgid "N"
 msgstr "北緯"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "南緯"
 
@@ -415,59 +905,254 @@ msgstr "東經"
 msgid "W"
 msgstr "西經"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
-msgstr ""
+msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
-msgstr ""
+msgstr "Display P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
-msgstr ""
+msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
-msgstr ""
+msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
-msgstr ""
+msgstr "未指定"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
-#, fuzzy, rust-format
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
+#, rust-format
 msgid "Unknown ({})"
-msgstr "未知"
+msgstr "未知 ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
-msgstr ""
+msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
-msgstr ""
+msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
-msgstr ""
+msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
-msgstr ""
+msgstr "Gamma 2.4"
 
 #. / Returns localized date + time format
 #. Translators: This is the date and time format we use in metadata output etc.
 #. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "無法從垃圾桶中還原影像"
+
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "返回"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "章節"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "位置"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "上一章"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "倒退 10 秒"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "快轉 10 秒"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "下一章"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "速度"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "睡眠定時器關閉"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "{} 分鐘後停止"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "睡眠定時器"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "播放有聲書需要 GStreamer 的 base 外掛程式"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "暫停"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "播放"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "正在播放有聲書"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "目錄"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "縮小文字"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "放大文字"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "書籍字型(_F)"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "雙頁(_T)"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "文字"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "無法開啟書籍"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "跳至結尾"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "下一章：{}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "繼續"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "前往頁面"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "頁碼"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "前往(_G)"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "閱讀器設定"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "顯示書籍"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "雙頁"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "書籍"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "無法讀取這一頁"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "部分漫畫內容無法讀取"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "第 {} 頁，共 {} 頁"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "第 {} 頁，共 {} 頁"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "閱讀方向"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "由左至右"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "由右至左"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "頁面版面"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "單頁"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "連續捲動"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "大小"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "符合頁面"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "符合寬度"
 
 #: src/widgets/drag_overlay.ui:15
 msgid "Drop Image to View"
@@ -476,95 +1161,161 @@ msgstr "拖放影像來檢視"
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "亮度"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "對比"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "亮部"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "陰影"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "飽和度"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "複製或貼上調整值"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "複製調整值(_C)"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "貼上調整值(_P)"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
-msgstr ""
+msgstr "十六進位色碼"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "從影像挑選顏色"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "拉直"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "垂直"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "水平"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "拉直，{} 度"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "垂直透視，{}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "水平透視，{}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
 msgstr "任意"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
 msgstr "原始"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
 msgstr "正方形"
 
-#: src/widgets/edit/crop.rs:842
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
 msgstr "無法編輯影像"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr "寬長比"
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "垂直透視"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "水平透視"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
 msgstr "5:4"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
 msgstr "4:3"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
 msgstr "3:2"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
 msgstr "16:9"
 
-#: src/widgets/edit/crop.ui:188
-#, fuzzy
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
 msgstr "橫向"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
-msgstr ""
+msgstr "直向"
 
-#: src/widgets/edit/crop.ui:217
-msgid "Rotate Counter Clockwise"
-msgstr "逆時針旋轉"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "寬長比"
 
-#: src/widgets/edit/crop.ui:224
-msgid "Rotate Clockwise"
-msgstr "順時針旋轉"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "拉直與透視"
 
-#: src/widgets/edit/crop.ui:231
-msgid "Mirror Horizontally"
-msgstr "水平鏡像"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "向左旋轉"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr ""
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "向右旋轉"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr "重設(_R)"
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
+msgstr "水平翻轉"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "調整大小…"
+
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "重設"
+
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
 msgstr "還原此檢視中的變更"
 
@@ -572,263 +1323,387 @@ msgstr "還原此檢視中的變更"
 msgid "Crop Selection"
 msgstr "裁切所選範圍"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
-msgstr ""
+msgstr "藍色"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
-msgstr ""
+msgstr "黃色"
 
-#: src/widgets/edit/markup.ui:99
-#, fuzzy
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
-msgstr "重新載入(_R)"
+msgstr "紅色"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
-msgstr ""
+msgstr "橘色"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
-msgstr ""
+msgstr "綠色"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr ""
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "自訂"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
-msgstr ""
+msgstr "襯線"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
-msgstr ""
+msgstr "等寬字"
 
-#: src/widgets/edit/markup.ui:389
-#, fuzzy
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
-msgstr "編輯"
+msgstr "手寫"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "無襯線"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "畫素"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "模糊"
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "大小"
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "寬度"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "文字樣式"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "文字樣式：{}，{}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "橡皮擦大小"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "橡皮擦大小：{}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "線條寬度"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "線條寬度：{}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "文字大小"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "{} 像素"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "顏色：{}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "大綱"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "填滿"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "馬賽克"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "文字背景"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "選擇顏色"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "移動、調整大小與旋轉"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
-msgstr ""
+msgstr "畫筆"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
-msgstr ""
+msgstr "螢光筆"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
-msgstr ""
+msgstr "直線"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
-msgstr ""
+msgstr "箭頭"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
-msgstr ""
+msgstr "矩形"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
-msgstr ""
+msgstr "圓形"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr ""
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "模糊"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
-msgstr ""
+msgstr "橡皮擦"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "色彩"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
 msgid "Resize Image"
-msgstr "檢視各種影像檔案"
+msgstr "調整影像大小"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
 msgstr "取消(_C)"
 
 #: src/widgets/edit/resize_dialog.ui:22
-#, fuzzy
 msgid "_Resize"
-msgstr "重設(_R)"
+msgstr "調整大小(_R)"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "寬度(_W)"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
 msgid "_Height"
-msgstr "高度(_E)"
+msgstr "高度(_H)"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "大小（百分比）"
+
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "儲存影像"
 
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
 msgstr[0] "（編修 {}）"
 
-#: src/widgets/edit_window.rs:453
-#, fuzzy
-msgid "Moving Original to Trash"
-msgstr "將影像丟進垃圾桶"
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "已複製影像。"
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "無法複製影像。"
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "此影像沒有可取代的檔案。"
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "只能取代本機檔案。"
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "找不到影像檔：{}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "無法寫入 {} 的編輯後影像：{}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "寫入編輯後的影像失敗。"
+
+#: src/widgets/edit_window.rs:967
+msgid "Moving Original to Trash"
+msgstr "正在將原始檔移至垃圾桶"
+
+#: src/widgets/edit_window.rs:998
+msgid "Finalizing Save Operation"
+msgstr "正在完成儲存作業"
+
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"取代 {} 失敗：{}\n"
+"\n"
+"原始檔在垃圾桶中。編輯後的影像已保留為同一資料夾中的 {}。"
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "取代 {} 失敗：{}"
+
+#: src/widgets/edit_window.rs:1038
 msgid "Failed to save image."
 msgstr "無法儲存影像。"
 
-#: src/widgets/edit_window.rs:476
-msgid "Finalizing Save Operation"
-msgstr ""
-
-#: src/widgets/edit_window.rs:531
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
 msgstr "編輯影像"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
 msgstr "無法編輯影像。"
 
-#: src/widgets/edit_window.rs:610
-msgid "Saving Image"
-msgstr "儲存影像"
-
-#: src/widgets/edit_window.rs:622
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
 msgstr "無法儲存影像"
 
-#: src/widgets/edit_window.rs:991
-msgid "Save Changes?"
-msgstr ""
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "修剪(_T)"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1770
+msgid "Save Changes?"
+msgstr "要儲存更動嗎？"
+
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr "有尚未儲存的影片編輯變更。若不儲存就關閉，這些修改將永久遺失。"
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
-msgstr ""
+msgstr "有尚未儲存的影像編輯變更。若不儲存就關閉，這些修改將永久遺失。"
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "取消"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "捨棄(_D)"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr ""
-
-#: src/widgets/edit_window.rs:999
-#, fuzzy
-msgid "Save"
-msgstr "儲存(_S)"
-
-#: src/widgets/edit_window.ui:33
-msgid "Hold to Show Original"
-msgstr ""
-
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
-msgid "Undo"
-msgstr "還原"
-
-#: src/widgets/edit_window.ui:46
-msgid "Redo"
-msgstr ""
-
-#: src/widgets/edit_window.ui:120
-msgid "Crop"
-msgstr ""
-
-#: src/widgets/edit_window.ui:124
-msgid "Cr_op"
-msgstr ""
-
-#: src/widgets/edit_window.ui:133
-msgid "Adjust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:137
-msgid "A_djust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:146
-msgid "Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:150
-msgid "_Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:160
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
 msgid "_Save"
 msgstr "儲存(_S)"
 
-#: src/widgets/edit_window.ui:181
-#, fuzzy
+#: src/widgets/edit_window.ui:38
+msgid "Hold to Show Original"
+msgstr "按住以顯示原始影像"
+
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
+msgid "Undo"
+msgstr "還原"
+
+#: src/widgets/edit_window.ui:51
+msgid "Redo"
+msgstr "重做"
+
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "正在準備儲存影像"
+
+#: src/widgets/edit_window.ui:125
+msgid "Crop"
+msgstr "裁剪"
+
+#: src/widgets/edit_window.ui:129
+msgid "Cr_op"
+msgstr "裁剪(_O)"
+
+#: src/widgets/edit_window.ui:138
+msgid "Adjust"
+msgstr "調整"
+
+#: src/widgets/edit_window.ui:142
+msgid "A_djust"
+msgstr "調整(_D)"
+
+#: src/widgets/edit_window.ui:151
+msgid "Markup"
+msgstr "標記"
+
+#: src/widgets/edit_window.ui:155
+msgid "_Markup"
+msgstr "標記(_M)"
+
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
-msgstr "另存新檔(_S)…"
+msgstr "儲存副本(_S)…"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr ""
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "儲存較小的副本(_M)…"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "將影格儲存為影像(_F)"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
 msgstr "取代原始影像(_R)"
-
-#: src/widgets/edit_window.ui:217
-#, fuzzy
-msgid "Original image will be moved to the trash."
-msgstr "原始影像會丟進垃圾桶"
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -861,7 +1736,981 @@ msgstr "複製錯誤訊息"
 msgid "Report _Issue"
 msgstr "回報問題(_I)"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "1月"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "2月"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "3月"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "4月"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "5月"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "6月"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "7月"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "8月"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "9月"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "10月"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "11月"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "12月"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{year}年{month}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} 張相片"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} 部影片"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}，{}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "地圖"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "地點"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "電影"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "電視節目"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "人物"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "沒有結果"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "試試其他字詞、地點、日期或名稱"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "尚無喜愛項目"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "在相片或影片上按愛心，就能在這裡找到"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "沒有最近刪除的項目"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr "刪除的相片和影片會留在這裡，直到清空垃圾桶"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "沒有影片"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "媒體庫資料夾中的影片會顯示在這裡"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "沒有螢幕快照"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "您擷取的螢幕快照會顯示在這裡"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "這一天沒有內容"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "往年今天拍攝的相片會顯示在這裡"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "沒有重複項目"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "媒體庫中沒有重複的相片"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "沒有漫畫"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr "媒體庫資料夾中的漫畫會顯示在這裡：CBZ、CBR、CB7 與 CBT 檔案"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "沒有書籍"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"媒體庫資料夾中的 EPUB 檔案，以及名為 Books 的資料夾中的 PDF 檔案會顯示在這裡"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "沒有有聲書"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr "M4B 檔案，以及名為 Audiobooks 的資料夾中的音檔資料夾會顯示在這裡"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "沒有相片"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "伺服器找不到此人的相片，或沒有回應"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "沒有隱藏的項目"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "您隱藏的相片只會顯示在這裡"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "這裡沒有內容"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "此頁面的相片和影片會顯示在這裡"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "媒體庫"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "喜愛"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "最近加入"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "重複項目"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "隱藏"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "最近刪除"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "歷年今日"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "全景照"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "360° 相片"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "動畫"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "動態相片"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "影片"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "漫畫"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "有聲書"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "專輯"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "所有相簿"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "更多"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "再次輸入密碼"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "新密碼"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "設定密碼"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "隱藏的相片和影片只能用此密碼開啟。"
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "密碼"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "隱藏項目已鎖定"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "設定(_S)"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "解鎖(_U)"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "超過 100 MB"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "10 至 100 MB"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "1 至 10 MB"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "小於 1 MB"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "新增相簿(_N)…"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "新增相簿…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "從此相簿中移除"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "專輯名稱"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "新增相簿"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "建立(_R)"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "移除智慧型相簿(_R)"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "重新命名(_R)…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "刪除相簿(_D)"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "拖曳到側邊欄即可釘選"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "正在加入 {}…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "已加入 {}"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "已建立 {}"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "重新命名相簿"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "重新命名(_R)"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "要刪除 {} 嗎？"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "此相簿會從 {} 上刪除。其中的相片仍會留在那裡。"
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "刪除(_D)"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "要刪除相簿嗎？"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "相簿的資料夾及其中所有內容會移至垃圾桶。"
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "主選單"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "年"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "月"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "所有相片"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "縮小縮圖"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "放大縮圖"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "開啟(_O)…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "新視窗(_N)"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "投影片播放(_S)"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "偏好設定(_P)"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "鍵盤快捷鍵(_K)"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "關於 Blick(_A)"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "顯示側邊欄"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "最新的在前(_N)"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "最舊的在前(_O)"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "名稱 (A–Z)(_N)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "大小（由大到小）(_S)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "類型(_T)"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "顯示完整相片(_W)"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "排序方式"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "搜尋"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "儲存為相簿(_S)"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "搜尋名稱、日期、地點和文字"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "選取"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "匯入(_I)"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "選取多餘副本"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "每組保留最佳的一份，選取其餘項目"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "全部選取"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "加入相片"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "媒體庫資料夾中的相片和影片會顯示在這裡"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "尚無人物"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr "在 Immich 或 PhotoPrism 中為人物命名後，就會連同相片顯示在這裡"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "沒有含位置資訊的相片"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "開啟定位時拍攝的相片會顯示在這裡"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "相簿是空的"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr "從電腦加入相片和影片，或在媒體庫中選取後選擇「加入相簿」"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "加入相片(_A)…"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "加入相簿(_A)"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "上傳(_U)"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "喜愛(_F)"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "還原(_R)"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "永久刪除(_P)"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "{} 本書未讀"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "已讀 {} %"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "所有書籍"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "所有漫畫"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "已讀完"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "剩餘 {}"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "重新閱讀"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "開始閱讀"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "接著閱讀"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "全部標示為已讀(_R)"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "全部標示為未讀(_U)"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "{} 本書"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "下載中…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} 分鐘"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} 小時 {} 分鐘"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · 第 {} 季"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "將這些移至垃圾桶可釋出 {}"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "選取項目"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "已選取 {} 個"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "雲端相片會在其伺服器上變更與刪除"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "無法下載：{}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "同時從伺服器刪除？"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "要從伺服器刪除嗎？"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] "{} 張相片會移至伺服器的垃圾桶，一段時間內仍可還原。"
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "僅此處(_H)"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "此處與伺服器(_S)"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "已還原 {} 個項目"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "要永久刪除 {} 個項目嗎？"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "刪除後無法還原。"
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr "RAW 相片維持原樣；請逐一開啟以儲存旋轉後的副本"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "只能調整這部電腦上的相片"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "要調整 {} 張相片嗎？"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "相片會被取代，原先的相片會移至垃圾桶。"
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "調整(_A)"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "名稱，從 1 開始編號"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "重新命名 {} 個項目"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "這些項目已在伺服器上"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "正在上傳 {} 個檔案到 {}…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "原始大小"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "大（2560 像素）"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "中（1280 像素）"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "小（640 像素）"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "匯出 {} 張相片"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "副本會儲存到您選擇的資料夾。"
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "選擇資料夾(_C)…"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "此裝置上的內容皆已匯入"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "匯入後從裝置刪除"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "要匯入 {} 個新項目嗎？"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "它們會複製到媒體庫中的新資料夾。"
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "第 {} 季"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "{} 集"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "{} 季"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "S{} E{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "繼續播放 {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "播放 {}"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "從頭播放"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "{} 集"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "第 {} 集"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "已觀看 · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "剩餘 {} 分鐘"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "已觀看"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "收合"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "顯示更多"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "相片"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "閱讀"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "同步內容"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "裝置"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "取消釘選(_U)"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "新增智慧型相簿"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "顯示「{}」找到的所有相片和影片，包括新增的。"
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "上一張相片"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "下一張相片"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "關閉"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "這裡沒有可顯示的相片"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "正在播放投影片"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "播放動態相片"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "環顧四周"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "無法下載相片"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -869,26 +2718,28 @@ msgid ""
 msgstr ""
 "沒有可用的影像載入器。可能未安裝「{}」相容版本的「glycin-loaders 」軟體包。"
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "影像格式「{} ({})」已知但未安裝。"
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "未知的影像格式「{} ({})」。"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "沒有足夠的可用記憶體來載入此影像。"
 
-#: src/widgets/image_page.rs:280
-#, fuzzy, rust-format
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
+#, rust-format
 msgid "Failed to load image file: {}"
-msgstr "無法儲存影像。"
+msgstr "無法載入影像檔：{}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr "影像檔案損毀，或包含不支援的元素。"
 
@@ -902,17 +2753,13 @@ msgstr "開啟使用(_O)…"
 msgid "_Print…"
 msgstr "列印(_P)…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "旋轉"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "設為背景(_S)…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-msgid "_Delete"
-msgstr "刪除(_D)"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -930,159 +2777,672 @@ msgstr "更多資訊(_I)"
 msgid "_Reload"
 msgstr "重新載入(_R)"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "向左旋轉"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "向右旋轉"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "已將影像設為背景。"
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "無法將影像設為背景。"
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "上一張影像"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "下一張影像"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "拉遠"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "拉近"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
 msgstr "切換遠近調整"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
 msgstr "遠近調整至特定程度"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
 msgstr "自訂遠近調整程度"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
 msgstr "遠近調整至指定程度"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "支援的影像格式"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "所有檔案"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "開啟影像"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
-msgstr ""
+msgstr "更新(_U)"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "已將影格複製到剪貼簿"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "已將影像複製到剪貼簿"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "已將影像丟進垃圾桶"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "無法將影像丟進垃圾桶"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "請在伺服器上刪除雲端相片"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "要永久刪除影像嗎？"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "刪除影像「{}」後，該影像將永久遺失。"
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "取消"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "刪除"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "無法刪除影像"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "新視窗(_N)"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "移動到(_M)…"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "開啟(_O)…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "複製到(_C)…"
 
-#: src/widgets/image_window.ui:64
-#, fuzzy
-msgid "_Make Default Image Viewer"
-msgstr "關於影像檢視器(_A)"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "建立壓縮檔(_A)…"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "求助(_H)"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "播放動態相片(_M)"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "鍵盤快捷鍵(_K)"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "儲存影格(_F)"
 
-#: src/widgets/image_window.ui:82
-msgid "_About Blick"
-msgstr ""
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "還原成原始檔(_R)"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "所有影像的操作"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "切換側邊欄"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "進入/退出全螢幕"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "主選單"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "影像屬性"
 
-#: src/widgets/image_window.ui:197
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
 msgstr "編輯影像"
 
-#: src/widgets/image_window.ui:204
-#, fuzzy
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
-msgstr "下一張影像"
+msgstr "選取影像中的文字"
 
-#: src/widgets/image_window.ui:292
-#, fuzzy
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "下一集"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "喜愛"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
-msgstr "檢視各種影像檔案"
+msgstr "檢視與編輯影像"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "將影像檔案拖放至此"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "開啟檔案(_O)…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "將影像移動到"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "將影像複製到"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "無法移動所有影像"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "無法複製所有影像"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "無法建立壓縮檔"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "一般"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "外觀"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "依照系統設定"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "淺色"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "深色"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "強調色"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "青藍色"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "粉紅色"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "紫色"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "藍灰色"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "預設程式"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "預設相片檢視器與影片播放器"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "從「檔案」開啟相片和影片時使用 Blick"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "設為預設"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "預設"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "更新"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "更新提醒"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "GitHub 上有新版本時通知您"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "鍵盤快捷鍵"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "資料夾"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr "這些資料夾及其子資料夾中的相片和影片會顯示在媒體庫中"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "加入資料夾(_A)…"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "加入網路資料夾(_N)…"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "顯示中"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "略過圖示與小型影像"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "不納入小於 400 像素的圖片"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "在媒體庫中顯示影片"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "搜尋相片中的文字"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr "接上電源時讀取這部電腦上的相片；不會傳送任何資料到其他地方"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "將所有 PDF 檔案顯示為書籍"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr "否則只顯示名為 Books、Comics 或 Calibre Library 的資料夾中的檔案"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "與其他應用程式共用喜愛項目"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"在每張相片旁的 XMP 檔案中儲存為五顆星，digiKam、darktable 和 Immich 可讀取"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "顯示完整相片"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "以相片原本的形狀顯示，而非裁成正方形"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "排序依據"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "由新至舊"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "由舊至新"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "名稱"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "類型"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "隱私"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "網際網路"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "下載海報和劇集名稱"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr "僅將節目或電影名稱傳送至 TVmaze、iTunes 和 Wikipedia"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "查詢漫畫簡介"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr "對於本身沒有簡介或類型的漫畫，僅將標題傳送至 AniList"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "儲存空間"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "保留已編輯相片的原始檔"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"讓「還原成原始檔」可以復原編輯。原始檔會留在這部電腦上，因此打了模糊的臉在其"
+"中依然清晰可見"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr "需要時會重新產生，下次需稍候片刻。"
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "縮圖"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "海報與劇集名稱"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "相片中找到的文字"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "已編輯相片的原始檔"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "已編輯的相片將無法再還原成原始檔。"
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "計算中…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "清除"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "移除資料夾"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "同步"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "帳號"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr "您伺服器和帳號中的相片、影片、漫畫和書籍會顯示在媒體庫中"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "加入帳號(_A)…"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "在這部電腦保留副本"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr "下載所有相片，讓全部相片不需網路即可開啟，而非開啟時才個別下載"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "下載"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "備份"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr "這部電腦上的相片和影片會複製到帳號，新增的項目也會隨時複製"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "備份到"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "狀態"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "新增網路資料夾"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "由伺服器或另一部電腦分享的資料夾位址。"
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "加入(_A)"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "位址以 smb://、sftp:// 或 nfs:// 開頭"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "檢查備份"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "向伺服器查詢複製過去的每個檔案"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "檢查"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "釋出空間…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "移除帳號"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "加入帳號"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "電影、漫畫與書籍"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "登入(_S)"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "電子郵件"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "密碼或 API 金鑰"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"使用 API 金鑰時，請將電子郵件留空。使用單一登入時，請在 Immich 的帳號設定中產"
+"生金鑰"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "使用者名稱"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "應用程式密碼"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr "使用瀏覽器登入，或在 Nextcloud 的「設定」→「安全性」中產生應用程式密碼"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "密碼"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "不需登入的伺服器，兩者皆留空"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente 會以電子郵件寄送登入代碼給您。使用 Ente 官方伺服器時，請將位址留空"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr "相片所在資料夾的位址，例如 https://nas.example/dav/photos"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "存取金鑰"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "私密金鑰"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"儲存貯體的位址，例如 https://s3.example/photos。支援 Garage、MinIO、"
+"Backblaze 等"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr "或兩者皆留空並使用 Quick Connect。電影和節目會從伺服器播放"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr "使用 API 金鑰時，請將電子郵件留空。閱讀進度會保存在伺服器上"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "API 金鑰"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr "API 金鑰位於 Kavita 的「設定」→「帳號」中。閱讀進度會保存在伺服器上"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr "在瀏覽器中登入 Dropbox 並允許 Blick，然後貼上 Dropbox 顯示的代碼"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "伺服器位址"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "使用 Quick Connect"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "使用瀏覽器登入"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "開啟 Dropbox(_O)"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "此版本的 Blick 建置時未包含 Dropbox 支援"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "要信任此伺服器嗎？"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} 使用自己簽發的憑證，沒有任何機構為其擔保。請將此指紋與您伺服器上的指紋比"
+"對："
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "信任(_T)"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1113,11 +3473,6 @@ msgstr "公分"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "英吋"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "畫素"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1182,7 +3537,8 @@ msgstr "水平(_H)"
 msgid "_Vertical"
 msgstr "垂直(_V)"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "影像尺寸"
 
@@ -1198,76 +3554,95 @@ msgstr "填滿空間(_F)"
 msgid "H_eight"
 msgstr "高度(_E)"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "影像格式"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "解析度"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "格式"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} fps"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "未知"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr "，透明"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr "，灰階"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr ", {}\\u{202F}bit"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
-msgstr ""
+msgstr " cm"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
-msgstr ""
+msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
-#, fuzzy
+#: src/widgets/properties_view.rs:456
 msgid " m"
-msgstr "{} %"
+msgstr " m"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
-msgstr ""
+msgstr " mm"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
-msgstr ""
+msgstr " pc"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
-msgstr ""
+msgstr " pt"
 
-#: src/widgets/properties_view.rs:386
-#, fuzzy
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
-msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
+msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
-#, fuzzy
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
-msgstr "{}\\u{202F}s"
+msgstr "{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:407
-#, fuzzy
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
-msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
+msgstr "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "影像座標已複製"
 
@@ -1284,185 +3659,501 @@ msgid "URI"
 msgstr "URI"
 
 #: src/widgets/properties_view.ui:66
-#, fuzzy
 msgid "Physical Size"
-msgstr "檔案大小"
-
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr ""
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "影像格式"
+msgstr "實際尺寸"
 
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "長度"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "影格率"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "視訊編碼"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "音訊編碼"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "檔案大小"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "建立時間"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "修改時間"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "位置"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "複製座標"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "開啟位置"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "原始建立時間"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
-msgstr ""
+msgstr "製作者"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
-msgstr ""
+msgstr "著作權"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
 msgstr "評註"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "光圈"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "快門"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ISO"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "焦距"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "製造商與型號"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
-msgstr ""
+msgstr "鏡頭"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
-msgstr ""
+msgstr "軟體"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
-msgstr ""
+msgstr "ICC 設定檔"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
-msgstr ""
+msgstr "CICP"
+
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "時間軸"
 
 #: src/widgets/text_layer.rs:116
-#, fuzzy
 msgid "Copy"
-msgstr "複製(_C)"
-
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr ""
+msgstr "複製"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
 msgid "Text copied to clipboard"
-msgstr "已將影像複製到剪貼簿"
+msgstr "已將文字複製到剪貼簿"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "從群組中移除"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
-msgstr ""
+msgstr "更新說明"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "正在檢查更新…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick 已是最新版本"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:207
-msgid "Could Not Check for Updates"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:210
-msgid "Check your internet connection and try again."
-msgstr ""
-
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
-msgid "Try Again"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:220
-#, rust-format
-msgid "Blick {} Is Available"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:224
-#, rust-format
-msgid "You have version {}"
-msgstr ""
+msgstr "版本 {}"
 
 #: src/widgets/update_dialog.rs:227
+msgid "Could Not Check for Updates"
+msgstr "無法檢查更新"
+
+#: src/widgets/update_dialog.rs:230
+msgid "Check your internet connection and try again."
+msgstr "請檢查網際網路連線後再試一次。"
+
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
+msgid "Try Again"
+msgstr "再試一次"
+
+#: src/widgets/update_dialog.rs:240
+#, rust-format
+msgid "Blick {} Is Available"
+msgstr "Blick {} 已可更新"
+
+#: src/widgets/update_dialog.rs:244
+#, rust-format
+msgid "You have version {}"
+msgstr "您的版本是 {}"
+
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:232
-msgid "Update"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:236
-msgid "Open Download Page"
-msgstr ""
+msgstr "稍後再說"
 
 #: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr ""
+msgid "Update"
+msgstr "更新"
 
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:256
+msgid "Open Download Page"
+msgstr "開啟下載頁面"
+
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
-msgstr ""
+msgstr "下載失敗。"
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "重新啟動 Blick 以使用新版本。"
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
-msgstr ""
+msgstr "重新啟動 Blick"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "請在開啟的視窗中完成安裝。"
 
-#: src/widgets/window.rs:251
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "移除聲音"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr "已放大到單一影格。放開即縮小，← 和 → 可移動一個影格。"
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
+msgstr "拖曳兩端以修剪。按住控點或緩慢移動，即可放大到單一影格。"
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "長度 {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "無法儲存影片"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "關閉(_C)"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "只能編輯本機資料夾中的影片"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "此影片長度不明，無法儲存"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "已編輯"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "正在儲存影片"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr "無法取代原始檔，編輯後的影片保留為 {}：{}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "小"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "中"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "原始畫質"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}，約 {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "儲存較小的副本"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "副本會重新編碼，原始檔保持不變。"
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "儲存(_S)…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "較小"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "正在儲存較小的副本"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "無法擷取影格"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "影格 {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "無法儲存影格：{}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "後退 10 秒"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "前進 10 秒"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "切換時間長度/剩餘時間"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "音量"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "靜音/取消靜音"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "調整音量"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "重複"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "字幕提早顯示"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "字幕延後顯示"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "延遲"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "中"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "大"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "字幕"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "風格"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "白色"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "青色"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "其他顏色"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "文字不透明度"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "無"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "陰影"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "外框"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "底框"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "實心底框"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "背景"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "高度"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "字型"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "粗體"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "重設樣式"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "關閉"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "新增字幕檔…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "音訊"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} 秒"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "無法讀取字幕"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr "播放此影片需要「{}」支援，但尚未安裝。"
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr "無法播放影片。檔案可能已損毀或使用不支援的格式。"
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "正在播放影片"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · S{} E{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"無法播放影片。需要 GStreamer 的「playbin3」和「gtk4paintablesink」元件。"
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "開啟字幕"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "音軌/字幕軌 {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "修剪"
+
+#: src/widgets/window.rs:391
 msgid "Show Details"
 msgstr "顯示詳細資訊"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "已還原成原始檔"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "無法還原成原始檔"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "無法儲存影格"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "已儲存 {}"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "這張相片沒有動態內容"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "動態相片"

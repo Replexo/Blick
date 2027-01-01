@@ -266,6 +266,8 @@ mod imp {
                 }
                 keep
             });
+            let began = std::time::Instant::now();
+            let mut made = 0;
             for index in first..last {
                 if !built.contains_key(&index)
                     && let Some(builder) = self.builder.borrow().as_ref()
@@ -273,6 +275,7 @@ mod imp {
                     let widget = builder(index);
                     widget.set_parent(&*obj);
                     built.insert(index, widget);
+                    made += 1;
                 }
                 if let Some(widget) = built.get(&index) {
                     let row_height = tops[index + 1] - tops[index];
@@ -280,6 +283,9 @@ mod imp {
                         .translate(&graphene::Point::new(0., (tops[index] as f64 - value) as f32));
                     widget.allocate(width, row_height, -1, Some(transform));
                 }
+            }
+            if made > 0 {
+                tracing::trace!(target: "blick::perf", "perf: rows {made} built and placed in {:.2} ms", crate::perf::ms(began));
             }
         }
     }

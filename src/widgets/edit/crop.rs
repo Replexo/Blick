@@ -794,7 +794,8 @@ mod imp {
                     let (_, natural, _, _) = self.markup.measure(orientation, -1);
                     natural
                 }
-                Some("markup") => self.markup.reserved_height(for_size),
+                // With the margin below, as the stack's own size has it
+                Some("markup") => self.markup.reserved_height(for_size) + self.mode_stack.margin_bottom(),
                 _ => self.mode_stack.measure(orientation, for_size).1,
             }
         }
@@ -813,7 +814,7 @@ mod imp {
             self.aspect_button.set_active(false);
         }
 
-        /// Closes the aspect ratios, the markup options or colours, or the
+        /// Closes the aspect ratios, the markup colours, or the
         /// colour picking, whichever is open. Returns whether one was.
         pub(super) fn close_transient(&self) -> bool {
             if self.aspect_button.is_active() {
@@ -899,13 +900,24 @@ mod imp {
                         let (_, width, _, _) = widget.measure(gtk::Orientation::Horizontal, -1);
                         let pills =
                             imp.pills_size(gtk::Orientation::Vertical, width.min(canvas.width()));
-                        // The picture fills the window, the tools floating
-                        // over it; in Crop it stays clear of them, so the
-                        // handles at its edges are easy to grab
+                        // The picture ends above the tools, which float
+                        // over it only once it is zoomed in; in Crop it
+                        // also stays clear of the other edges, so the
+                        // handles there are easy to grab
                         let insets = if imp.mode.borrow().as_str() == "crop" {
                             (8., 8., 8., pills as f64 + 12.)
                         } else {
-                            (0., 0., 0., 0.)
+                            // Markup's options stand beside it; it stays in
+                            // the middle where there is room
+                            let side = if imp.mode.borrow().as_str() == "markup" {
+                                f64::from(imp.markup.side_width() + 2 * imp.markup_side.margin_end())
+                            } else {
+                                0.
+                            };
+                            let left = if canvas.width() >= 600 { side } else { 0. };
+                            // As far above the tools as they are from the
+                            // window's edge
+                            (left, 0., side, f64::from(pills + imp.mode_stack.margin_bottom()))
                         };
                         imp.image.set_fit_insets(insets);
                     }

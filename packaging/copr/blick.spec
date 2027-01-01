@@ -1,6 +1,6 @@
 # Fedora COPR recipe: builds the tagged release from GitHub
 Name:           blick
-Version:        1.5.2
+Version:        1.6
 Release:        1%{?dist}
 Summary:        View and edit images
 License:        GPL-3.0-or-later
@@ -53,6 +53,7 @@ Requires:       gstreamer1-plugins-good
 Requires:       gstreamer1-plugin-gtk4
 Recommends:     gstreamer1-plugin-libav
 Recommends:     /usr/bin/ffmpeg
+Recommends:     LibRaw poppler-glib
 Recommends:     tesseract-langpack-spa tesseract-langpack-fra tesseract-langpack-deu
 Recommends:     tesseract-langpack-por tesseract-langpack-rus tesseract-langpack-pol
 Recommends:     tesseract-langpack-tur

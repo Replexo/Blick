@@ -34,7 +34,9 @@ use std::marker::PhantomData;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use anyhow::Context;
+#[cfg(target_os = "linux")]
 use ashpd::desktop::{ResponseError, wallpaper};
+#[cfg(target_os = "linux")]
 use ashpd::{Error, WindowIdentifier};
 use glib::{Properties, clone};
 use gtk::CompositeTemplate;
@@ -516,8 +518,20 @@ impl LpImageView {
                 sliding_view.append(&page);
                 obj.update_sliding_view(&current);
                 obj.update_folder_strip();
+                // The photos shown before are let go: their pixels go back
+                // to the system, so opening one after another does not pile up
+                trim_memory_soon();
             }
         ));
+    }
+
+    /// Lets go of the photos shown and the ones around them, with their
+    /// pixels, once the gallery shows again: opening one from the gallery
+    /// loads it anew all the same
+    pub fn unload(&self) {
+        self.sliding_view().editor().clear_all();
+        self.imp().opened_file.replace(None);
+        trim_memory_soon();
     }
 
     /// Keeps the gallery's way of showing files after a reload
@@ -1225,6 +1239,31 @@ impl LpImageView {
         }
     }
 
+    #[cfg(windows)]
+    pub async fn set_background(&self) -> anyhow::Result<()> {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            SPI_SETDESKWALLPAPER, SPIF_SENDCHANGE, SPIF_UPDATEINIFILE, SystemParametersInfoW,
+        };
+        let path = self.current_file().and_then(|file| file.path()).context("No file")?;
+        let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+        // SAFETY: the path is a NUL-terminated wide string that outlives the call
+        let done = unsafe {
+            SystemParametersInfoW(
+                SPI_SETDESKWALLPAPER,
+                0,
+                wide.as_ptr() as *mut _,
+                SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
+            )
+        } != 0;
+        self.window_show_toast(
+            &if done { gettext("Set as background.") } else { gettext("Could not set background.") },
+            adw::ToastPriority::High,
+        );
+        Ok(())
+    }
+
+    #[cfg(not(windows))]
     pub async fn set_background(&self) -> anyhow::Result<()> {
         let uri = self
             .current_uri()
@@ -1320,4 +1359,12 @@ impl LpImageView {
             self.add_css_class("always-show-scrollbars");
         }
     }
+}
+
+/// Gives memory freed by photos back to the system, once they are drawn no
+/// more: their pixels are tens of megabytes the allocator would keep
+fn trim_memory_soon() {
+    glib::timeout_add_local_once(std::time::Duration::from_millis(500), || {
+        crate::dynlib::trim_memory();
+    });
 }

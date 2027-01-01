@@ -136,26 +136,33 @@ impl LpImage {
             return false;
         }
 
-        let file_info = file
-            .query_info_future(
-                gio::FILE_ATTRIBUTE_ACCESS_CAN_TRASH,
-                gio::FileQueryInfoFlags::NONE,
-                glib::Priority::DEFAULT,
-            )
-            .await;
+        // GLib reports no trash on Windows, but moves files to the Recycle Bin
+        #[cfg(windows)]
+        return std::fs::metadata(&path).is_ok_and(|metadata| !metadata.permissions().readonly());
 
-        match file_info {
-            Err(err) => {
-                tracing::error!(
-                    "Failed to obtain CAN_TRASH attribute for '{}': {err}",
-                    file.uri()
-                );
-                // Assume we can't trash if we don't have any infos
-                false
-            }
-            Ok(file_info) => {
-                file_info.has_attribute(gio::FILE_ATTRIBUTE_ACCESS_CAN_TRASH)
-                    && file_info.boolean(gio::FILE_ATTRIBUTE_ACCESS_CAN_TRASH)
+        #[cfg(not(windows))]
+        {
+            let file_info = file
+                .query_info_future(
+                    gio::FILE_ATTRIBUTE_ACCESS_CAN_TRASH,
+                    gio::FileQueryInfoFlags::NONE,
+                    glib::Priority::DEFAULT,
+                )
+                .await;
+
+            match file_info {
+                Err(err) => {
+                    tracing::error!(
+                        "Failed to obtain CAN_TRASH attribute for '{}': {err}",
+                        file.uri()
+                    );
+                    // Assume we can't trash if we don't have any infos
+                    false
+                }
+                Ok(file_info) => {
+                    file_info.has_attribute(gio::FILE_ATTRIBUTE_ACCESS_CAN_TRASH)
+                        && file_info.boolean(gio::FILE_ATTRIBUTE_ACCESS_CAN_TRASH)
+                }
             }
         }
     }

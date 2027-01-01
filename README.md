@@ -16,25 +16,28 @@
 
 </div>
 
-Blick is a photo library, video player and photo and video editor for Linux and GNOME. Browse all your photos and videos by year and month, on a map or in albums, watch your films and shows, and annotate, adjust, crop and trim them, all in one window. It is a fork of [Loupe](https://gitlab.gnome.org/GNOME/loupe), the GNOME image viewer, so browsing stays fast, sandboxed and touch-friendly.
+Blick is a photo library, video player and photo and video editor for Linux and GNOME. Browse all your photos and videos by year and month, on a map or in albums, watch your movies and shows, and annotate, adjust, crop and trim them, all in one window. It is a fork of [Loupe](https://gitlab.gnome.org/GNOME/loupe), the GNOME image viewer, so browsing stays fast, sandboxed and touch-friendly.
 
 Blick runs on any Linux desktop and comes as a Flatpak, an AppImage, and packages for Debian and Ubuntu, Fedora and Arch Linux.
 
 ## Features
 
-- **Photo library:** every photo and video by year, month or day, with albums, favourites, On This Day, screenshots, duplicates and a recycle bin.
-- **Map and places:** photos on a world map and grouped by the town they were taken in.
-- **Phones and cameras:** import new photos from a connected phone, camera or memory card.
-- **Films and TV shows:** your own local video files, shown with posters, seasons and episodes; resume where you stopped, and the next episode plays on its own.
-- **Video player:** subtitles, audio tracks, chapters, speed and repeat, in the style of GNOME's video player.
-- **Photo editor:** markup with shapes, arrows, text, blur and pixelate; brightness, contrast, highlights, shadows and saturation; crop, straighten and perspective.
-- **Video editor:** frame-accurate trimming, mute, rotate and smaller copies, plus Crop, Adjust and Markup.
-- **Revert to Original:** undo a saved edit later, with undo and redo across every change.
+- **Photo and video library:** browse by date, on a map or in albums, and search by name, place or the text in a photo.
+- **Photo and video editor:** markup, adjust, crop and trim, and go back to the original at any time.
+- **Movies and TV shows:** your own video files with posters, seasons and episodes.
+- **Books, comics and audiobooks:** read and listen, and go on where you stopped.
 - **Live text:** select and copy text from any image or paused video, offline.
-- **Translated** into Spanish, German, French, Brazilian Portuguese, Russian, Polish and Turkish.
+
+## Your own servers and cloud
+
+<p align="center">See what is on your servers, and back up your photos and videos to them.</p>
 
 <p align="center">
-  <img src="data/screenshots/live-text.webp" width="640" alt="Copying text from a photo of a recipe with Blick live text OCR">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="data/servers/servers-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="data/servers/servers-light.svg">
+    <img src="data/servers/servers-dark.svg" width="802" alt="Photos and videos from Immich, Nextcloud, PhotoPrism, Ente, Dropbox, WebDAV and S3, movies and shows from Jellyfin, comics and books from Komga and Kavita">
+  </picture>
 </p>
 
 ## Install
@@ -63,11 +66,11 @@ Or download the file for your system from the [latest release](https://github.co
 
 | System | File | Install |
 |---|---|---|
-| Any Linux (Flatpak) | [`Blick-1.5.2-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5.2-x86_64.flatpak) | `flatpak install --user Blick-1.5.2-x86_64.flatpak` |
-| Any Linux (AppImage) | [`Blick-1.5.2-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.5.2-x86_64.AppImage) | `chmod +x Blick-1.5.2-x86_64.AppImage`, then run it |
-| Ubuntu 25.10 and newer | [`blick_1.5.2_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.5.2_amd64.deb) | `sudo apt install ./blick_1.5.2_amd64.deb` |
-| Fedora 43 and newer | [`blick-1.5.2-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5.2-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.5.2-1.fc43.x86_64.rpm` |
-| Arch Linux | [`blick-1.5.2-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.5.2-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.5.2-1-x86_64.pkg.tar.zst` |
+| Any Linux (Flatpak) | [`Blick-1.6-x86_64.flatpak`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.6-x86_64.flatpak) | `flatpak install --user Blick-1.6-x86_64.flatpak` |
+| Any Linux (AppImage) | [`Blick-1.6-x86_64.AppImage`](https://github.com/Replexo/Blick/releases/latest/download/Blick-1.6-x86_64.AppImage) | `chmod +x Blick-1.6-x86_64.AppImage`, then run it |
+| Ubuntu 25.10 and newer | [`blick_1.6_amd64.deb`](https://github.com/Replexo/Blick/releases/latest/download/blick_1.6_amd64.deb) | `sudo apt install ./blick_1.6_amd64.deb` |
+| Fedora 43 and newer | [`blick-1.6-1.fc43.x86_64.rpm`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.6-1.fc43.x86_64.rpm) | `sudo dnf install ./blick-1.6-1.fc43.x86_64.rpm` |
+| Arch Linux | [`blick-1.6-1-x86_64.pkg.tar.zst`](https://github.com/Replexo/Blick/releases/latest/download/blick-1.6-1-x86_64.pkg.tar.zst) | `sudo pacman -U blick-1.6-1-x86_64.pkg.tar.zst` |
 
 The Flatpak uses the GNOME 51 runtime, which Flatpak downloads from [Flathub](https://flathub.org/setup) if you don't have it yet. Blick is coming to Flathub itself soon, with automatic updates. You can check your download against `SHA256SUMS` on the release page.
 
@@ -98,7 +101,7 @@ All shortcuts are listed under **Keyboard Shortcuts** in the main menu.
 
 ## Build from source
 
-You need GTK 4.20, libadwaita 1.8, libgweather 4, libseccomp, libheif 1.17, libarchive, the glycin loaders, Tesseract 5 with Leptonica, and Rust 1.93 or newer.
+You need GTK 4.20, libadwaita 1.8, libgweather 4, libseccomp, libheif 1.17, libarchive, the glycin loaders, Tesseract 5 with Leptonica, and Rust 1.93 or newer. LibRaw (for RAW photos) and Poppler (for PDF files) are used when they are installed.
 
 ```sh
 meson setup builddir
@@ -121,7 +124,7 @@ meson setup builddir -Dprofile=dev -Dapp_id_suffix=.Devel
 
 ### Privacy and network access
 
-Your photos and videos never leave your computer, and there are no accounts or analytics. Blick goes online only to check GitHub for updates, to load map tiles from OpenStreetMap, and to look up posters and episode names, sending only a film's or show's name; Preferences → Privacy turns the lookups off. To keep the Flatpak offline, run `flatpak override --user --unshare=network io.github.Replexo.Blick`. Once Blick is on Flathub, which handles updates itself, the update check and the network access will be removed.
+Your photos and videos stay on your computer unless you add a server or a Dropbox account of your own, and there are no analytics. A server is only asked for what you use it for, passwords are kept in your keyring, and a certificate the server made itself is only taken after you confirmed its fingerprint. Otherwise Blick goes online only to check GitHub for updates, to load map tiles from OpenStreetMap, and to look up posters and episode names, sending only a movie's or show's name; Preferences → Privacy turns the lookups off. Looking up missing comic descriptions on AniList, by title, is off until you turn it on there. The text Blick reads in your photos for search stays on your computer. To keep the Flatpak offline, run `flatpak override --user --unshare=network io.github.Replexo.Blick`. Once Blick is on Flathub, which handles updates itself, the update check and the network access will be removed.
 
 ## Contributing
 

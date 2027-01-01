@@ -187,9 +187,38 @@
                 </property>
               </object>
             </property>
+            <property name="end-widget">
+              <object class="GtkBox">
+                <property name="valign">center</property>
+                <property name="margin-start">8</property>
+                <style>
+                  <class name="glance-pill"/>
+                </style>
+                <child>
+                  <object class="GtkMenuButton" id="more">
+                    <property name="icon-name">glance-more-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Copy or Paste Adjustments</property>
+                    <property name="direction">up</property>
+                    <property name="menu-model">more_menu</property>
+                  </object>
+                </child>
+              </object>
+            </property>
           </object>
         </child>
       </object>
     </property>
   </template>
+  <menu id="more_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Copy Adjustments</attribute>
+        <attribute name="action">edit-adjust.copy</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Paste Adjustments</attribute>
+        <attribute name="action">edit-adjust.paste</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>

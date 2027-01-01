@@ -1,13 +1,8 @@
-# Persian translation for Loupe.
-# Copyright (C) 2023 Loupe's COPYRIGHT HOLDER
-# This file is distributed under the same license as the Loupe package.
-# Danial Behzadi <dani.behzi@ubuntu.com>, 2023-2026.
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: Loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2026-08-06 01:38+0330\n"
 "Last-Translator: Danial Behzadi <dani.behzi@ubuntu.com>\n"
 "Language-Team: Persian <fa@li.org>\n"
@@ -19,72 +14,435 @@ msgstr ""
 "X-Generator: Poedit 3.9\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
-#, fuzzy
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
-msgstr "لغو"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "نمایشگر تصویر"
+msgid "Image Viewer and Video Player"
+msgstr "نمایشگر تصویر و پخش‌کنندهٔ ویدیو"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-msgid "View and edit images"
-msgstr "دیدن و ویرایش تصویرها"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "دیدن و ویرایش تصاویر و ویدیوها"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "Picture;Graphics;Loupe;نگاره;نگاشتار;لوپ;عکس;تصویر;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr "تصویر;عکس;نگاره;گرافیک;Loupe;Blick;ویدیو;فیلم;نمایشگر;پخش‌کننده;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "نمایش نوار کناری ویژگی‌های تصویر"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
-msgid ""
-"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
 msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick یک نمایشگر تصویر و پخش‌کنندهٔ ویدیو با ویرایشگر توکار است. عکس‌ها و "
+"ویدیوهایتان را مرور کنید، جزئیاتشان را ببینید و بدون گشودن ویرایشگری جدا، "
+"ویرایش‌های سریع انجام دهید."
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
-msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+msgid ""
+"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+msgstr "نشانه‌گذاری تصاویر با قلم‌مو، ماژیک نشانگر، خط، پیکان، شکل و متن"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
-msgid "Crop to an aspect ratio, rotate, flip and resize"
-msgstr ""
+msgid "Adjust brightness, contrast, highlights, shadows and saturation"
+msgstr "تنظیم روشنایی، کنتراست، نقاط روشن، سایه‌ها و اشباع"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgstr "برش به نسبت ابعاد دلخواه، چرخاندن، قرینه کردن و تغییر اندازه"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
-msgstr ""
+msgstr "واگردانی و انجام دوبارهٔ هر ویرایش و ذخیرهٔ رونوشت یا جایگزینی اصلی"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
-msgid "Blick is based on Loupe, the GNOME image viewer."
-msgstr ""
+msgid "Play videos with subtitles, audio tracks and a frame preview"
+msgstr "پخش ویدیوها با زیرنویس، شیارهای صوتی و پیش‌نمایش قاب"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
-msgid "Marking up an image"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
-msgid "Adjusting colours"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
-msgid "Cropping"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr ""
+"برش ویدیو تا دقت یک قاب، حذف صدا، چرخاندن، قرینه کردن و ذخیرهٔ رونوشت‌های "
+"کوچک‌تر"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
+msgid "Blick is based on Loupe, the GNOME image viewer."
+msgstr "Blick بر پایهٔ Loupe، نمایشگر تصویر گنوم، ساخته شده است."
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
+msgid "Marking up an image"
+msgstr "نشانه‌گذاری یک تصویر"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
+msgid "Adjusting colours"
+msgstr "تنظیم رنگ‌ها"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
+msgid "Cropping"
+msgstr "برش دادن"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
+msgid ""
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
@@ -121,258 +479,390 @@ msgstr "تنظیم به عنوان پس زمینه"
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "ترجیحات"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "پنجرهٔ جدید"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "گشودن راهنما"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "نمایش میان‌برهای صفحه‌کلید"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "بستن پنجره"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "خروج"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "ناوبری تصویرها"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "تصویر بعدی"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "تصویر پیشین"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "تصویر نخست"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "تصویر آخر"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "چرخش تصویر"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "چرخش ساعتگرد"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "چرخش پادساعتگرد"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "بزرگ‌نمایی تصویر"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "بزرگ‌نمایی"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "کوچک‌نمایی"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "بهترین برازش"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "مقیاس اصلی"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "مقیاس ۲۰۰٪"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "فاصلهٔ نما"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "فاصلهٔ راست"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "فاصلهٔ چپ"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "فاصلهٔ بالا"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "فاصلهٔ پایین"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "نما"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "تغییر وضعیت تمام‌صفحه"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "آغاز نمایش اسلایدی در کتابخانه"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "خروج از تمام‌صفحه"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "تغییر وضعیت ویژگی‌های تصویر"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "نمایش فهرست اصلی"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
 msgstr "ویراستن"
 
-#: data/resources/shortcuts-dialog.ui:229
+#: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
 msgid "Open Editing View"
 msgstr "گشودن نمای ویرایش"
 
-#: data/resources/shortcuts-dialog.ui:235
-#, fuzzy
+#: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
 msgid "Crop"
-msgstr "ابزار برش"
+msgstr "برش"
 
-#: data/resources/shortcuts-dialog.ui:241
+#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:448
 msgctxt "shortcut window"
 msgid "Replace Original"
 msgstr "جایگزینی اصلی"
 
-#: data/resources/shortcuts-dialog.ui:247
+#: data/resources/shortcuts-dialog.ui:259
 msgctxt "shortcut window"
 msgid "Save As"
 msgstr "ذخیره به شکل"
 
-#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "لغو"
 
-#: data/resources/shortcuts-dialog.ui:271
+#: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
 msgid "Mirror Horizontally"
 msgstr "آینهٔ افقی"
 
-#: data/resources/shortcuts-dialog.ui:277
+#: data/resources/shortcuts-dialog.ui:289
 msgctxt "shortcut window"
 msgid "Mirror Vertically"
 msgstr "آینهٔ عمودی"
 
-#: data/resources/shortcuts-dialog.ui:283
+#: data/resources/shortcuts-dialog.ui:295
 msgctxt "shortcut window"
 msgid "Apply Crop"
 msgstr "اعمال برش"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:294
-msgctxt "shortcut window"
-msgid "Select, Move and Resize Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:300
-msgctxt "shortcut window"
-msgid "Brush"
-msgstr ""
+msgstr "نشانه‌گذاری"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
-msgid "Line"
-msgstr ""
+msgid "Select, Move and Resize Markup"
+msgstr "گزینش، جابه‌جایی و تغییر اندازهٔ نشانه‌ها"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
-msgid "Arrow"
-msgstr ""
+msgid "Brush"
+msgstr "قلم‌مو"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
-msgid "Rectangle"
-msgstr ""
+msgid "Line"
+msgstr "خط"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
-msgid "Ellipse"
-msgstr ""
+msgid "Arrow"
+msgstr "پیکان"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
-msgid "Text"
-msgstr ""
+msgid "Rectangle"
+msgstr "مستطیل"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
+msgid "Ellipse"
+msgstr "بیضی"
+
+#: data/resources/shortcuts-dialog.ui:342
+msgctxt "shortcut window"
+msgid "Text"
+msgstr "متن"
+
+#: data/resources/shortcuts-dialog.ui:348
+msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "پاک‌کن"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "ویدیوها"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "پخش یا مکث"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "پرش ۱۰ ثانیه به پس"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "پرش ۱۰ ثانیه به پیش"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "قاب پیشین"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "قاب بعدی"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "فصل پیشین یا بعدی"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "بی‌صدا"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "تمام‌صفحه"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "پروندهٔ پیشین یا بعدی"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "رونوشت از قاب"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "ویرایشگر ویدیو"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "جابه‌جایی دستگیرهٔ گزیده به اندازهٔ یک قاب"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "برگردان"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "انجام دوباره"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "ذخیرهٔ رونوشت"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
 msgid "translator-credits"
 msgstr "دانیال بهزادی <dani.behzi@gmail.com>"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick اکنون نمایشگر تصویر پیش‌گزیده است"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
-msgstr ""
+msgstr "نتوانست Blick را نمایشگر تصویر پیش‌گزیده کند"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick اکنون پخش‌کنندهٔ ویدیوی پیش‌گزیده است"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "نتوانست Blick را پخش‌کنندهٔ ویدیوی پیش‌گزیده کند"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "_بعداً"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "_به‌روز رسانی"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} موجود است"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "عکس‌ها و ویدیوها"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "تمام پرونده‌ها"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "گشودن در پنجرهٔ جدید"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "نمی‌توان دیگر پرونده‌ها در شاخه را سیاهه کرد."
+
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "نماگرفت‌ها"
 
 #. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
@@ -399,7 +889,8 @@ msgid "N"
 msgstr "شم"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "جن"
 
@@ -413,44 +904,44 @@ msgstr "شر"
 msgid "W"
 msgstr "غر"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
 msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
 msgstr "نمایش P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
 msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
 msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
 msgstr "نامشخّص"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
 #, rust-format
 msgid "Unknown ({})"
 msgstr "ناشناخته ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
 msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
 msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
 msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
 msgstr "گاما ۲٫۴"
 
@@ -459,13 +950,209 @@ msgstr "گاما ۲٫۴"
 #. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "شکست در بازگردانی تصویر از زباله‌دان"
+
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "بازگشت"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "فصل‌ها"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "موقعیت"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "فصل پیشین"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "۱۰ ثانیه به پس"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "۱۰ ثانیه به پیش"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "فصل بعدی"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "سرعت"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "زمان‌سنج خواب خاموش"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "توقف تا {} دقیقهٔ دیگر"
+msgstr[1] "توقف تا {} دقیقهٔ دیگر"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "زمان‌سنج خواب"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "پخش کتاب صوتی نیازمند افزایه‌های پایهٔ GStreamer است"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "مکث"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "پخش"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "پخش کردن کتاب صوتی"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "مندرجات"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "متن کوچک‌تر"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "متن بزرگ‌تر"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "_قلم کتاب"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "_دو صفحه"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "متن"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "نتوانست کتاب را بگشاید"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "پایان"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "بعدی: {}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "ادامه"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "رفتن به صفحه"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "صفحه"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "_برو"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "تنظیمات خواننده"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "نمایش کتاب‌ها"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "دو صفحه"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "کتاب‌ها"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "این صفحه خوانده نشد"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "بخشی از داستان مصور خوانده نشد"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "صفحه‌های {} از {}"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "صفحهٔ {} از {}"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "جهت خواندن"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "چپ به راست"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "راست به چپ"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "چیدمان صفحه"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "تک‌صفحه"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "لغزش پیوسته"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "اندازه"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "برازش صفحه"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "برازش پهنا"
 
 #: src/widgets/drag_overlay.ui:15
 msgid "Drop Image to View"
@@ -474,95 +1161,161 @@ msgstr "انداختن تصویر برای نمایش"
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "روشنایی"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "کنتراست"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "نقاط روشن"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "سایه‌ها"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "اشباع"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "رونوشت یا جایگذاری تنظیم‌ها"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "_رونوشت از تنظیم‌ها"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "_جایگذاری تنظیم‌ها"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
-msgstr ""
+msgstr "رنگ شانزده‌شانزدهی"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "برداشتن رنگ از تصویر"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "تراز کردن"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "عمودی"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "افقی"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "تراز کردن، {} درجه"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "پرسپکتیو عمودی، {}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "پرسپکتیو افقی، {}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
 msgstr "آزاد"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
 msgstr "اصلی"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
 msgstr "مربّع"
 
-#: src/widgets/edit/crop.rs:842
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
 msgstr "شکست در ویرایش تصویر"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr "نسبت ابعاد"
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "پرسپکتیو عمودی"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "پرسپکتیو افقی"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
 msgstr "۵:۴"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
 msgstr "۴:۳"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
 msgstr "۳:۲"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
 msgstr "۱۶:۹"
 
-#: src/widgets/edit/crop.ui:188
-#, fuzzy
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
-msgstr "جهت افقی"
+msgstr "افقی"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
-msgstr ""
+msgstr "عمودی"
 
-#: src/widgets/edit/crop.ui:217
-msgid "Rotate Counter Clockwise"
-msgstr "چرخش پادساعتگرد"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "نسبت ابعاد"
 
-#: src/widgets/edit/crop.ui:224
-msgid "Rotate Clockwise"
-msgstr "چرخش ساعتگرد"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "تراز و پرسپکتیو"
 
-#: src/widgets/edit/crop.ui:231
-msgid "Mirror Horizontally"
-msgstr "آینهٔ افقی"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "چرخش به چپ"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr ""
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "چرخش به راست"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr "_بازنشانی"
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
+msgstr "قرینه کردن افقی"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "تغییر اندازه…"
+
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "بازنشانی"
+
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
 msgstr "بازگردانی تغییرات در این نما"
 
@@ -570,188 +1323,324 @@ msgstr "بازگردانی تغییرات در این نما"
 msgid "Crop Selection"
 msgstr "برش گزینش"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
-msgstr ""
+msgstr "آبی"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
-msgstr ""
+msgstr "زرد"
 
-#: src/widgets/edit/markup.ui:99
-#, fuzzy
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
-msgstr "_بازخوانی"
+msgstr "قرمز"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
-msgstr ""
+msgstr "نارنجی"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
-msgstr ""
+msgstr "سبز"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr ""
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "سفارشی"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
-msgstr ""
+msgstr "سریف"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
-msgstr ""
+msgstr "تک‌عرض"
 
-#: src/widgets/edit/markup.ui:389
-#, fuzzy
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
-msgstr "ویراستن"
+msgstr "دست‌نویس"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "سنس"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "تد"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "تاری"
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "اندازه"
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "پهنا"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "سبک متن"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "سبک متن: {}، {}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "اندازهٔ پاک‌کن"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "اندازهٔ پاک‌کن: {}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "پهنای خط"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "پهنای خط: {}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "اندازهٔ متن"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "{} پیکسل"
+msgstr[1] "{} پیکسل"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "رنگ: {}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "خط دور"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "توپر"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "شطرنجی کردن"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "پس‌زمینهٔ متن"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "گزینش رنگ"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "جابه‌جایی، تغییر اندازه و چرخش"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
-msgstr ""
+msgstr "قلم‌مو"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
-msgstr ""
+msgstr "ماژیک نشانگر"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
-msgstr ""
+msgstr "خط"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
-msgstr ""
+msgstr "پیکان"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
-msgstr ""
+msgstr "مستطیل"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
-msgstr ""
+msgstr "دایره"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr ""
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "تار کردن"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
-msgstr ""
+msgstr "پاک‌کن"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "رنگ"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
 msgid "Resize Image"
-msgstr "چرخش تصویر"
+msgstr "تغییر اندازهٔ تصویر"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
 msgstr "_لغو"
 
 #: src/widgets/edit/resize_dialog.ui:22
-#, fuzzy
 msgid "_Resize"
-msgstr "_بازنشانی"
+msgstr "_تغییر اندازه"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "_پهنا"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
 msgid "_Height"
-msgstr "_درازا"
+msgstr "_ارتفاع"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "اندازه به درصد"
+
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "ذخیره کردن تصویر"
 
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
 msgstr[0] " (ویراسته)"
 msgstr[1] " ({} ویراسته)"
 
-#: src/widgets/edit_window.rs:453
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "تصویر رونوشت شد."
+
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "نتوانست از تصویر رونوشت بگیرد."
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "تصویر پرونده‌ای ندارد که بتوان جایگزینش کرد."
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "تنها پرونده‌های محلی را می‌توان جایگزین کرد."
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "شکست در یافتن پروندهٔ تصویر: {}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "شکست در نوشتن تصویر ویرایش‌شده برای {}: {}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "نوشتن تصویر ویرایش‌شده شکست خورد."
+
+#: src/widgets/edit_window.rs:967
 msgid "Moving Original to Trash"
 msgstr "انداختن اصلی به زباله‌دان"
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
-msgid "Failed to save image."
-msgstr "شکست در ذخیرهٔ تصویر."
-
-#: src/widgets/edit_window.rs:476
+#: src/widgets/edit_window.rs:998
 msgid "Finalizing Save Operation"
 msgstr "پایان دادن عملیات ذخیره"
 
-#: src/widgets/edit_window.rs:531
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"شکست در جایگزینی {}: {}\n"
+"\n"
+"پروندهٔ اصلی در زباله‌دان است. تصویر ویرایش‌شده با نام {} در همان شاخه نگه "
+"داشته شد."
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "شکست در جایگزینی {}: {}"
+
+#: src/widgets/edit_window.rs:1038
+msgid "Failed to save image."
+msgstr "شکست در ذخیرهٔ تصویر."
+
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
 msgstr "ویراستن تصویر"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
 msgstr "شکست در ویرایش تصویر."
 
-#: src/widgets/edit_window.rs:610
-msgid "Saving Image"
-msgstr "ذخیره کردن تصویر"
-
-#: src/widgets/edit_window.rs:622
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
 msgstr "شکست در ذخیرهٔ تصویر"
 
-#: src/widgets/edit_window.rs:991
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "_کوتاه کردن"
+
+#: src/widgets/edit_window.rs:1770
 msgid "Save Changes?"
 msgstr "ذخیرهٔ تغییرات؟"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr ""
+"تغییرات ذخیره‌نشده‌ای در ویرایش ویدیو هست. بستن بدون ذخیره، این تغییرها را "
+"برای همیشه از بین می‌برد."
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
@@ -759,76 +1648,69 @@ msgstr ""
 "تغییرات ویرایش تصویر ذخیره نشده‌ای وجود دارد. بستن بدون ذخیره، این تغییرات را "
 "برای همیشه از بین خواهد برد."
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "لغو"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "_دور انداختن"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr "دور انداختن"
-
-#: src/widgets/edit_window.rs:999
-msgid "Save"
-msgstr "ذخیره"
-
-#: src/widgets/edit_window.ui:33
-msgid "Hold to Show Original"
-msgstr ""
-
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
-msgid "Undo"
-msgstr "برگردان"
-
-#: src/widgets/edit_window.ui:46
-msgid "Redo"
-msgstr ""
-
-#: src/widgets/edit_window.ui:120
-#, fuzzy
-msgid "Crop"
-msgstr "ابزار برش"
-
-#: src/widgets/edit_window.ui:124
-msgid "Cr_op"
-msgstr ""
-
-#: src/widgets/edit_window.ui:133
-msgid "Adjust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:137
-msgid "A_djust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:146
-msgid "Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:150
-msgid "_Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:160
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
 msgid "_Save"
 msgstr "_ذخیره"
 
-#: src/widgets/edit_window.ui:181
-#, fuzzy
+#: src/widgets/edit_window.ui:38
+msgid "Hold to Show Original"
+msgstr "برای دیدن اصلی نگه دارید"
+
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
+msgid "Undo"
+msgstr "برگردان"
+
+#: src/widgets/edit_window.ui:51
+msgid "Redo"
+msgstr "انجام دوباره"
+
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "آماده‌سازی برای ذخیرهٔ تصویر"
+
+#: src/widgets/edit_window.ui:125
+msgid "Crop"
+msgstr "برش"
+
+#: src/widgets/edit_window.ui:129
+msgid "Cr_op"
+msgstr "_برش"
+
+#: src/widgets/edit_window.ui:138
+msgid "Adjust"
+msgstr "تنظیم"
+
+#: src/widgets/edit_window.ui:142
+msgid "A_djust"
+msgstr "_تنظیم"
+
+#: src/widgets/edit_window.ui:151
+msgid "Markup"
+msgstr "نشانه‌گذاری"
+
+#: src/widgets/edit_window.ui:155
+msgid "_Markup"
+msgstr "_نشانه‌گذاری"
+
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
-msgstr "_ذخیره به شکل…"
+msgstr "_ذخیرهٔ رونوشت…"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr ""
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "ذخیرهٔ رونوشت _کوچک‌تر…"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "ذخیرهٔ _قاب به شکل تصویر"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
 msgstr "_جایگزینی اصلی"
-
-#: src/widgets/edit_window.ui:217
-#, fuzzy
-msgid "Original image will be moved to the trash."
-msgstr "تصویر اصلی به زباله‌دان خواهد افتاد"
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -864,7 +1746,1007 @@ msgstr "رونوشت از پیام خطا"
 msgid "Report _Issue"
 msgstr "گزارش _مشکل"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "ژانویه"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "فوریه"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "مارس"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "آوریل"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "می"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "ژوئن"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "ژوئیه"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "اوت"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "سپتامبر"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "اکتبر"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "نوامبر"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "دسامبر"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} عکس"
+msgstr[1] "{} عکس"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} ویدیو"
+msgstr[1] "{} ویدیو"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}، {}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "نقشه"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "مکان‌ها"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "فیلم‌ها"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "سریال‌ها"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "افراد"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "بدون نتیجه"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "واژه، مکان، تاریخ یا نام دیگری را بیازمایید"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "هنوز برگزیده‌ای نیست"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "برای یافتن عکس یا ویدیو در این‌جا، با قلب نشانش کنید"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "اخیراً حذف‌شده‌ها خالی است"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr "عکس‌ها و ویدیوهای حذف‌شده تا خالی شدن زباله‌دان این‌جا می‌مانند"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "بدون ویدیو"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "ویدیوهای شاخه‌های کتابخانه‌تان این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "بدون نماگرفت"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "نماگرفت‌هایی که می‌گیرید این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "چیزی از این روز نیست"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "عکس‌های گرفته‌شده در این روز در سال‌های پیش این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "بدون تکراری"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "هیچ عکسی دو بار در کتابخانه‌تان نیست"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "بدون داستان مصور"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr ""
+"داستان‌های مصور شاخه‌های کتابخانه‌تان این‌جا نشان داده می‌شوند: پرونده‌های CBZ، "
+"CBR، CB7 و CBT"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "بدون کتاب"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"پرونده‌های EPUB شاخه‌های کتابخانه و پرونده‌های PDF در شاخه‌ای به نام Books این‌جا "
+"نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "بدون کتاب صوتی"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr ""
+"پرونده‌های M4B و شاخه‌های پرونده‌های صوتی درون شاخه‌ای به نام Audiobooks این‌جا "
+"نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "بدون عکس"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "کارساز عکسی از این شخص نیافت یا پاسخ نداد"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "چیزی مخفی نیست"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "عکس‌هایی که مخفی می‌کنید تنها این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "چیزی این‌جا نیست"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "عکس‌ها و ویدیوهای این صفحه این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "کتابخانه"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "برگزیده‌ها"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "تازه افزوده‌شده‌ها"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "تکراری‌ها"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "مخفی"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "اخیراً حذف‌شده‌ها"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "در چنین روزی"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "سراسرنماها"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "عکس‌های ۳۶۰ درجه"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "پویانما"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "عکس‌های متحرک"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "ویدیوها"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "داستان‌های مصور"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "کتاب‌های صوتی"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "آلبوم‌ها"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "همهٔ آلبوم‌ها"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "بیش‌تر"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "تکرار رمز عبور"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "رمز عبور جدید"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "تنظیم رمز عبور"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "عکس‌ها و ویدیوهای مخفی تنها با این رمز عبور گشوده می‌شوند."
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "رمز عبور"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "بخش مخفی قفل است"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "_تنظیم"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "_قفل‌گشایی"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "بیش از ۱۰۰ مگابایت"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "۱۰ تا ۱۰۰ مگابایت"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "۱ تا ۱۰ مگابایت"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "کمتر از ۱ مگابایت"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "_آلبوم جدید…"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "آلبوم جدید…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "برداشتن از این آلبوم"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "نام آلبوم"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "آلبوم جدید"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "_ایجاد"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "_برداشتن آلبوم هوشمند"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "_تغییر نام…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "_حذف آلبوم"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "برای سنجاق کردن به نوار کناری بکشید"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "در حال افزودن به {}…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "به {} افزوده شد"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "{} ایجاد شد"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "تغییر نام آلبوم"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "_تغییر نام"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "{} حذف شود؟"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "آلبوم روی {} حذف می‌شود. عکس‌هایش همان‌جا می‌مانند."
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "_حذف"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "حذف آلبوم؟"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "شاخهٔ آلبوم و هرچه در آن است به زباله‌دان می‌رود."
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "فهرست اصلی"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "سال"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "ماه"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "همهٔ عکس‌ها"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "تصاویر بندانگشتی کوچک‌تر"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "تصاویر بندانگشتی بزرگ‌تر"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "_گشودن…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "_پنجرهٔ جدید"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "_نمایش اسلایدی"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "_ترجیحات"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "میان‌برهای _صفحه‌کلید"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "_دربارهٔ Blick"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "نمایش نوار کناری"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "ابتدا _جدیدترین"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "ابتدا _قدیمی‌ترین"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "_نام (الف تا ی)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "_اندازه (ابتدا بزرگ‌ترین)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "_گونه"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "نمایش _کامل عکس‌ها"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "ترتیب"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "جست‌وجو"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "_ذخیره به عنوان آلبوم"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "جست‌وجوی نام، تاریخ، مکان و متن"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "گزینش"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "_وارد کردن"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "گزینش نسخه‌های اضافی"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "بهترین نسخهٔ هر کدام را نگه می‌دارد و بقیه را برمی‌گزیند"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "گزینش همه"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "افزودن عکس"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "عکس‌ها و ویدیوهای شاخه‌های کتابخانه‌تان این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "هنوز کسی نیست"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr ""
+"افراد را در Immich یا PhotoPrism نام‌گذاری کنید تا با عکس‌هایشان این‌جا نشان "
+"داده شوند"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "هیچ عکسی مکان ندارد"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "عکس‌های گرفته‌شده با مکان‌یابی روشن این‌جا نشان داده می‌شوند"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "آلبوم خالی است"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr ""
+"از رایانه‌تان عکس و ویدیو بیفزایید، یا آن‌ها را در کتابخانه برگزینید و «افزودن "
+"به آلبوم» را بزنید"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "_افزودن عکس…"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "افزودن به _آلبوم"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "_بارگذاری"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "_برگزیده"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "_بازگردانی"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "حذف _دائمی"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "{} کتاب خوانده‌نشده"
+msgstr[1] "{} کتاب خوانده‌نشده"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "{} ٪ خوانده شده"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "همهٔ کتاب‌ها"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "همهٔ داستان‌های مصور"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "تمام‌شده"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "{} مانده"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "دوباره خواندن"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "شروع"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "خواندنی‌های بعدی"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "نشان‌گذاری همه به عنوان _خوانده"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "نشان‌گذاری همه به عنوان خوانده‌_نشده"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "{} کتاب"
+msgstr[1] "{} کتاب"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "در حال بارگیری…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} دقیقه"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} ساعت و {} دقیقه"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · فصل {}"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "بردن این‌ها به زباله‌دان {} آزاد می‌کند"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "گزینش موارد"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "{} گزیده"
+msgstr[1] "{} گزیده"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "عکس‌های ابری روی کارساز خودشان تغییر و حذف می‌شوند"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "نتوانست بارگیری کند: {}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "روی کارساز هم حذف شود؟"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "روی کارساز حذف شود؟"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] "{} عکس به زباله‌دان خود کارساز می‌رود و تا مدتی می‌توان بازش گرداند."
+msgstr[1] ""
+"{} عکس به زباله‌دان خود کارساز می‌رود و تا مدتی می‌توان آن‌ها را بازگرداند."
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "تنها از _این‌جا"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "این‌جا و روی _کارساز"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "{} مورد بازگردانی شد"
+msgstr[1] "{} مورد بازگردانی شد"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "{} مورد برای همیشه حذف شود؟"
+msgstr[1] "{} مورد برای همیشه حذف شود؟"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "نمی‌توان آن‌ها را بازگرداند."
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr "عکس‌های RAW همان‌طور می‌مانند؛ برای ذخیرهٔ رونوشت چرخانده، یکی را بگشایید"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "تنها عکس‌های روی این رایانه را می‌توان تنظیم کرد"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "{} عکس تنظیم شود؟"
+msgstr[1] "{} عکس تنظیم شود؟"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "عکس‌ها جایگزین می‌شوند و نسخه‌های پیشین به زباله‌دان می‌روند."
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "_تنظیم"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "نام، با شماره از ۱"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "تغییر نام {} مورد"
+msgstr[1] "تغییر نام {} مورد"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "این‌ها از پیش روی کارساز هستند"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "در حال بارگذاری {} پرونده در {}…"
+msgstr[1] "در حال بارگذاری {} پرونده در {}…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "اندازه اصلی"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "بزرگ (۲۵۶۰ پیکسل)"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "متوسّط (۱۲۸۰ پیکسل)"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "کوچک (۶۴۰ پیکسل)"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "برون‌ریزی {} عکس"
+msgstr[1] "برون‌ریزی {} عکس"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "رونوشت‌ها در شاخه‌ای که برمی‌گزینید ذخیره می‌شوند."
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "_گزینش شاخه…"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "همه چیز این افزاره از پیش وارد شده است"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "حذف از افزاره پس از وارد کردن"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "{} مورد جدید وارد شود؟"
+msgstr[1] "{} مورد جدید وارد شود؟"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "در شاخه‌ای جدید در کتابخانه‌تان رونوشت می‌شوند."
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "فصل {}"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "{} قسمت"
+msgstr[1] "{} قسمت"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "{} فصل"
+msgstr[1] "{} فصل"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "ف{} ق{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "ادامهٔ {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "پخش {}"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "از آغاز"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "{} قسمت"
+msgstr[1] "{} قسمت"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "قسمت {}"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "دیده‌شده · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "{} دقیقه مانده"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "دیده‌شده"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "جمع کردن"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "نمایش بیش‌تر"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "عکس‌ها"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "خواندن"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "همگام‌شده‌ها"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "دستگاه‌ها"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "_برداشتن سنجاق"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "آلبوم هوشمند جدید"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "همهٔ عکس‌ها و ویدیوهای یافته‌شده برای «{}» را نشان می‌دهد، تازه‌ها را هم."
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "عکس پیشین"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "عکس بعدی"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "بستن"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "عکسی برای نمایش در این‌جا نیست"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "پخش کردن نمایش اسلایدی"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "پخش عکس متحرک"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "نگاه به اطراف"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "نتوانست عکس را بارگیری کند"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -873,26 +2755,28 @@ msgstr ""
 "هیچ بار کنندهٔ تصویری موجود نیست. شاید بستهٔ glycin-loaders با نگارش سازگاری "
 "«{}» نصب شده."
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "قالب تصویر «{} ({})» شناخته شده، ولی نصب نشده است."
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "قالب تصویر ناشناختهٔ «{} ({}).»"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "حافظهٔ آزاد کافی برای بار کردن این عکس وجود ندارد."
 
-#: src/widgets/image_page.rs:280
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
 #, rust-format
 msgid "Failed to load image file: {}"
 msgstr "شکست در بار کردن پروندهٔ تصویر: {}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr "پروندهٔ تصویر خراب شده یا عناصر پشتیبانی نشده‌ای دارد."
 
@@ -906,17 +2790,13 @@ msgstr "گشودن _با…"
 msgid "_Print…"
 msgstr "_چاپ…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "چرخش"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "_تنظیم به عنوان پس زمینه…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-msgid "_Delete"
-msgstr "_حذف"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -934,159 +2814,690 @@ msgstr "_اطّلاعات بیش‌تر"
 msgid "_Reload"
 msgstr "_بازخوانی"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "چرخش به چپ"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "چرخش به راست"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "تنظیم به عنوان پس زمینه."
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "نتوانست پس‌زمینه را تنظیم کند."
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "تصویر پیشین"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "تصویر بعدی"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "کوچک‌نمایی"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "بزرگ‌نمایی"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
 msgstr "تغییر حالت بزرگنمایی"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
 msgstr "بزرگنمایی به سطح مشخّص"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
 msgstr "سطح‌های بزرگنمایی سفارشی"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
 msgstr "بزرگنمایی به سطح مشخّص"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "قالب‌های تصویر پشتیبانی‌شده"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "تمام پرونده‌ها"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "گشودن تصویر"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
-msgstr ""
+msgstr "_به‌روز رسانی‌ها"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "قاب در تخته‌گیره رونوشت شد"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "تصویر در تخته‌گیره رونوشت شد"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "تصویر به زباله‌دان جابه‌جا شد"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "شکست در جابه‌جایی تصویر به زباله‌دان"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "حذف عکس‌های ابری روی کارسازشان"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "حذف همیشگی تصویر؟"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "پس از حذف تصویر «{}» برای همیشه از دست خواهد رفت."
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "لغو"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "حذف"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "شکست در حذف تصویر"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "_پنجرهٔ جدید"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "_جابه‌جایی به…"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "_گشودن…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "_رونوشت به…"
 
-#: src/widgets/image_window.ui:64
-#, fuzzy
-msgid "_Make Default Image Viewer"
-msgstr "_دربارهٔ نمایشگر تصویر"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "ایجاد _بایگانی…"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "_راهنما"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "پخش عکس _متحرک"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "میان‌برهای _صفحه‌کلید"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "ذخیرهٔ _قاب"
 
-#: src/widgets/image_window.ui:82
-#, fuzzy
-msgid "_About Blick"
-msgstr "_دربارهٔ لوپ"
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "_بازگشت به اصلی"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "کنش‌ها برای همهٔ تصاویر"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "تغییر وضعیت نوار کناری"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "تغییر وضعیت تمام‌صفحه"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "فهرست اصلی"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "ویژگی‌های تصویر"
 
-#: src/widgets/image_window.ui:197
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
 msgstr "ویرایش تصویر"
 
-#: src/widgets/image_window.ui:204
-#, fuzzy
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
-msgstr "تصویر بعدی"
+msgstr "گزینش متن در تصویر"
 
-#: src/widgets/image_window.ui:292
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "قسمت بعدی"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "برگزیده"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
 msgstr "دیدن و ویرایش تصویرها"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "کشیدن و رها کردن تصویرها در این‌جا"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "_گشودن…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "جابه‌جایی تصاویر به"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "رونوشت تصاویر به"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "نتوانست همهٔ تصاویر را جابه‌جا کند"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "نتوانست از همهٔ تصاویر رونوشت بگیرد"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "نتوانست بایگانی ایجاد کند"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "عمومی"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "ظاهر"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "پیروی از سامانه"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "روشن"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "تیره"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "رنگ تأکیدی"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "سبزآبی"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "صورتی"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "بنفش"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "سنگی"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "کارهٔ پیش‌گزیده"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "نمایشگر عکس و پخش‌کنندهٔ ویدیوی پیش‌گزیده"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "گشودن عکس‌ها و ویدیوهای «پرونده‌ها» با Blick"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "پیش‌گزیده کردن"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "پیش‌گزیده"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "به‌روز رسانی‌ها"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "یادآوری به‌روز رسانی‌ها"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "انتشار نگارش جدید در GitHub را خبر می‌دهد"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "میان‌برهای صفحه‌کلید"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "شاخه‌‌ها"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr ""
+"عکس‌ها و ویدیوهای این شاخه‌ها و زیرشاخه‌هایشان در کتابخانه نشان داده می‌شوند"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "_افزودن شاخه…"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "افزودن شاخهٔ _شبکه…"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "نمایان"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "رد کردن نقشک‌ها و تصاویر کوچک"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "تصاویر کوچک‌تر از ۴۰۰ پیکسل را کنار می‌گذارد"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "نمایش ویدیوها در کتابخانه"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "جست‌وجوی متن درون عکس‌ها"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr ""
+"عکس‌ها را هنگام وصل بودن به برق روی همین رایانه می‌خواند؛ چیزی جایی فرستاده "
+"نمی‌شود"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "نمایش همهٔ پرونده‌های PDF به عنوان کتاب"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr "وگرنه تنها پرونده‌های شاخه‌ای به نام Books، Comics یا Calibre Library"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "هم‌رسانی برگزیده‌ها با کاره‌های دیگر"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"آن‌ها را به شکل پنج ستاره در پرونده‌ای XMP کنار هر عکس نگه می‌دارد که digiKam، "
+"darktable و Immich آن را می‌خوانند"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "نمایش کامل عکس‌ها"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "هر عکس را به جای مربع بریده‌شده با شکل خودش نشان می‌دهد"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "مرتب کردن بر اساس"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "ابتدا جدیدترین"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "ابتدا قدیمی‌ترین"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "نام"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "گونه"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "محرمانگی"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "اینترنت"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "بارگیری پوسترها و نام قسمت‌ها"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr "تنها نام سریال یا فیلم را به TVmaze، iTunes و Wikipedia می‌فرستد"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "یافتن توضیح داستان‌های مصور"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr "تنها عنوان داستان مصور بدون توضیح یا ژانر را به AniList می‌فرستد"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "ذخیره‌سازی"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "نگه داشتن اصل عکس‌های ویرایش‌شده"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"امکان واگردانی ویرایش با «بازگشت به اصلی» را می‌دهد. اصل‌ها روی این رایانه "
+"می‌مانند، پس چهرهٔ تارشده هنوز در آن‌هاست"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr "هنگام نیاز دوباره ساخته می‌شوند که بار بعد کمی زمان می‌برد."
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "تصاویر بندانگشتی"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "پوسترها و نام قسمت‌ها"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "متن یافته‌شده در عکس‌ها"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "اصل عکس‌های ویرایش‌شده"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "عکس‌های ویرایش‌شده دیگر به اصل برنمی‌گردند."
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "در حال شمارش…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "پاک‌سازی"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "برداشتن شاخه"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "همگام‌سازی"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "حساب‌ها"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr ""
+"عکس‌ها، ویدیوها، داستان‌های مصور و کتاب‌های کارسازها و حساب‌هایتان در کتابخانه "
+"نشان داده می‌شوند"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "_افزودن حساب…"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "نگه داشتن رونوشت روی این رایانه"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr ""
+"به جای بارگیری هر عکس هنگام گشودن، همه را بارگیری می‌کند تا بدون اینترنت "
+"گشوده شوند"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "بارگیری‌ها"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "پشتیبان‌گیری"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr "عکس‌ها و ویدیوهای این رایانه و موارد تازه، در حساب رونوشت می‌شوند"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "پشتیبان‌گیری در"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "وضعیت"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "افزودن شاخهٔ شبکه"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "نشانی شاخه‌ای که کارساز یا رایانه‌ای دیگر هم‌رسانی کرده است."
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "_افزودن"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "نشانی با smb://، ‏sftp:// یا nfs:// آغاز می‌شود"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "بررسی پشتیبان"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "وجود هر پروندهٔ رونوشت‌شده را از کارساز می‌پرسد"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "بررسی"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "آزادسازی فضا…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "برداشتن حساب"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "افزودن حساب"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "فیلم، داستان مصور و کتاب"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "_ورود"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "رایانامه"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "گذرواژه یا کلید API"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"برای کلید API رایانامه را خالی بگذارید. با ورود یکپارچه، در Immich زیر "
+"تنظیمات حساب یکی بسازید"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "نام کاربری"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "گذرواژهٔ کاره"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr ""
+"با مرورگر وارد شوید، یا در Nextcloud زیر تنظیمات، امنیت گذرواژهٔ کاره بسازید"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "گذرواژه"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "برای کارساز بدون ورود، هر دو را خالی بگذارید"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente برای ورود، کدی برایتان رایانامه می‌کند. برای کارسازهای خود Ente، نشانی "
+"را خالی بگذارید"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr "نشانی شاخهٔ عکس‌هایتان، مانند https://nas.example/dav/photos"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "کلید دسترسی"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "کلید مخفی"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"نشانی سطل، مانند https://s3.example/photos. با Garage، ‏MinIO، ‏Backblaze و "
+"دیگران کار می‌کند"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr ""
+"یا هر دو را خالی بگذارید و از Quick Connect استفاده کنید. فیلم‌ها و سریال‌ها "
+"از کارساز پخش می‌شوند"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr ""
+"برای کلید API رایانامه را خالی بگذارید. جایی که خواندن را متوقف کردید روی "
+"کارساز نگه داشته می‌شود"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "کلید API"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr ""
+"کلید API در Kavita زیر تنظیمات، حساب است. جایی که خواندن را متوقف کردید روی "
+"کارساز نگه داشته می‌شود"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr ""
+"در مرورگرتان به Dropbox وارد شوید و به Blick اجازه دهید، سپس کدی را که "
+"Dropbox نشان می‌دهد بچسبانید"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "نشانی کارساز"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "استفاده از Quick Connect"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "ورود با مرورگر"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "_گشودن Dropbox"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "این نسخه از Blick بدون Dropbox ساخته شده است"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "به این کارساز اعتماد می‌کنید؟"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} گواهی‌ای از خودش دارد که کسی ضامنش نیست. این اثر انگشت را با اثر انگشت روی "
+"کارسازتان مقایسه کنید:"
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "_اعتماد"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1117,11 +3528,6 @@ msgstr "س‌م"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "اینچ"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "تد"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1186,7 +3592,8 @@ msgstr "_افقی"
 msgid "_Vertical"
 msgstr "_عمودی"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "اندازهٔ تصویر"
 
@@ -1202,72 +3609,95 @@ msgstr "_پُر کردن فضا"
 msgid "H_eight"
 msgstr "_درازا"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "قالب تصویر"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "تفکیک‌پذیری"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "قالب"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} قاب بر ثانیه"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "ناشناخته"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr "، شفّاف"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr "، طیف خاکستری"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr "، {}\\u{202F}بیتی"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
 msgstr " س‌م"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
 msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
+#: src/widgets/properties_view.rs:456
 msgid " m"
 msgstr " م"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
 msgstr " م‌م"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
 msgstr " پیکا"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
 msgstr " نقطه"
 
-#: src/widgets/properties_view.rs:386
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
 msgstr "{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:407
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 msgstr "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "مختصات تصویر رونوشت شد"
 
@@ -1287,181 +3717,505 @@ msgstr "نشانی"
 msgid "Physical Size"
 msgstr "اندازهٔ فیزیکی"
 
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr "تفکیک‌پذیری"
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "قالب تصویر"
-
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "مدت"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "آهنگ قاب"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "رمزینهٔ ویدیویی"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "رمزینهٔ صوتی"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "اندازهٔ پرونده"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "ایجاد پرونده"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "دستکاری پرونده"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "مکان"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "رونوشت از مختصات"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "گشودن مکان"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "ایجاد اصلی"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
 msgstr "ایجادکننده"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
 msgstr "حق رونوشت"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
 msgstr "نظر"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "دیافراگم"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "نوردهی"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ایزو"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "فاصلهٔ کانونی"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "سازنده، مدل"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
 msgstr "لنز"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
 msgstr "نرم‌افزار"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
 msgstr "نماگر ICC"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
 msgstr "CICP"
 
-#: src/widgets/text_layer.rs:116
-#, fuzzy
-msgid "Copy"
-msgstr "_رونوشت"
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "خط زمان"
 
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr ""
+#: src/widgets/text_layer.rs:116
+msgid "Copy"
+msgstr "رونوشت"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
 msgid "Text copied to clipboard"
-msgstr "تصویر در تخته‌گیره رونوشت شد"
+msgstr "متن در تخته‌گیره رونوشت شد"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "برداشتن از مجموعه"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
-msgstr ""
+msgstr "چیزهای جدید"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "در حال بررسی به‌روز رسانی‌ها…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick به‌روز است"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:207
-msgid "Could Not Check for Updates"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:210
-msgid "Check your internet connection and try again."
-msgstr ""
-
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
-msgid "Try Again"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:220
-#, rust-format
-msgid "Blick {} Is Available"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:224
-#, rust-format
-msgid "You have version {}"
-msgstr ""
+msgstr "نگارش {}"
 
 #: src/widgets/update_dialog.rs:227
+msgid "Could Not Check for Updates"
+msgstr "نتوانست به‌روز رسانی‌ها را بررسی کند"
+
+#: src/widgets/update_dialog.rs:230
+msgid "Check your internet connection and try again."
+msgstr "اتّصال اینترنتتان را بررسی کرده و دوباره تلاش کنید."
+
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
+msgid "Try Again"
+msgstr "تلاش دوباره"
+
+#: src/widgets/update_dialog.rs:240
+#, rust-format
+msgid "Blick {} Is Available"
+msgstr "Blick {} موجود است"
+
+#: src/widgets/update_dialog.rs:244
+#, rust-format
+msgid "You have version {}"
+msgstr "نگارش {} را دارید"
+
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:232
-msgid "Update"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:236
-msgid "Open Download Page"
-msgstr ""
+msgstr "بعداً"
 
 #: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr ""
+msgid "Update"
+msgstr "به‌روز رسانی"
 
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:256
+msgid "Open Download Page"
+msgstr "گشودن صفحهٔ بارگیری"
+
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
-msgstr ""
+msgstr "بارگیری شکست خورد."
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "برای استفاده از نگارش جدید، Blick را دوباره آغاز کنید."
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
-msgstr ""
+msgstr "آغاز دوبارهٔ Blick"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "نصب را در پنجره‌ای که باز شد به پایان برسانید."
 
-#: src/widgets/window.rs:251
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "حذف صدا"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr ""
+"تا تک‌قاب‌ها بزرگ‌نمایی شد. برای کوچک‌نمایی رها کنید؛ ← و → یک قاب جابه‌جا می‌کنند."
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
+msgstr ""
+"برای برش، دو سر را بکشید. برای بزرگ‌نمایی تا تک‌قاب‌ها، دستگیره را نگه دارید یا "
+"آهسته حرکت دهید."
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "طول {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "نتوانست ویدیو را ذخیره کند"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "_بستن"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "تنها ویدیوهای شاخه‌های محلی را می‌توان ویرایش کرد"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "طول این ویدیو نامعلوم است، پس نمی‌توان ذخیره‌اش کرد"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "ویرایش‌شده"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "در حال ذخیرهٔ ویدیو"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr ""
+"نتوانست اصلی را جایگزین کند، ویدیوی ویرایش‌شده با نام {} نگه داشته شد: {}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "کوچک"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "متوسّط"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "کیفیت اصلی"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}، حدود {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "ذخیرهٔ رونوشت کوچک‌تر"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "رونوشت دوباره رمزگذاری می‌شود و اصلی دست‌نخورده می‌ماند."
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "_ذخیره…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "کوچک‌تر"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "در حال ذخیرهٔ رونوشت کوچک‌تر"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "نتوانست قاب را بگیرد"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "قاب {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "نتوانست قاب را ذخیره کند: {}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "۱۰ ثانیه به پس"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "۱۰ ثانیه به پیش"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "تغییر وضعیت مدّت و مانده"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "حجم صدا"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "خموشی یا ناخموشی"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "تنظیم حجم صدا"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "تکرار"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "نمایش زودتر زیرنویس"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "نمایش دیرتر زیرنویس"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "تأخیر"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "م"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "ب"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "زیرنویس‌ها"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "سبک"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "سفید"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "فیروزه‌ای"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "رنگ دیگر"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "کدری متن"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "هیچ‌کدام"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "سایه"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "لبه"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "کادر"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "یک‌دست"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "پس‌زمینه"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "ارتفاع"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "قلم"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "توپر"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "بازنشانی سبک"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "خاموش"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "افزودن پروندهٔ زیرنویس…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "صدا"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} ثانیه"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "زیرنویس‌ها خوانده نشدند"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr "پخش این ویدیو به پشتیبانی «{}» نیاز دارد که نصب نیست."
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr ""
+"ویدیو پخش نشد. ممکن است پرونده آسیب دیده باشد یا قالبی پشتیبانی‌نشده داشته "
+"باشد."
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "پخش کردن ویدیو"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · ف{} ق{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"پخش ویدیو در دسترس نیست. عنصرهای «playbin3» و «gtk4paintablesink» از "
+"GStreamer لازم است."
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "گشودن زیرنویس"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "شیار {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "کوتاه کردن"
+
+#: src/widgets/window.rs:391
 msgid "Show Details"
 msgstr "نمایش جزییات"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "به اصلی برگشت"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "نتوانست به اصلی برگردد"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "نتوانست قاب را ذخیره کند"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "{} ذخیره شد"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "این عکس حرکتی ندارد"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "عکس متحرک"

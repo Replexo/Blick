@@ -17,7 +17,7 @@
 
 //! Posters and episode names from the internet, for the gallery's films and
 //! shows, from services that need no account: TVmaze for shows and the
-//! iTunes Store for films. Only the name of the show or film is sent. What
+//! iTunes Store for films, and AniList for comics. Only the name is sent. What
 //! comes back is kept in the cache, so each is looked up once.
 
 use std::collections::HashMap;
@@ -205,4 +205,147 @@ async fn wikipedia_poster(title: &str, year: Option<u32>) -> Option<String> {
 pub async fn image(url: &str) -> Option<gdk::Texture> {
     let bytes = get(url).await?;
     gdk::Texture::from_bytes(&bytes).ok()
+}
+
+/// A comic as AniList knows it
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Comic {
+    pub writer: Option<String>,
+    pub summary: Option<String>,
+    pub genres: Vec<String>,
+}
+
+const COMIC_QUERY: &str = "query($search:String){Page(perPage:8){media(search:$search,type:MANGA){\
+title{romaji english native}synonyms description(asHtml:false)genres \
+staff(perPage:6,sort:RELEVANCE){edges{role node{name{full}}}}}}}";
+
+/// The comic called `name`, asked only when the user turned that on
+pub async fn comic(name: &str) -> Option<Comic> {
+    let settings = crate::application::LpApplication::default().settings();
+    if name.trim().is_empty() || !settings.boolean("comic-descriptions") {
+        return None;
+    }
+    let json = match read_cache("comic", name) {
+        Some(json) => json,
+        None => {
+            let body = serde_json::json!({ "query": COMIC_QUERY, "variables": { "search": name } }).to_string();
+            let message = soup::Message::new("POST", "https://graphql.anilist.co").ok()?;
+            message.set_request_body_from_bytes(
+                Some("application/json"),
+                Some(&glib::Bytes::from_owned(body.into_bytes())),
+            );
+            let bytes = session().send_and_read_future(&message, glib::Priority::LOW).await.ok()?;
+            // Too many questions, or no answer: asked again another time
+            if message.status() != soup::Status::Ok {
+                tracing::debug!("AniList answered {:?}", message.status());
+                return None;
+            }
+            let json: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+            write_cache("comic", name, &json);
+            json
+        }
+    };
+    best_comic(name, &json)
+}
+
+/// The comic in AniList's answer that has just the name asked for, not one
+/// that only sounds like it
+fn best_comic(name: &str, json: &serde_json::Value) -> Option<Comic> {
+    let plain = |text: &str| text.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+    let list = json["data"]["Page"]["media"].as_array()?;
+    let has_name = |media: &serde_json::Value, same: &dyn Fn(&str) -> bool| {
+        let titles = ["romaji", "english", "native"].map(|kind| media["title"][kind].as_str());
+        let others = media["synonyms"].as_array().into_iter().flatten().map(|name| name.as_str());
+        titles.into_iter().chain(others).flatten().any(same)
+    };
+    let exact = |title: &str| title.trim().to_lowercase() == name.trim().to_lowercase();
+    let wanted = plain(name);
+    let near = |title: &str| !wanted.is_empty() && plain(title) == wanted;
+    let media = list
+        .iter()
+        .find(|media| has_name(media, &exact))
+        .or_else(|| list.iter().find(|media| has_name(media, &near)))?;
+    let edges = media["staff"]["edges"].as_array();
+    let writer = edges.into_iter().flatten().find_map(|edge| {
+        let role = edge["role"].as_str()?;
+        (role.starts_with("Story") || role.starts_with("Original Story"))
+            .then(|| edge["node"]["name"]["full"].as_str().map(str::to_owned))
+            .flatten()
+    });
+    Some(Comic {
+        writer,
+        summary: media["description"].as_str().map(without_tags).filter(|text| !text.is_empty()),
+        genres: media["genres"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|genre| genre.as_str().map(str::to_owned))
+            .collect(),
+    })
+}
+
+/// `html` as plain text: AniList's descriptions have line breaks and
+/// italics as tags
+fn without_tags(html: &str) -> String {
+    let mut text = String::new();
+    let mut rest = html;
+    while let Some(start) = rest.find('<') {
+        text.push_str(&rest[..start]);
+        // A lone "<" is not a tag
+        let end = rest[start..].find('>').filter(|_| {
+            rest[start + 1..].starts_with(|c: char| c.is_ascii_alphabetic() || c == '/')
+        });
+        match end {
+            Some(end) => {
+                if rest[start..].starts_with("<br") {
+                    text.push('\n');
+                }
+                rest = &rest[start + end + 1..];
+            }
+            None => {
+                text.push('<');
+                rest = &rest[start + 1..];
+            }
+        }
+    }
+    text.push_str(rest);
+    let text = crate::comic::unescape(&text);
+    // At most one empty line in a row
+    let mut lines: Vec<&str> = Vec::new();
+    for line in text.lines().map(str::trim) {
+        if !(line.is_empty() && lines.last().is_none_or(|last| last.is_empty())) {
+            lines.push(line);
+        }
+    }
+    lines.join("\n").trim().to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn comic_with_the_same_name() {
+        let json = serde_json::json!({ "data": { "Page": { "media": [
+            { "title": { "romaji": "BLAME" }, "description": "One-shot" },
+            {
+                "title": { "romaji": "BLAME!", "english": null },
+                "synonyms": ["Buramu!"],
+                "description": "In a <i>future</i> Earth<br>\n<br><br>1 < 2 &amp; more",
+                "genres": ["Action"],
+                "staff": { "edges": [
+                    { "role": "Translator", "node": { "name": { "full": "A" } } },
+                    { "role": "Story & Art", "node": { "name": { "full": "Tsutomu Nihei" } } }
+                ] }
+            }
+        ] } } });
+        let comic = best_comic("Blame!", &json).unwrap();
+        assert_eq!(comic.writer.as_deref(), Some("Tsutomu Nihei"));
+        assert_eq!(comic.summary.as_deref(), Some("In a future Earth\n\n1 < 2 & more"));
+        assert_eq!(comic.genres, ["Action"]);
+        assert_eq!(best_comic("blame", &json).unwrap().summary.as_deref(), Some("One-shot"));
+        assert_eq!(best_comic("buramu", &json).unwrap(), comic);
+        assert_eq!(best_comic("Blame Academy", &json), None);
+        assert_eq!(best_comic("x", &serde_json::Value::Null), None);
+    }
 }

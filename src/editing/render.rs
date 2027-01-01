@@ -127,7 +127,8 @@ fn resize(image: &RgbaImage, width: u32, height: u32) -> RgbaImage {
 /// image in the file's original format, or in `target_mime_type` if given
 ///
 /// The colour profile and pixel density are kept when the format supports
-/// them. Other metadata is not written. The pixel work runs on a thread pool.
+/// them, and the EXIF data from JPEG to JPEG. Other metadata is not written.
+/// The pixel work runs on a thread pool.
 pub async fn render(
     file: gio::File,
     operations: Option<Operations>,
@@ -135,16 +136,25 @@ pub async fn render(
     target_mime_type: Option<glycin::MimeType>,
     cancellable: &gio::Cancellable,
 ) -> anyhow::Result<Vec<u8>> {
-    // Only reads the header, to know the format
-    let mut loader = glycin::Loader::new(file.clone());
-    loader.cancellable(cancellable.clone());
-    let mime_type = match target_mime_type {
+    let path = gio::prelude::FileExt::path(&file);
+    // What is read of a RAW photo is the JPEG inside it: in the file's own
+    // format there is nothing to give back, and a JPEG written over the RAW
+    // file would lose the photo
+    if target_mime_type.is_none() && path.as_deref().is_some_and(crate::raw::is_raw) {
+        anyhow::bail!("RAW photos are not written over");
+    }
+    let mime_type = match target_mime_type.or_else(|| path.as_deref().and_then(common_mime_type)) {
         Some(mime_type) => mime_type,
-        None => loader.load().await?.mime_type(),
+        // Only reads the header, to know the format
+        None => {
+            let mut loader = crate::raw::loader(file.clone()).await;
+            loader.cancellable(cancellable.clone());
+            loader.load().await?.mime_type()
+        }
     };
 
     let keep_icc_profile = supports_icc_profile(mime_type.clone()).await;
-    let mut loader = glycin::Loader::new(file);
+    let mut loader = crate::raw::loader(file).await;
     loader
         .accepted_memory_formats(MemoryFormatSelection::R8g8b8a8)
         .color_convert_icc_srgb(!keep_icc_profile)
@@ -209,17 +219,55 @@ pub async fn render(
     let _ = new_frame.set_pixel_density(pixel_density);
     let encoded = creator.create().await?;
 
-    Ok(encoded.data_full())
+    let data = encoded.data_full();
+    match path {
+        Some(path) => gio::spawn_blocking(move || super::exif::carry_over(&path, data))
+            .await
+            .map_err(|_| anyhow::anyhow!("Copying the metadata panicked")),
+        None => Ok(data),
+    }
 }
 
-/// Whether glycin can write colour profiles for this format
-async fn supports_icc_profile(mime_type: glycin::MimeType) -> bool {
-    let Ok(mut creator) = glycin::Creator::new(mime_type).await else {
-        return false;
+/// The format of the photo at `path` from its name, for the formats photos
+/// mostly come in, which saves starting a reader in its sandbox just to ask
+fn common_mime_type(path: &std::path::Path) -> Option<glycin::MimeType> {
+    let extension = path.extension()?.to_str()?.to_ascii_lowercase();
+    let mime_type = match extension.as_str() {
+        "jpg" | "jpeg" => "image/jpeg",
+        "png" => "image/png",
+        "webp" => "image/webp",
+        _ => return None,
     };
-    creator
-        .add_frame(1, 1, MemoryFormat::R8g8b8a8, vec![0; 4])
-        .is_ok_and(|frame| frame.set_color_icc_profile(Some(vec![0])).is_ok())
+    // Only when the file really is one: a PNG may be called .jpg
+    let start = std::fs::File::open(path).ok().and_then(|mut file| {
+        use std::io::Read;
+        let mut start = [0_u8; 12];
+        file.read_exact(&mut start).ok().map(|()| start)
+    })?;
+    let fits = match mime_type {
+        "image/jpeg" => start.starts_with(&[0xff, 0xd8, 0xff]),
+        "image/png" => start.starts_with(b"\x89PNG"),
+        _ => start.starts_with(b"RIFF") && &start[8..12] == b"WEBP",
+    };
+    fits.then(|| glycin::MimeType::new(mime_type.to_string()))
+}
+
+/// Whether glycin can write colour profiles for this format; asked once
+/// for each format, as asking starts a writer in its sandbox
+async fn supports_icc_profile(mime_type: glycin::MimeType) -> bool {
+    static KNOWN: std::sync::Mutex<Vec<(String, bool)>> = std::sync::Mutex::new(Vec::new());
+    let key = mime_type.to_string();
+    if let Some((_, supported)) = KNOWN.lock().unwrap().iter().find(|(known, _)| *known == key) {
+        return *supported;
+    }
+    let supported = match glycin::Creator::new(mime_type).await {
+        Ok(mut creator) => creator
+            .add_frame(1, 1, MemoryFormat::R8g8b8a8, vec![0; 4])
+            .is_ok_and(|frame| frame.set_color_icc_profile(Some(vec![0])).is_ok()),
+        Err(_) => false,
+    };
+    KNOWN.lock().unwrap().push((key, supported));
+    supported
 }
 
 fn rgba_from_strided(
@@ -297,6 +345,15 @@ mod tests {
 
     fn run(operations: Vec<Operation>) -> RgbaImage {
         apply_operations(numbered(), &Operations::new(operations)).unwrap()
+    }
+
+    #[test]
+    fn raw_files_are_never_written() {
+        for name in ["a.NEF", "b.cr3", "c.dng"] {
+            let file = gio::File::for_path(name);
+            let result = glib::MainContext::new().block_on(render(file, None, PixelEdits::default(), None, &gio::Cancellable::new()));
+            assert!(result.unwrap_err().to_string().contains("RAW"));
+        }
     }
 
     #[test]

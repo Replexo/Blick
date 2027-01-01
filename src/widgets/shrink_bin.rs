@@ -30,6 +30,9 @@ mod imp {
         /// Where the photo goes as it shrinks, such as the thumbnail it
         /// grows out of; `None` drops it down from the middle
         pub(super) origin: Cell<Option<graphene::Rect>>,
+        /// The thumbnail a photo swiped down goes back into, straight from
+        /// where it was
+        pub(super) landing: Cell<Option<graphene::Rect>>,
     }
 
     #[glib::object_subclass]
@@ -97,39 +100,43 @@ mod imp {
             // The photo shrinks and slides down, as if pushed away by the
             // fingers, fading as it goes; or it shrinks into its thumbnail
             let p = progress as f32;
-            let origin = self.origin.get();
-            let (centre, scale, opacity) = match origin {
-                Some(origin) => {
-                    // The photo's middle moves to the thumbnail's, and it
-                    // ends just inside it
-                    let shown = clip.unwrap_or_else(|| graphene::Rect::new(0., 0., bounds.width(), bounds.height()));
-                    let from = graphene::Point::new(
-                        bounds.x() + shown.x() + shown.width() / 2.,
-                        bounds.y() + shown.y() + shown.height() / 2.,
-                    );
-                    let to = origin.center();
-                    let end = (origin.width() / shown.width().max(1.)).min(origin.height() / shown.height().max(1.));
-                    let moved = graphene::Point::new(
-                        from.x() + (to.x() - from.x()) * p,
-                        from.y() + (to.y() - from.y()) * p,
-                    );
-                    // Scaled about the photo's own middle, not the widget's
-                    let offset = graphene::Point::new(
-                        bounds.center().x() - from.x(),
-                        bounds.center().y() - from.y(),
-                    );
-                    let scale = 1. + (end - 1.) * p;
-                    (
-                        graphene::Point::new(moved.x() + offset.x() * scale, moved.y() + offset.y() * scale),
-                        scale,
-                        1.,
-                    )
-                }
-                None => {
-                    let from = bounds.center();
-                    (graphene::Point::new(from.x(), from.y() + height * 0.3 * p), scale, 1. - progress)
-                }
+            let middle = bounds.center();
+            // Where the widget's middle goes, and its scale, so that the
+            // photo in it fills `thumbnail`, as it does there
+            let shown = clip.unwrap_or_else(|| graphene::Rect::new(0., 0., bounds.width(), bounds.height()));
+            let fill = |thumbnail: graphene::Rect| {
+                (thumbnail.width() / shown.width().max(1.)).max(thumbnail.height() / shown.height().max(1.))
             };
+            let seat = |thumbnail: graphene::Rect| {
+                let end = fill(thumbnail);
+                // The photo's middle is not always the widget's
+                let offset = (
+                    bounds.width() / 2. - shown.center().x(),
+                    bounds.height() / 2. - shown.center().y(),
+                );
+                let to = thumbnail.center();
+                (graphene::Point::new(to.x() + offset.0 * end, to.y() + offset.1 * end), end)
+            };
+            let between = |(from, a): (graphene::Point, f32), (to, b): (graphene::Point, f32), t: f32| {
+                let point =
+                    graphene::Point::new(from.x() + (to.x() - from.x()) * t, from.y() + (to.y() - from.y()) * t);
+                (point, a + (b - a) * t)
+            };
+            let pushed = (graphene::Point::new(middle.x(), middle.y() + height * 0.3 * p), scale);
+            // It stays solid on the way out of its thumbnail or back into it
+            let thumbnail = self.origin.get().or(self.landing.get());
+            let ((centre, scale), opacity) = match thumbnail {
+                Some(thumbnail) => (between((middle, 1.), seat(thumbnail), p), 1.),
+                None => (pushed, 1. - progress),
+            };
+            // Cropped to the thumbnail's shape on the way there
+            let visible = thumbnail.map_or(shown, |thumbnail| {
+                let end = fill(thumbnail).max(f32::EPSILON);
+                let width = shown.width() + (thumbnail.width() / end - shown.width()) * p;
+                let height = shown.height() + (thumbnail.height() / end - shown.height()) * p;
+                let middle = shown.center();
+                graphene::Rect::new(middle.x() - width / 2., middle.y() - height / 2., width, height)
+            });
             snapshot.save();
             snapshot.push_opacity(opacity);
             snapshot.translate(&centre);
@@ -139,8 +146,8 @@ mod imp {
                 -bounds.height() / 2.,
             ));
             // Only the photo, not the background around it
-            if let Some(clip) = clip {
-                snapshot.push_clip(&clip);
+            if clip.is_some() {
+                snapshot.push_clip(&visible);
             }
             match clip {
                 Some(clip) if own => {
@@ -184,18 +191,19 @@ impl LpShrinkBin {
 
     /// The widget that shrinks while everything else fades, or `None` to
     /// shrink everything
-    /// `clip`, in the widget's coordinates, is the part of it that shows
-    pub fn set_focus(&self, focus: Option<(&gtk::Widget, Option<graphene::Rect>)>) {
+    /// `clip`, in the widget's coordinates, is the part of it that shows,
+    /// and `picture` what is in it, when that is known
+    pub fn set_focus(&self, focus: Option<(&gtk::Widget, Option<graphene::Rect>, Option<gdk::Paintable>)>) {
         let imp = self.imp();
         if let Some((old, ..)) = imp.focus.take() {
             old.set_opacity(imp.focus_opacity.get());
         }
-        imp.focus.replace(focus.map(|(widget, clip)| {
+        imp.focus.replace(focus.map(|(widget, clip, picture)| {
             // A photo is drawn from its own picture, and hidden itself so
             // nothing of it stays behind; anything else as it shows
-            let picture = clip.and_then(|clip| {
+            let picture = picture.or_else(|| {
                 let image = widget.downcast_ref::<crate::widgets::LpImage>()?;
-                image.picture_at(f64::from(clip.width().max(clip.height())))
+                image.picture_at(f64::from(clip?.width().max(clip?.height())))
             });
             imp.focus_opacity.set(widget.opacity());
             let own = picture.is_some();
@@ -219,6 +227,17 @@ impl LpShrinkBin {
     pub fn set_origin(&self, origin: Option<graphene::Rect>) {
         self.imp().origin.set(origin);
         self.queue_draw();
+    }
+
+    /// The thumbnail the photo goes back into, in this widget's
+    /// coordinates; `None` lets it fade out below the middle
+    pub fn set_landing(&self, landing: Option<graphene::Rect>) {
+        self.imp().landing.set(landing);
+        self.queue_draw();
+    }
+
+    pub fn landing(&self) -> Option<graphene::Rect> {
+        self.imp().landing.get()
     }
 
     pub fn set_progress(&self, progress: f64) {

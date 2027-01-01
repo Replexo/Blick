@@ -91,6 +91,7 @@ mod imp {
 
     impl ObjectImpl for LpVideoEditor {
         fn constructed(&self) {
+            crate::gst_ready();
             self.parent_constructed();
             self.build();
         }

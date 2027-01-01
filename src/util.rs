@@ -19,6 +19,7 @@
 pub mod gettext;
 pub mod root;
 
+#[cfg(not(windows))]
 use std::ffi::CStr;
 use std::fmt::{Debug, Write};
 use std::path::{Path, PathBuf};
@@ -238,6 +239,12 @@ pub struct LocaleSettings {
     pub thousands_sep: Option<String>,
 }
 
+#[cfg(windows)]
+pub fn locale_settings() -> LocaleSettings {
+    LocaleSettings::default()
+}
+
+#[cfg(not(windows))]
 pub fn locale_settings() -> LocaleSettings {
     unsafe {
         let lconv = libc::localeconv();

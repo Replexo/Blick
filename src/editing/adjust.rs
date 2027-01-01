@@ -65,6 +65,19 @@ impl Property {
     ];
 }
 
+thread_local! {
+    static COPIED: std::cell::Cell<Option<Adjustments>> = const { std::cell::Cell::new(None) };
+}
+
+/// The adjustments copied from one photo, to paste onto others
+pub fn copied() -> Option<Adjustments> {
+    COPIED.get()
+}
+
+pub fn copy(adjustments: Adjustments) {
+    COPIED.set(Some(adjustments));
+}
+
 impl Adjustments {
     pub fn is_identity(&self) -> bool {
         *self == Self::default()

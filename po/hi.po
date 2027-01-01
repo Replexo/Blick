@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2024-08-03 22:54+0530\n"
 "Last-Translator: Scrambled777 <weblate.scrambled777@simplelogin.com>\n"
 "Language-Team: Hindi <indlinux-hindi@lists.sourceforge.net>\n"
@@ -19,73 +19,432 @@ msgstr ""
 "X-Generator: Gtranslator 46.1\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
-#, fuzzy
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
-msgstr "रद्द करें"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "Image Viewer"
+msgid "Image Viewer and Video Player"
+msgstr "छवि प्रदर्शक और वीडियो प्लेयर"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-#, fuzzy
-msgid "View and edit images"
-msgstr "छवियां देखें"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "छवियां और वीडियो देखें व संपादित करें"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "चित्र;चित्रोपमा;Loupe;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr "Picture;Graphics;Loupe;Blick;Video;Movie;छवि;तस्वीर;फ़ोटो;ग्राफिक्स;वीडियो;फिल्म;एल्बम;किताब;कॉमिक;"
 
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "छवि गुण पार्श्वपट्टी दिखाएं"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
-msgid ""
-"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
 msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick अंतर्निर्मित संपादन वाला एक छवि प्रदर्शक और वीडियो प्लेयर है। अपनी फ़ोटो और "
+"वीडियो देखें, उनका विवरण जानें और अलग संपादक खोले बिना तुरंत बदलाव करें।"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
-msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+msgid ""
+"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+msgstr "ब्रश, हाइलाइटर, रेखाओं, तीरों, आकृतियों और पाठ से छवियों पर निशान लगाएं"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
-msgid "Crop to an aspect ratio, rotate, flip and resize"
-msgstr ""
+msgid "Adjust brightness, contrast, highlights, shadows and saturation"
+msgstr "चमक, कंट्रास्ट, हाइलाइट, छाया और संतृप्ति समायोजित करें"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgstr "आस्पेक्ट अनुपात में काटें, घुमाएं, पलटें और आकार बदलें"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
-msgstr ""
+msgstr "हर संपादन को पूर्ववत और फिर से करें, और प्रति सहेजें या मूल को बदलें"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
-msgid "Blick is based on Loupe, the GNOME image viewer."
-msgstr ""
+msgid "Play videos with subtitles, audio tracks and a frame preview"
+msgstr "उपशीर्षक, ऑडियो ट्रैक और फ्रेम पूर्वावलोकन के साथ वीडियो चलाएं"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
-msgid "Marking up an image"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
-msgid "Adjusting colours"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
-msgid "Cropping"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr "वीडियो को सटीक फ्रेम तक ट्रिम करें, ध्वनि हटाएं, घुमाएं, पलटें और छोटी प्रतियां सहेजें"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
+msgid "Blick is based on Loupe, the GNOME image viewer."
+msgstr "Blick, GNOME के छवि प्रदर्शक Loupe पर आधारित है।"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
+msgid "Marking up an image"
+msgstr "छवि पर निशान लगाना"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
+msgid "Adjusting colours"
+msgstr "रंग समायोजित करना"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
+msgid "Cropping"
+msgstr "काटना"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
+msgid ""
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
@@ -122,260 +481,390 @@ msgstr "पृष्ठभूमि के रूप में निर्ध�
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "वरीयताएं"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "नई विंडो"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "सहायता खोलें"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "कीबोर्ड शॉर्टकट दिखाएं"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "विंडो बंद करें"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "बंद करें"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "छवियां नेविगेट करें"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "अगली छवि"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "पिछली छवि"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "पहली छवि"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "अंतिम छवि"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "छवि घुमाएं"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "दक्षिणावर्त घुमाएं"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "वामावर्त घुमाएं"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "छवि जूम करें"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "बड़ा करें"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "छोटा करें"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "सर्वोत्तम अनुरूप"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "मूल पैमाना"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "200% पैमाना"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "पैन दृश्य"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "बाएं पैन करें"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "दाएं पैन करें"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "ऊपर पैन करें"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "नीचे पैन करें"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "दृश्य"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "पूर्णस्क्रीन टॉगल करें"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "लाइब्रेरी में स्लाइड शो शुरू करें"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "पूर्णस्क्रीन छोड़ें"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "छवि गुण टॉगल करें"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "मुख्य मेनू दिखाएं"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:229
-msgctxt "shortcut window"
-msgid "Open Editing View"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:235
-msgctxt "shortcut window"
-msgid "Crop"
-msgstr ""
+msgstr "संपादन"
 
 #: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
-msgid "Replace Original"
-msgstr ""
+msgid "Open Editing View"
+msgstr "संपादन दृश्य खोलें"
 
 #: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
-msgid "Save As"
-msgstr ""
+msgid "Crop"
+msgstr "काटें"
 
 #: data/resources/shortcuts-dialog.ui:253
-#, fuzzy
+#: data/resources/shortcuts-dialog.ui:448
+msgctxt "shortcut window"
+msgid "Replace Original"
+msgstr "मूल को बदलें"
+
+#: data/resources/shortcuts-dialog.ui:259
+msgctxt "shortcut window"
+msgid "Save As"
+msgstr "ऐसे सहेजें"
+
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "रद्द करें"
 
-#: data/resources/shortcuts-dialog.ui:271
-#, fuzzy
-msgctxt "shortcut window"
-msgid "Mirror Horizontally"
-msgstr "क्षैतिज (_H)"
-
-#: data/resources/shortcuts-dialog.ui:277
-#, fuzzy
-msgctxt "shortcut window"
-msgid "Mirror Vertically"
-msgstr "लंबवत (_V)"
-
 #: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
-msgid "Apply Crop"
-msgstr ""
+msgid "Mirror Horizontally"
+msgstr "क्षैतिज प्रतिबिंब बनाएं"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:289
+msgctxt "shortcut window"
+msgid "Mirror Vertically"
+msgstr "लम्बवत प्रतिबिंब बनाएं"
+
+#: data/resources/shortcuts-dialog.ui:295
+msgctxt "shortcut window"
+msgid "Apply Crop"
+msgstr "काट-छांट लागू करें"
+
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:294
-msgctxt "shortcut window"
-msgid "Select, Move and Resize Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:300
-msgctxt "shortcut window"
-msgid "Brush"
-msgstr ""
+msgstr "मार्कअप"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
-msgid "Line"
-msgstr ""
+msgid "Select, Move and Resize Markup"
+msgstr "मार्कअप चुनें, खिसकाएं और आकार बदलें"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
-msgid "Arrow"
-msgstr ""
+msgid "Brush"
+msgstr "ब्रश"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
-msgid "Rectangle"
-msgstr ""
+msgid "Line"
+msgstr "रेखा"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
-msgid "Ellipse"
-msgstr ""
+msgid "Arrow"
+msgstr "तीर"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
-msgid "Text"
-msgstr ""
+msgid "Rectangle"
+msgstr "आयत"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
+msgid "Ellipse"
+msgstr "दीर्घवृत्त"
+
+#: data/resources/shortcuts-dialog.ui:342
+msgctxt "shortcut window"
+msgid "Text"
+msgstr "पाठ"
+
+#: data/resources/shortcuts-dialog.ui:348
+msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "रबड़"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "वीडियो"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "चलाएं या रोकें"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "10 सेकंड पीछे जाएं"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "10 सेकंड आगे जाएं"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "पिछला फ्रेम"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "अगला फ्रेम"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "पिछला या अगला अध्याय"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "मूक"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "पूर्ण स्क्रीन"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "पिछली या अगली फाइल"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "फ्रेम कॉपी करें"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "वीडियो संपादक"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "चुने हुए हैंडल को एक फ्रेम खिसकाएं"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "पूर्ववत करें"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "पुनः करें"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "प्रति सहेजें"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
 msgid "translator-credits"
 msgstr "Scrambled777 <weblate.scrambled777@simplelogin.com>"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick अब तयशुदा छवि प्रदर्शक है"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
-msgstr ""
+msgstr "Blick को तयशुदा छवि प्रदर्शक नहीं बनाया जा सका"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick अब तयशुदा वीडियो प्लेयर है"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "Blick को तयशुदा वीडियो प्लेयर नहीं बनाया जा सका"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "बाद में (_L)"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "अद्यतन करें (_U)"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} उपलब्ध है"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "फ़ोटो और वीडियो"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "सभी फाइलें"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "नई विंडो में खोलें"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "निर्देशिका में अन्य फाइलें सूचीबद्ध नहीं की जा सकी।"
+
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "स्क्रीनशॉट"
 
 #. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
@@ -402,7 +891,8 @@ msgid "N"
 msgstr "N"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "S"
 
@@ -416,450 +906,832 @@ msgstr "E"
 msgid "W"
 msgstr "W"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
-msgstr ""
+msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
-msgstr ""
+msgstr "Display P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
-msgstr ""
+msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
-msgstr ""
+msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
-msgstr ""
+msgstr "अनिर्दिष्ट"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
-#, fuzzy, rust-format
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
+#, rust-format
 msgid "Unknown ({})"
-msgstr "अज्ञात"
+msgstr "अज्ञात ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
-msgstr ""
+msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
-msgstr ""
+msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
-msgstr ""
+msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
-msgstr ""
+msgstr "Gamma 2.4"
 
 #. / Returns localized date + time format
 #. Translators: This is the date and time format we use in metadata output etc.
 #. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "रद्दी से छवि पुनर्स्थापित करने में विफल"
 
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "पीछे"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "अध्याय"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "स्थिति"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "पिछला अध्याय"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "10 सेकंड पीछे"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "10 सेकंड आगे"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "अगला अध्याय"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "गति"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "स्लीप टाइमर बंद"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "{} मिनट में रुकेगा"
+msgstr[1] "{} मिनट में रुकेगा"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "स्लीप टाइमर"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "ऑडियो पुस्तकें चलाने के लिए GStreamer के बेस प्लगइन चाहिए"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "रोकें"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "चलाएं"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "ऑडियो पुस्तक चल रही है"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "विषय सूची"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "छोटा पाठ"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "बड़ा पाठ"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "पुस्तक का फॉन्ट (_F)"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "दो पृष्ठ (_T)"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "पाठ"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "पुस्तक नहीं खोली जा सकी"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "समाप्त करें"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "अगला: {}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "जारी रखें"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "पृष्ठ पर जाएं"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "पृष्ठ"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "जाएं (_G)"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "पठन सेटिंग"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "पुस्तकें दिखाएं"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "दो पृष्ठ"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "पुस्तकें"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "यह पृष्ठ पढ़ा नहीं जा सका"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "कॉमिक का कुछ भाग पढ़ा नहीं जा सका"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "{} में से पृष्ठ {}"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "पृष्ठ {} / {}"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "पढ़ने की दिशा"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "बाएं से दाएं"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "दाएं से बाएं"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "पृष्ठ अभिन्यास"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "एक पृष्ठ"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "निरंतर स्क्रॉल"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "आकार"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "पृष्ठ के अनुरूप"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "चौड़ाई के अनुरूप"
+
 #: src/widgets/drag_overlay.ui:15
-#, fuzzy
 msgid "Drop Image to View"
-msgstr "Image Viewer"
+msgstr "देखने के लिए छवि यहां छोड़ें"
 
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "चमकीलापन"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "कंट्रास्ट"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "हाइलाइट"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "छाया"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "संतृप्ति"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "समायोजन कॉपी या चिपकाएं"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "समायोजन कॉपी करें (_C)"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "समायोजन चिपकाएं (_P)"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
-msgstr ""
+msgstr "हेक्स रंग"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "छवि से रंग चुनें"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "सीधा करें"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "लम्बवत"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "क्षैतिज"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "सीधा करें, {} डिग्री"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "लम्बवत परिप्रेक्ष्य, {}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "क्षैतिज परिप्रेक्ष्य, {}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
-msgstr ""
+msgstr "मुक्त"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
-#, fuzzy
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
-msgstr "मूल पैमाना"
+msgstr "मूल"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
-msgstr ""
+msgstr "वर्ग"
 
-#: src/widgets/edit/crop.rs:842
-#, fuzzy
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
-msgstr "छवि मिटाने में विफल"
+msgstr "छवि संपादित करने में विफल"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr ""
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "लम्बवत परिप्रेक्ष्य"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "क्षैतिज परिप्रेक्ष्य"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
-msgstr ""
+msgstr "5:4"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
-msgstr ""
+msgstr "4:3"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
-msgstr ""
+msgstr "3:2"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
-msgstr ""
+msgstr "16:9"
 
-#: src/widgets/edit/crop.ui:188
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
-msgstr ""
+msgstr "लैंडस्केप"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
-msgstr ""
+msgstr "पोर्ट्रेट"
 
-#: src/widgets/edit/crop.ui:217
-#, fuzzy
-msgid "Rotate Counter Clockwise"
-msgstr "वामावर्त घुमाएं"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "आस्पेक्ट अनुपात"
 
-#: src/widgets/edit/crop.ui:224
-#, fuzzy
-msgid "Rotate Clockwise"
-msgstr "दक्षिणावर्त घुमाएं"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "सीधा करें और परिप्रेक्ष्य"
 
-#: src/widgets/edit/crop.ui:231
-#, fuzzy
-msgid "Mirror Horizontally"
-msgstr "क्षैतिज (_H)"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "बाएं घुमाएं"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr ""
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "दाएं घुमाएं"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr ""
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
+msgstr "क्षैतिज पलटें"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "आकार बदलें…"
+
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "रीसेट करें"
+
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
-msgstr ""
+msgstr "इस दृश्य के बदलाव पूर्ववत करें"
 
 #: src/widgets/edit/crop_selection.ui:46
 msgid "Crop Selection"
-msgstr ""
+msgstr "चयन तक काटें"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
-msgstr ""
+msgstr "नीला"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
-msgstr ""
+msgstr "पीला"
 
-#: src/widgets/edit/markup.ui:99
-#, fuzzy
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
-msgstr "पुनः लोड करें (_R)"
+msgstr "लाल"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
-msgstr ""
+msgstr "नारंगी"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
-msgstr ""
+msgstr "हरा"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr ""
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "मनपसंद"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
-msgstr ""
+msgstr "सेरिफ़"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
-msgstr ""
+msgstr "मोनोस्पेस"
 
-#: src/widgets/edit/markup.ui:389
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
-msgstr ""
+msgstr "हस्तलेख"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "सैन्स"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "px"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "धुंध"
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "आकार"
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "चौड़ाई"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "पाठ शैली"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "पाठ शैली: {}, {}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "रबड़ का आकार"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "रबड़ का आकार: {}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "रेखा की चौड़ाई"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "रेखा की चौड़ाई: {}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "पाठ आकार"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "{} पिक्सेल"
+msgstr[1] "{} पिक्सेल"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "रंग: {}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "रूपरेखा"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "भरा हुआ"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "पिक्सेलेट"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "पाठ की पृष्ठभूमि"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "रंग चुनें"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "खिसकाएं, आकार बदलें और घुमाएं"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
-msgstr ""
+msgstr "तूलिका"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
-msgstr ""
+msgstr "हाइलाइटर"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
-msgstr ""
+msgstr "रेखा"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
-msgstr ""
+msgstr "तीर"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
-msgstr ""
+msgstr "आयत"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
-msgstr ""
+msgstr "वृत्त"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr ""
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "धुंधला करें"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
-msgstr ""
+msgstr "रबड़"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "रंग"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
 msgid "Resize Image"
-msgstr "छवियां देखें"
+msgstr "छवि का आकार बदलें"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
-#, fuzzy
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
-msgstr "रद्द करें"
+msgstr "रद्द करें (_C)"
 
 #: src/widgets/edit/resize_dialog.ui:22
 msgid "_Resize"
-msgstr ""
+msgstr "आकार बदलें (_R)"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "चौड़ाई (_W)"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
 msgid "_Height"
-msgstr "ऊंचाई (_e)"
+msgstr "ऊंचाई (_H)"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "प्रतिशत में आकार"
+
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "छवि सहेजी जा रही है"
 
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/widgets/edit_window.rs:453
-#, fuzzy
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "छवि कॉपी की गई।"
+
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "छवि कॉपी नहीं की जा सकी।"
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "इस छवि की कोई ऐसी फाइल नहीं है जिसे बदला जा सके।"
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "केवल स्थानीय फाइलें बदली जा सकती हैं।"
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "छवि फाइल नहीं मिली: {}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "{} के लिए संपादित छवि लिखने में विफल: {}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "संपादित छवि लिखना विफल रहा।"
+
+#: src/widgets/edit_window.rs:967
 msgid "Moving Original to Trash"
-msgstr "छवि को रद्दी में ले जाएं"
+msgstr "मूल को रद्दी में ले जाया जा रहा है"
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
-#, fuzzy
-msgid "Failed to save image."
-msgstr "छवि मिटाने में विफल"
-
-#: src/widgets/edit_window.rs:476
+#: src/widgets/edit_window.rs:998
 msgid "Finalizing Save Operation"
-msgstr ""
+msgstr "सहेजने की प्रक्रिया पूरी की जा रही है"
 
-#: src/widgets/edit_window.rs:531
-#, fuzzy
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"{} को बदलने में विफल: {}\n"
+"\n"
+"मूल रद्दी में है। संपादित छवि उसी फोल्डर में {} नाम से रखी गई है।"
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "{} को बदलने में विफल: {}"
+
+#: src/widgets/edit_window.rs:1038
+msgid "Failed to save image."
+msgstr "छवि सहेजने में विफल।"
+
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
-msgstr "छवि प्रिंट करें"
+msgstr "छवि संपादित की जा रही है"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
-#, fuzzy
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
-msgstr "छवि मिटाने में विफल"
+msgstr "छवि संपादित करने में विफल।"
 
-#: src/widgets/edit_window.rs:610
-#, fuzzy
-msgid "Saving Image"
-msgstr "छवियां नेविगेट करें"
-
-#: src/widgets/edit_window.rs:622
-#, fuzzy
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
-msgstr "छवि मिटाने में विफल"
+msgstr "छवि सहेजने में विफल"
 
-#: src/widgets/edit_window.rs:991
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "ट्रिम करें (_T)"
+
+#: src/widgets/edit_window.rs:1770
 msgid "Save Changes?"
-msgstr ""
+msgstr "परिवर्तन सहेजें?"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr ""
+"वीडियो के कुछ संपादन सहेजे नहीं गए हैं। बिना सहेजे बंद करने पर ये बदलाव हमेशा के लिए खो "
+"जाएंगे।"
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
 msgstr ""
+"छवि के कुछ संपादन सहेजे नहीं गए हैं। बिना सहेजे बंद करने पर ये बदलाव हमेशा के लिए खो जाएंगे।"
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "रद्द करें"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "त्यागें (_D)"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr ""
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
+msgid "_Save"
+msgstr "सहेजें (_S)"
 
-#: src/widgets/edit_window.rs:999
-msgid "Save"
-msgstr ""
-
-#: src/widgets/edit_window.ui:33
+#: src/widgets/edit_window.ui:38
 msgid "Hold to Show Original"
-msgstr ""
+msgstr "मूल देखने के लिए दबाए रखें"
 
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
 msgid "Undo"
 msgstr "पूर्ववत करें"
 
-#: src/widgets/edit_window.ui:46
+#: src/widgets/edit_window.ui:51
 msgid "Redo"
-msgstr ""
+msgstr "पुनः करें"
 
-#: src/widgets/edit_window.ui:120
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "छवि सहेजने की तैयारी हो रही है"
+
+#: src/widgets/edit_window.ui:125
 msgid "Crop"
-msgstr ""
+msgstr "काटें"
 
-#: src/widgets/edit_window.ui:124
+#: src/widgets/edit_window.ui:129
 msgid "Cr_op"
-msgstr ""
+msgstr "काटें (_o)"
 
-#: src/widgets/edit_window.ui:133
+#: src/widgets/edit_window.ui:138
 msgid "Adjust"
-msgstr ""
+msgstr "समायोजन"
 
-#: src/widgets/edit_window.ui:137
+#: src/widgets/edit_window.ui:142
 msgid "A_djust"
-msgstr ""
+msgstr "समायोजन (_d)"
 
-#: src/widgets/edit_window.ui:146
+#: src/widgets/edit_window.ui:151
 msgid "Markup"
-msgstr ""
+msgstr "मार्कअप"
 
-#: src/widgets/edit_window.ui:150
+#: src/widgets/edit_window.ui:155
 msgid "_Markup"
-msgstr ""
+msgstr "मार्कअप (_M)"
 
-#: src/widgets/edit_window.ui:160
-msgid "_Save"
-msgstr ""
-
-#: src/widgets/edit_window.ui:181
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
-msgstr ""
+msgstr "प्रति सहेजें… (_S)"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr ""
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "छोटी प्रति सहेजें… (_m)"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "फ्रेम को छवि के रूप में सहेजें (_F)"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
-msgstr ""
-
-#: src/widgets/edit_window.ui:217
-#, fuzzy
-msgid "Original image will be moved to the trash."
-msgstr "छवि को रद्दी में ले जाया गया"
+msgstr "मूल को बदलें (_R)"
 
 #: src/widgets/error_details.rs:80
 msgid ""
 "The following error occurred. If you think this is an issue with the "
 "program, please include this information when you report the error."
 msgstr ""
+"निम्न त्रुटि हुई। यदि आपको लगता है कि यह प्रोग्राम की समस्या है, तो त्रुटि की सूचना देते "
+"समय यह जानकारी शामिल करें।"
 
 #: src/widgets/error_details.ui:4
-#, fuzzy
 msgid "Error Details"
-msgstr "त्रुटि संदेश"
+msgstr "त्रुटि विवरण"
 
 #: src/widgets/error_details.ui:19
-#, fuzzy
 msgid ""
 "The image loader reported the following when trying to load or edit the "
 "image. Please include this information when you report an error. If "
 "possible, please also provide the image that causes the issue."
 msgstr ""
-"छवि लोड करने का प्रयास करते समय छवि लोडर ने निम्नलिखित रिपोर्ट दी। जब आप किसी त्रुटि "
-"की रिपोर्ट करें तो कृपया यह जानकारी शामिल करें। यदि संभव हो तो कृपया वह छवि भी उपलब्ध "
-"कराएं जिसके कारण समस्या उत्पन्न हुई है।"
+"छवि को लोड या संपादित करते समय छवि लोडर ने निम्न सूचना दी। त्रुटि की सूचना देते समय यह "
+"जानकारी शामिल करें। हो सके तो वह छवि भी दें जिससे समस्या होती है।"
 
 #: src/widgets/error_details.ui:24
 msgid "Error Message"
@@ -873,7 +1745,1000 @@ msgstr "त्रुटि संदेश कॉपी करें"
 msgid "Report _Issue"
 msgstr "समस्या की रिपोर्ट करें (_I)"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "जनवरी"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "फरवरी"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "मार्च"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "अप्रैल"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "मई"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "जून"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "जुलाई"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "अगस्त"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "सितम्बर"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "अक्टूबर"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "नवम्बर"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "दिसम्बर"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} फ़ोटो"
+msgstr[1] "{} फ़ोटो"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} वीडियो"
+msgstr[1] "{} वीडियो"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "मानचित्र"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "स्थान"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "फिल्में"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "टीवी कार्यक्रम"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "लोग"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "कोई परिणाम नहीं"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "कोई और शब्द, स्थान, तारीख या नाम आज़माएं"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "अभी कोई पसंदीदा नहीं"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "किसी फ़ोटो या वीडियो पर दिल का निशान लगाएं, वह यहां दिखेगा"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "हाल में मिटाए गए में कुछ नहीं"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr "आपके मिटाए फ़ोटो और वीडियो रद्दी खाली होने तक यहां रहते हैं"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "कोई वीडियो नहीं"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "आपके लाइब्रेरी फोल्डरों के वीडियो यहां दिखते हैं"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "कोई स्क्रीनशॉट नहीं"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "आपके लिए हुए स्क्रीनशॉट यहां दिखते हैं"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "इस दिन का कुछ नहीं"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "पिछले वर्षों में इस दिन ली गई फ़ोटो यहां दिखती हैं"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "कोई प्रतिरूप नहीं"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "आपकी लाइब्रेरी में कोई फ़ोटो दो बार नहीं है"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "कोई कॉमिक नहीं"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr "आपके लाइब्रेरी फोल्डरों की कॉमिक यहां दिखती हैं: CBZ, CBR, CB7 और CBT फाइलें"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "कोई पुस्तक नहीं"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"आपके लाइब्रेरी फोल्डरों की EPUB फाइलें, और Books नामक फोल्डर की PDF फाइलें यहां दिखती हैं"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "कोई ऑडियो पुस्तक नहीं"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr "M4B फाइलें और Audiobooks नामक फोल्डर में ध्वनि फाइलों के फोल्डर यहां दिखते हैं"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "कोई फ़ोटो नहीं"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "सर्वर को इस व्यक्ति की कोई फ़ोटो नहीं मिली, या उसने उत्तर नहीं दिया"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "कुछ भी छिपा नहीं"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "आपकी छिपाई फ़ोटो केवल यहां दिखती हैं"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "यहां कुछ नहीं"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "इस पृष्ठ के फ़ोटो और वीडियो यहां दिखते हैं"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "लाइब्रेरी"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "पसंदीदा"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "हाल में जोड़े गए"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "प्रतिरूप"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "छिपे हुए"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "हाल में मिटाए गए"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "आज के दिन"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "पैनोरमा"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "360° फ़ोटो"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "एनिमेटेड"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "मोशन फ़ोटो"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "वीडियो"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "कॉमिक"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "ऑडियो पुस्तकें"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "एलबम"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "सभी एल्बम"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "अधिक"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "पासकोड दोहराएं"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "नया पासकोड"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "पासकोड निर्धारित करें"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "छिपी फ़ोटो और वीडियो केवल इस पासकोड से खुलते हैं।"
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "पासकोड"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "छिपे हुए लॉक हैं"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "निर्धारित करें (_S)"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "अनलॉक करें (_U)"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "100 MB से अधिक"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "10 से 100 MB"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "1 से 10 MB"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "1 MB से कम"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "नया एल्बम… (_N)"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "नया एल्बम…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "इस एल्बम से हटाएं"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "एल्बम का नाम"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "नया एल्बम"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "बनाएं (_r)"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "स्मार्ट एल्बम हटाएं (_R)"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "नाम बदलें (_R)…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "एल्बम मिटाएं (_D)"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "पिन करने के लिए पार्श्वपट्टी में खींचें"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "{} में जोड़ा जा रहा है…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "{} में जोड़ा गया"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "{} बनाया गया"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "एल्बम का नाम बदलें"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "नाम बदलें (_R)"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "{} को मिटाएं?"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "एल्बम {} पर से मिटाया जाएगा। उसकी फ़ोटो वहीं रहेंगी।"
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "मिटाएं (_D)"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "एल्बम मिटाएं?"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "एल्बम का फोल्डर और उसमें मौजूद सब कुछ रद्दी में चला जाएगा।"
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "मुख्य मेनू"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "वर्ष"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "महीने"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "सभी फ़ोटो"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "छोटे थंबनेल"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "बड़े थंबनेल"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "खोलें (_O)…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "नई विंडो (_N)"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "स्लाइड शो (_S)"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "वरीयताएं (_P)"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "कीबोर्ड शॉर्टकट (_K)"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "Blick के बारे में (_A)"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "पार्श्वपट्टी दिखाएं"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "सबसे नया पहले (_N)"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "सबसे पुराना पहले (_O)"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "नाम (अ–ज्ञ) (_N)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "आकार (सबसे बड़ा पहले) (_S)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "प्रकार (_T)"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "पूरी फ़ोटो दिखाएं (_W)"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "छांटें"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "खोजें"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "एल्बम के रूप में सहेजें (_S)"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "नाम, तारीख, स्थान और पाठ खोजें"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "चुनें"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "आयात करें (_I)"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "अतिरिक्त प्रतियां चुनें"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "हर एक की सबसे अच्छी प्रति रखता है और बाकी को चुनता है"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "सभी चुनें"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "फ़ोटो जोड़ें"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "आपके लाइब्रेरी फोल्डरों के फ़ोटो और वीडियो यहां दिखते हैं"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "अभी कोई व्यक्ति नहीं"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr "Immich या PhotoPrism में लोगों के नाम दें, और वे अपनी फ़ोटो के साथ यहां दिखेंगे"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "स्थान वाली कोई फ़ोटो नहीं"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "स्थान चालू रखकर ली गई फ़ोटो यहां दिखती हैं"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "एल्बम खाली है"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr ""
+"अपने कंप्यूटर से फ़ोटो और वीडियो जोड़ें, या लाइब्रेरी में उन्हें चुनकर \"एल्बम में जोड़ें\" चुनें"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "फ़ोटो जोड़ें… (_A)"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "एल्बम में जोड़ें (_A)"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "अपलोड करें (_U)"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "पसंदीदा (_F)"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "बहाल करें (_R)"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "स्थायी रूप से मिटाएं (_P)"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "{} पुस्तक नहीं पढ़ी"
+msgstr[1] "{} पुस्तकें नहीं पढ़ीं"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "{} % पढ़ा"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "सभी पुस्तकें"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "सभी कॉमिक"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "पढ़ी गईं"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "{} बाकी"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "फिर से पढ़ें"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "शुरू करें"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "आगे पढ़ें"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "सभी को पढ़ा हुआ चिह्नित करें (_R)"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "सभी को अपठित चिह्नित करें (_U)"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "{} पुस्तक"
+msgstr[1] "{} पुस्तकें"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "डाउनलोड किया जा रहा है…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} मिनट"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} घं {} मिनट"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · सीज़न {}"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "इन्हें रद्दी में ले जाने से {} खाली होगा"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "मदें चुनें"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "{} चयनित"
+msgstr[1] "{} चयनित"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "क्लाउड फ़ोटो उनके सर्वर पर ही बदली और मिटाई जाती हैं"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "डाउनलोड नहीं हो सका: {}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "सर्वर पर से भी मिटाएं?"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "सर्वर पर से मिटाएं?"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] ""
+"{} फ़ोटो सर्वर की अपनी रद्दी में जाएगी, जहां से उसे कुछ समय तक बहाल किया जा सकता है।"
+msgstr[1] ""
+"{} फ़ोटो सर्वर की अपनी रद्दी में जाएंगी, जहां से उन्हें कुछ समय तक बहाल किया जा सकता है।"
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "केवल यहां (_H)"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "यहां और सर्वर पर (_S)"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "{} मद बहाल की गई"
+msgstr[1] "{} मदें बहाल की गईं"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "{} मद को स्थायी रूप से मिटाएं?"
+msgstr[1] "{} मदों को स्थायी रूप से मिटाएं?"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "इन्हें बहाल नहीं किया जा सकता।"
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr "RAW फ़ोटो जैसी हैं वैसी रहती हैं; घुमाई हुई प्रति सहेजने के लिए कोई एक खोलें"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "केवल इस कंप्यूटर की फ़ोटो समायोजित की जा सकती हैं"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "{} फ़ोटो समायोजित करें?"
+msgstr[1] "{} फ़ोटो समायोजित करें?"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "फ़ोटो बदल दी जाती हैं, और पहले वाली रद्दी में चली जाती हैं।"
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "समायोजित करें (_A)"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "नाम, 1 से क्रमांकित"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "{} मद का नाम बदलें"
+msgstr[1] "{} मदों का नाम बदलें"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "ये पहले से सर्वर पर हैं"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "{} फाइल {} पर अपलोड हो रही है…"
+msgstr[1] "{} फाइलें {} पर अपलोड हो रही हैं…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "मूल आकार"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "बड़ा (2560 पिक्सेल)"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "मध्यम (1280 पिक्सेल)"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "छोटा (640 पिक्सेल)"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "{} फ़ोटो निर्यात करें"
+msgstr[1] "{} फ़ोटो निर्यात करें"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "प्रतियां आपके चुने फोल्डर में सहेजी जाती हैं।"
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "फोल्डर चुनें… (_C)"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "इस उपकरण का सब कुछ पहले ही आयात हो चुका है"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "आयात के बाद उपकरण से मिटाएं"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "{} नई मद आयात करें?"
+msgstr[1] "{} नई मदें आयात करें?"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "इन्हें आपकी लाइब्रेरी के एक नए फोल्डर में कॉपी किया जाता है।"
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "सीज़न {}"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "{} कड़ी"
+msgstr[1] "{} कड़ियां"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "{} सीज़न"
+msgstr[1] "{} सीज़न"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "सी{} क{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "जारी रखें {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "चलाएं {}"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "शुरू से"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "{} कड़ी"
+msgstr[1] "{} कड़ियां"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "कड़ी {}"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "देखा हुआ · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "{} मिनट बाकी"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "देखा हुआ"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "समेटें"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "और दिखाएं"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "फ़ोटो"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "पढ़ना"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "सिंक किए गए"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "उपकरण"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "अनपिन करें (_U)"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "नया स्मार्ट एल्बम"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "“{}” के लिए मिली हर फ़ोटो और वीडियो दिखाता है, नई भी।"
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "पिछली फ़ोटो"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "अगली फ़ोटो"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "बंद करें"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "यहां दिखाने के लिए कोई फ़ोटो नहीं है"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "स्लाइड शो चल रहा है"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "मोशन फ़ोटो चलाएं"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "चारों ओर देखें"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "फ़ोटो डाउनलोड नहीं हो सकी"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -882,26 +2747,28 @@ msgstr ""
 "कोई छवि लोडर उपलब्ध नहीं है। हो सकता है कि संगतता संस्करण “{}” वाला “glycin-"
 "loaders” पैकेज स्थापित न हो।"
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "छवि प्रारूप “{} ({})” ज्ञात है लेकिन स्थापित नहीं है।"
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "अज्ञात छवि प्रारूप “{} ({})।”"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "इस छवि को लोड करने के लिए पर्याप्त मुक्त मेमोरी उपलब्ध नहीं है।"
 
-#: src/widgets/image_page.rs:280
-#, fuzzy, rust-format
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
+#, rust-format
 msgid "Failed to load image file: {}"
-msgstr "छवि मिटाने में विफल"
+msgstr "छवि फाइल लोड करने में विफल: {}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr "या तो छवि फाइल दूषित है या उसमें असमर्थित तत्व हैं।"
 
@@ -915,18 +2782,13 @@ msgstr "इससे खोलें (_O)…"
 msgid "_Print…"
 msgstr "छापें (_P)…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "घुमाएं"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "पृष्ठभूमि के रूप में निर्धारित करें (_S)…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-#, fuzzy
-msgid "_Delete"
-msgstr "मिटाएं"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -944,160 +2806,681 @@ msgstr "अधिक जानकारी (_I)"
 msgid "_Reload"
 msgstr "पुनः लोड करें (_R)"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "बाएं घुमाएं"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "दाएं घुमाएं"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "पृष्ठभूमि के रूप में निर्धारित करें।"
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "पृष्ठभूमि निर्धारित नहीं कर सके।"
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "पिछली छवि"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "अगली छवि"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "छोटा करें"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "बड़ा करें"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
-msgstr ""
+msgstr "ज़ूम टॉगल करें"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
-msgstr ""
+msgstr "निश्चित स्तर तक ज़ूम करें"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
-msgstr ""
+msgstr "मनपसंद ज़ूम स्तर"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
-msgstr ""
+msgstr "निर्दिष्ट स्तर तक ज़ूम करें"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "समर्थित छवि प्रारूप"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "सभी फाइलें"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "छवि खोलें"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
-msgstr ""
+msgstr "अद्यतन (_U)"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "फ्रेम क्लिपबोर्ड पर कॉपी किया गया"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "छवि क्लिपबोर्ड पर कॉपी की गई"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "छवि को रद्दी में ले जाया गया"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "छवि को रद्दी में ले जाने में विफल"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "क्लाउड फ़ोटो उनके सर्वर पर से मिटाएं"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "छवि को स्थायी रूप से मिटाएं?"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "छवि “{}” को मिटाने के बाद यह स्थायी रूप से खो जाएगी।"
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "रद्द करें"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "मिटाएं"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "छवि मिटाने में विफल"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "नई विंडो (_N)"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "यहां ले जाएं… (_M)"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "खोलें (_O)…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "यहां कॉपी करें… (_C)"
 
-#: src/widgets/image_window.ui:64
-#, fuzzy
-msgid "_Make Default Image Viewer"
-msgstr "Image Viewer के बारे में (_A)"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "संग्रह बनाएं… (_A)"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "सहायता (_H)"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "मोशन फ़ोटो चलाएं (_M)"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "कीबोर्ड शॉर्टकट (_K)"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "फ्रेम सहेजें (_F)"
 
-#: src/widgets/image_window.ui:82
-msgid "_About Blick"
-msgstr ""
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "मूल पर लौटें (_R)"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "सभी छवियों के लिए क्रियाएं"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "पार्श्वपट्टी टॉगल करें"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "पूर्णस्क्रीन टॉगल करें"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "मुख्य मेनू"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "छवि गुण"
 
-#: src/widgets/image_window.ui:197
-#, fuzzy
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
-msgstr "छवि प्रिंट करें"
+msgstr "छवि संपादित करें"
 
-#: src/widgets/image_window.ui:204
-#, fuzzy
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
-msgstr "अगली छवि"
+msgstr "छवि में पाठ चुनें"
 
-#: src/widgets/image_window.ui:292
-#, fuzzy
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "अगली कड़ी"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "पसंदीदा"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
-msgstr "छवियां देखें"
+msgstr "छवियां देखें व संपादित करें"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "छवियों को यहां खींचें और छोड़ें"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "फाइल खोलें (_O)…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "छवियां यहां ले जाएं"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "छवियां यहां कॉपी करें"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "सभी छवियां नहीं ले जाई जा सकीं"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "सभी छवियां कॉपी नहीं की जा सकीं"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "संग्रह नहीं बनाया जा सका"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "सामान्य"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "दिखावट"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "सिस्टम के अनुसार"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "हल्का"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "गहरा"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "एक्सेंट रंग"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "टील"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "गुलाबी"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "बैंगनी"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "स्लेट"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "तयशुदा ऐप"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "तयशुदा फ़ोटो प्रदर्शक और वीडियो प्लेयर"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "“फाइलें” से फ़ोटो और वीडियो Blick में खोलें"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "तयशुदा बनाएं"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "तयशुदा"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "अद्यतन"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "अद्यतन के बारे में याद दिलाएं"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "GitHub पर नया संस्करण आने पर बताता है"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "कीबोर्ड शॉर्टकट"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "फोल्डर"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr "इन फोल्डरों और इनके अंदर के फोल्डरों के फ़ोटो और वीडियो लाइब्रेरी में दिखते हैं"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "फोल्डर जोड़ें… (_A)"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "नेटवर्क फोल्डर जोड़ें… (_N)"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "दिखाए गए"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "आइकॉन और छोटी छवियां छोड़ें"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "400 पिक्सेल से छोटी तस्वीरें शामिल नहीं करता"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "लाइब्रेरी में वीडियो दिखाएं"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "फ़ोटो में पाठ खोजें"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr "कंप्यूटर के बिजली से जुड़े रहने पर इसकी फ़ोटो पढ़ता है; कहीं कुछ नहीं भेजा जाता"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "सभी PDF फाइलें पुस्तकों के रूप में दिखाएं"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr "अन्यथा केवल Books, Comics या Calibre Library नामक फोल्डर वाली"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "अन्य ऐप के साथ पसंदीदा साझा करें"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"इन्हें हर फ़ोटो के साथ XMP फाइल में पांच सितारों के रूप में रखता है, जिसे digiKam, "
+"darktable और Immich पढ़ते हैं"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "पूरी फ़ोटो दिखाएं"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "हर फ़ोटो को कटे वर्ग के बजाय उसके अपने आकार में दिखाता है"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "इस आधार पर छांटें"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "सबसे नया पहले"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "सबसे पुराना पहले"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "नाम"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "प्रकार"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "गोपनीयता"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "इंटरनेट"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "पोस्टर और कड़ियों के नाम डाउनलोड करें"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr "केवल कार्यक्रम या फिल्म का नाम TVmaze, iTunes और Wikipedia को भेजता है"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "कॉमिक के विवरण खोजें"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr ""
+"जिन कॉमिक का अपना विवरण या विधा नहीं है, उनका केवल शीर्षक AniList को भेजता है"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "भंडारण"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "संपादित फ़ोटो के मूल रखें"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"इससे \"मूल पर लौटें\" संपादन को पूर्ववत कर सकता है। मूल इसी कंप्यूटर पर रहते हैं, इसलिए "
+"धुंधला किया चेहरा उनमें अब भी है"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr "ज़रूरत पड़ने पर ये फिर बन जाते हैं, जिसमें अगली बार थोड़ा समय लगता है।"
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "थंबनेल"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "पोस्टर और कड़ियों के नाम"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "फ़ोटो में मिला पाठ"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "संपादित फ़ोटो के मूल"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "संपादित फ़ोटो को अब मूल रूप में नहीं लौटाया जा सकेगा।"
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "गिना जा रहा है…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "साफ़ करें"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "फोल्डर हटाएं"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "सिंक"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "खाते"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr "आपके सर्वरों और खातों के फ़ोटो, वीडियो, कॉमिक और पुस्तकें लाइब्रेरी में दिखते हैं"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "खाता जोड़ें… (_A)"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "इस कंप्यूटर पर प्रतियां रखें"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr ""
+"हर फ़ोटो को खोलने पर डाउनलोड करने के बजाय सभी डाउनलोड करता है ताकि वे बिना इंटरनेट खुलें"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "डाउनलोड"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "बैकअप लें"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr "इस कंप्यूटर के फ़ोटो और वीडियो खाते में कॉपी होते हैं, और नए आते ही"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "यहां बैकअप लें"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "स्थिति"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "नेटवर्क फोल्डर जोड़ें"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "किसी सर्वर या दूसरे कंप्यूटर द्वारा साझा किए गए फोल्डर का पता।"
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "जोड़ें (_A)"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "पता smb://, sftp:// या nfs:// से शुरू होता है"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "बैकअप जांचें"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "सर्वर पर कॉपी की गई हर फाइल के बारे में उससे पूछता है"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "जांचें"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "जगह खाली करें…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "खाता हटाएं"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "खाता जोड़ें"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "फिल्में, कॉमिक और पुस्तकें"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "साइन इन (_S)"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "ईमेल"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "पासवर्ड या API कुंजी"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"API कुंजी के लिए ईमेल खाली छोड़ें। सिंगल साइन-ऑन के साथ, Immich में खाता सेटिंग के अंतर्गत "
+"कुंजी बनाएं"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "उपयोक्ता नाम"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "ऐप पासवर्ड"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr "ब्राउज़र से साइन इन करें, या Nextcloud में सेटिंग, सुरक्षा के अंतर्गत ऐप पासवर्ड बनाएं"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "पासवर्ड"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "बिना साइन इन वाले सर्वर के लिए दोनों खाली छोड़ें"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente साइन इन के लिए आपको ईमेल से कोड भेजता है। Ente के अपने सर्वरों के लिए पता खाली छोड़ें"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr "आपकी फ़ोटो वाले फोल्डर का पता, जैसे https://nas.example/dav/photos"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "एक्सेस कुंजी"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "गुप्त कुंजी"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"बकेट का पता, जैसे https://s3.example/photos। Garage, MinIO, Backblaze और अन्य के "
+"साथ चलता है"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr ""
+"या दोनों खाली छोड़ें और Quick Connect का उपयोग करें। फिल्में और कार्यक्रम सर्वर से चलते हैं"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr ""
+"API कुंजी के लिए ईमेल खाली छोड़ें। आपने कहां पढ़ना रोका था, यह सर्वर पर रखा जाता है"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "API कुंजी"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr ""
+"API कुंजी Kavita में सेटिंग, खाता के अंतर्गत है। आपने कहां पढ़ना रोका था, यह सर्वर पर रखा "
+"जाता है"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr ""
+"अपने ब्राउज़र में Dropbox में साइन इन करें और Blick को अनुमति दें, फिर Dropbox का दिखाया "
+"कोड चिपकाएं"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "सर्वर का पता"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "Quick Connect का उपयोग करें"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "ब्राउज़र से साइन इन करें"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "Dropbox खोलें (_O)"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "Blick की यह प्रति Dropbox के बिना बनाई गई है"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "इस सर्वर पर भरोसा करें?"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} अपना खुद का प्रमाणपत्र उपयोग करता है, जिसकी कोई गारंटी नहीं देता। इस फिंगरप्रिंट को "
+"अपने सर्वर वाले से मिलाएं:"
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "भरोसा करें (_T)"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1128,11 +3511,6 @@ msgstr "cm"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "in"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "px"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1197,7 +3575,8 @@ msgstr "क्षैतिज (_H)"
 msgid "_Vertical"
 msgstr "लंबवत (_V)"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "छवि आकार"
 
@@ -1213,75 +3592,95 @@ msgstr "जगह भरें (_F)"
 msgid "H_eight"
 msgstr "ऊंचाई (_e)"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "छवि प्रारूप"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "रिजोल्यूशन"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "प्रारूप"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} फ्रेम/से"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "अज्ञात"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr ", पारदर्शी"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr ", ग्रेस्केल"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr ", {}\\u{202F}bit"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
-msgstr ""
+msgstr " सेमी"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
-msgstr ""
+msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
+#: src/widgets/properties_view.rs:456
 msgid " m"
-msgstr ""
+msgstr " मी"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
-msgstr ""
+msgstr " मिमी"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
-msgstr ""
+msgstr " पाइका"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
-msgstr ""
+msgstr " पॉइंट"
 
-#: src/widgets/properties_view.rs:386
-#, fuzzy
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
-msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
+msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
-#, fuzzy
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
-msgstr "{}\\u{202F}s"
+msgstr "{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:407
-#, fuzzy
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
-msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
+msgstr "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "छवि निर्देशांक कॉपी किए गए"
 
@@ -1298,185 +3697,503 @@ msgid "URI"
 msgstr "URI"
 
 #: src/widgets/properties_view.ui:66
-#, fuzzy
 msgid "Physical Size"
-msgstr "फाइल आकार"
-
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr ""
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "छवि प्रारूप"
+msgstr "भौतिक आकार"
 
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "अवधि"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "फ्रेम रेट"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "वीडियो कोडेक"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "ऑडियो कोडेक"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "फाइल आकार"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "फाइल निर्मित"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "फाइल संशोधित"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "स्थान"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "निर्देशांक कॉपी करें"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "स्थान खोलें"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "मूलतः निर्मित"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
-msgstr ""
+msgstr "निर्माता"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
-msgstr ""
+msgstr "कॉपीराइट"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
-msgstr ""
+msgstr "टिप्पणी"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "एपर्चर"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "एक्सपोज़र"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ISO"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "फोकल लंबाई"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "निर्माता, मॉडल"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
-msgstr ""
+msgstr "लेंस"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
-msgstr ""
+msgstr "सॉफ्टवेयर"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
-msgstr ""
+msgstr "ICC प्रोफाइल"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
-msgstr ""
+msgstr "CICP"
+
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "टाइमलाइन"
 
 #: src/widgets/text_layer.rs:116
-#, fuzzy
 msgid "Copy"
-msgstr "कॉपी करें (_C)"
-
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr ""
+msgstr "कॉपी करें"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
 msgid "Text copied to clipboard"
-msgstr "छवि क्लिपबोर्ड पर कॉपी की गई"
+msgstr "पाठ क्लिपबोर्ड पर कॉपी किया गया"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "समूह से हटाएं"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
-msgstr ""
+msgstr "क्या नया है"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "अद्यतन जांचे जा रहे हैं…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick अद्यतन है"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:207
-msgid "Could Not Check for Updates"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:210
-msgid "Check your internet connection and try again."
-msgstr ""
-
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
-msgid "Try Again"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:220
-#, rust-format
-msgid "Blick {} Is Available"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:224
-#, rust-format
-msgid "You have version {}"
-msgstr ""
+msgstr "संस्करण {}"
 
 #: src/widgets/update_dialog.rs:227
+msgid "Could Not Check for Updates"
+msgstr "अद्यतन नहीं जांचे जा सके"
+
+#: src/widgets/update_dialog.rs:230
+msgid "Check your internet connection and try again."
+msgstr "अपना इंटरनेट कनेक्शन जांचें और फिर कोशिश करें।"
+
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
+msgid "Try Again"
+msgstr "फिर कोशिश करें"
+
+#: src/widgets/update_dialog.rs:240
+#, rust-format
+msgid "Blick {} Is Available"
+msgstr "Blick {} उपलब्ध है"
+
+#: src/widgets/update_dialog.rs:244
+#, rust-format
+msgid "You have version {}"
+msgstr "आपके पास संस्करण {} है"
+
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:232
-msgid "Update"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:236
-msgid "Open Download Page"
-msgstr ""
+msgstr "बाद में"
 
 #: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr ""
+msgid "Update"
+msgstr "अद्यतन करें"
 
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:256
+msgid "Open Download Page"
+msgstr "डाउनलोड पृष्ठ खोलें"
+
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
-msgstr ""
+msgstr "डाउनलोड विफल रहा।"
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "नया संस्करण उपयोग करने के लिए Blick फिर से चालू करें।"
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
-msgstr ""
+msgstr "Blick फिर से चालू करें"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "खुली हुई विंडो में इंस्टॉल पूरा करें।"
 
-#: src/widgets/window.rs:251
-msgid "Show Details"
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "ध्वनि हटाएं"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr "एक-एक फ्रेम तक ज़ूम किया गया। ज़ूम घटाने के लिए छोड़ें, ← और → एक फ्रेम खिसकाते हैं।"
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
 msgstr ""
+"ट्रिम करने के लिए सिरे खींचें। एक-एक फ्रेम तक ज़ूम करने के लिए हैंडल दबाए रखें या धीरे खिसकाएं।"
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "लंबाई {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "वीडियो सहेजा नहीं जा सका"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "बंद करें (_C)"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "केवल स्थानीय फोल्डरों के वीडियो संपादित किए जा सकते हैं"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "इस वीडियो की लंबाई अज्ञात है, इसलिए इसे सहेजा नहीं जा सकता"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "संपादित"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "वीडियो सहेजा जा रहा है"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr "मूल को बदला नहीं जा सका, संपादित वीडियो {} नाम से रखा गया है: {}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "छोटा"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "मध्यम"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "मूल गुणवत्ता"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}, लगभग {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "छोटी प्रति सहेजें"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "प्रति को फिर से एन्कोड किया जाता है और मूल जैसा है वैसा रहता है।"
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "सहेजें (_S)…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "और छोटा"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "छोटी प्रति सहेजी जा रही है"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "फ्रेम नहीं लिया जा सका"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "फ्रेम {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "फ्रेम सहेजा नहीं जा सका: {}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "10 सेकंड पीछे जाएं"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "10 सेकंड आगे जाएं"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "अवधि/शेष टॉगल करें"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "आवाज़"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "मूक करें/आवाज़ चालू करें"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "आवाज़ समायोजित करें"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "दोहराएं"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "उपशीर्षक पहले दिखाएं"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "उपशीर्षक बाद में दिखाएं"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "विलंब"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "म"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "ब"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "उपशीर्षक"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "शैली"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "सफेद"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "सियान"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "अन्य रंग"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "पाठ अपारदर्शिता"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "कुछ नहीं"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "छाया"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "किनारा"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "डिब्बा"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "ठोस"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "ऊंचाई"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "फॉन्ट"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "गाढ़ा"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "शैली रीसेट करें"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "बंद"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "उपशीर्षक फाइल जोड़ें…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "ऑडियो"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} से"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "उपशीर्षक पढ़े नहीं जा सके"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr "इस वीडियो को चलाने के लिए “{}” का समर्थन चाहिए, जो इंस्टॉल नहीं है।"
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr "वीडियो चलाया नहीं जा सका। फाइल खराब हो सकती है या उसका प्रारूप असमर्थित है।"
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "वीडियो चल रहा है"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · सी{} क{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"वीडियो प्लेबैक उपलब्ध नहीं है। GStreamer के “playbin3” और “gtk4paintablesink” तत्व "
+"चाहिए।"
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "उपशीर्षक खोलें"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "ट्रैक {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "ट्रिम"
+
+#: src/widgets/window.rs:391
+msgid "Show Details"
+msgstr "विवरण दिखाएं"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "मूल पर लौटाया गया"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "मूल पर लौटाया नहीं जा सका"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "फ्रेम सहेजा नहीं जा सका"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "{} सहेजा गया"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "इस फ़ोटो में कोई गति नहीं है"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "मोशन फ़ोटो"

@@ -128,7 +128,7 @@
 }
 
 .gallery .poster-title {
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .gallery .episode-picture {
@@ -266,7 +266,7 @@ button.heart-beat image {
 }
 
 .comic-reader .comic-header {
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6) 60%, transparent);
   box-shadow: none;
 }
 
@@ -288,4 +288,19 @@ button.heart-beat image {
 /* The books panel opens on the right */
 .comic-reader .comic-panel-button image {
   -gtk-icon-transform: scaleX(-1);
+}
+
+/* E-books: the text on the page itself, not in a box of another colour */
+textview.book-text,
+textview.book-text > text {
+  background: none;
+}
+
+/* Photos one after another, on the whole screen */
+.slideshow {
+  background-color: black;
+}
+
+.slideshow .toolbar {
+  border-radius: 999px;
 }

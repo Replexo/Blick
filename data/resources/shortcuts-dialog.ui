@@ -209,6 +209,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut window">Start Slideshow in the Library</property>
+            <property name="accelerator">F5</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes" context="shortcut window">Leave Fullscreen</property>
             <property name="accelerator">Escape</property>
           </object>

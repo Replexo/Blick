@@ -70,7 +70,7 @@ impl Drop for SaveGuard<'_> {
 }
 
 /// Whether `path` is inside the document portal's FUSE mount
-fn is_document_portal_path(path: &std::path::Path) -> bool {
+pub(super) fn is_document_portal_path(path: &std::path::Path) -> bool {
     use std::ffi::OsStr;
     use std::path::Component;
 
@@ -108,8 +108,9 @@ fn path_free_message(message: &str, paths: &[&std::path::Path]) -> String {
 /// symlinks are never touched, and synced to disk. Afterwards it gets the metadata
 /// (permissions, owner, …) of `original`, which has to be a resolved path and not a
 /// symlink. Meant to run in a blocking thread.
-fn write_tmp_file(original: &std::path::Path, data: &[u8]) -> std::io::Result<std::path::PathBuf> {
+pub(super) fn write_tmp_file(original: &std::path::Path, data: &[u8]) -> std::io::Result<std::path::PathBuf> {
     use std::io::Write;
+    #[cfg(unix)]
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 
     for n in 0..100 {
@@ -117,12 +118,11 @@ fn write_tmp_file(original: &std::path::Path, data: &[u8]) -> std::io::Result<st
             std::io::Error::new(std::io::ErrorKind::InvalidInput, "path has no file name")
         })?;
 
-        let mut file = match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&tmp)
-        {
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        options.mode(0o600);
+        let mut file = match options.open(&tmp) {
             Ok(file) => file,
             Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(err) => return Err(err),
@@ -143,9 +143,12 @@ fn write_tmp_file(original: &std::path::Path, data: &[u8]) -> std::io::Result<st
                     tracing::warn!("Failed to copy file attributes: {err}");
                     // At least keep the permissions
                     if let Ok(metadata) = std::fs::metadata(original) {
+                        #[cfg(unix)]
                         file.set_permissions(std::fs::Permissions::from_mode(
                             metadata.permissions().mode() & 0o7777,
                         ))?;
+                        #[cfg(not(unix))]
+                        file.set_permissions(metadata.permissions())?;
                     }
                 }
                 // The copied modification time belongs to the old content
@@ -335,8 +338,8 @@ mod imp {
                 obj.imp().cancel();
             });
 
-            // Escape closes an open pill (aspect ratios, markup options or
-            // colours, colour picking) before it closes the editor
+            // Escape closes an open pill (aspect ratios, markup colours,
+            // colour picking) before it closes the editor
             klass.install_action("edit.escape", None, move |obj, _, _| {
                 let imp = obj.imp();
                 if !imp
@@ -876,18 +879,18 @@ mod imp {
             let _saving = self.show_saving();
 
             let Some(opened_file) = obj.original_image().file() else {
-                self.show_save_error("The image has no file that could be replaced.");
+                self.show_save_error(&gettext("The image has no file that could be replaced."));
                 return Err(());
             };
             let Some(opened_path) = opened_file.path() else {
-                self.show_save_error("Only local files can be replaced.");
+                self.show_save_error(&gettext("Only local files can be replaced."));
                 return Err(());
             };
             // Follow symlinks, the real file is replaced and not the link
             let current_path = match std::fs::canonicalize(&opened_path) {
                 Ok(path) => path,
                 Err(err) => {
-                    self.show_save_error(&format!("Failed to resolve the image file: {err}"));
+                    self.show_save_error(&gettext_f("Failed to find the image file: {}", [err]));
                     return Err(());
                 }
             };
@@ -920,13 +923,15 @@ mod imp {
             {
                 Ok(Ok(tmp_path)) => gio::File::for_path(tmp_path),
                 Ok(Err(err)) => {
-                    self.show_save_error(&format!(
-                        "Failed to write edited image for {name}: {err}"
+                    // Translators: The name of the image and the reason
+                    self.show_save_error(&gettext_f(
+                        "Failed to write the edited image for {}: {}",
+                        [name.to_string(), err.to_string()],
                     ));
                     return Err(());
                 }
                 Err(_) => {
-                    self.show_save_error("Writing the edited image panicked.");
+                    self.show_save_error(&gettext("Writing the edited image failed."));
                     return Err(());
                 }
             };
@@ -1008,13 +1013,15 @@ mod imp {
                 );
                 if keep_tmp {
                     tracing::warn!("Original is gone, keeping '{}'", tmp_file.uri());
-                    self.show_save_error(&format!(
-                        "Failed to move the edited image to {name}: {reason}\n\nThe original is in the trash. The edited image was kept as {tmp_name} in the same folder."
+                    self.show_save_error(&gettext_f(
+                        "Failed to replace {}: {}\n\nThe original is in the trash. The edited image was kept as {} in the same folder.",
+                        [name.to_string(), reason.to_string(), tmp_name.to_string()],
                     ));
                 } else {
                     Self::remove_tmp_file(&tmp_file).await;
-                    self.show_save_error(&format!(
-                        "Failed to move the edited image to {name}: {reason}"
+                    self.show_save_error(&gettext_f(
+                        "Failed to replace {}: {}",
+                        [name.to_string(), reason.to_string()],
                     ));
                 }
                 return Err(());
@@ -1772,9 +1779,9 @@ impl LpEditWindow {
                 }),
             );
 
-            dialog.add_response("cancel", &gettext("Cancel"));
-            dialog.add_response("discard", &gettext("Discard"));
-            dialog.add_response("save", &gettext("Save"));
+            dialog.add_response("cancel", &gettext("_Cancel"));
+            dialog.add_response("discard", &gettext("_Discard"));
+            dialog.add_response("save", &gettext("_Save"));
 
             dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
 

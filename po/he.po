@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Loupe main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 08:25+0100\n"
+"POT-Creation-Date: 2026-12-31 16:49+0100\n"
 "PO-Revision-Date: 2026-08-04 17:13+0300\n"
 "Last-Translator: Yaron Shahrabani <sh.yaron@gmail.com>\n"
 "Language-Team: Hebrew <yoseforb@gmail.com>\n"
@@ -20,73 +20,435 @@ msgstr ""
 "X-Generator: Poedit 3.9\n"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:2
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:6
-#: src/widgets/image_window.rs:1008
-#, fuzzy
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:7
+#: src/widgets/image_window.rs:1284 src/widgets/window.rs:604
 msgid "Blick"
-msgstr "ביטול"
+msgstr "Blick"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:3
-msgid "Image Viewer"
-msgstr "מציג תמונות"
+msgid "Image Viewer and Video Player"
+msgstr "מציג תמונות ונגן וידאו"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:4
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:10
-msgid "View and edit images"
-msgstr "הצגה ועריכה של תמונות"
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:11
+msgid "View and edit images and videos"
+msgstr "צפייה ועריכה של תמונות וסרטונים"
 
 #: data/io.github.Replexo.Blick.desktop.in.in:12
-#, fuzzy
-msgid "Picture;Graphics;Loupe;Blick;"
-msgstr "תמונה;תמונות;הצגה;גרפיקה;מציג תמונות;לופ;"
+msgid "Picture;Graphics;Loupe;Blick;Video;Movie;"
+msgstr "Picture;Graphics;Loupe;Blick;Video;Movie;תמונה;תמונות;גרפיקה;וידאו;סרטון;סרט;אלבום;ספר;קומיקס;"
 
 # msgctxt "shortcut window"
 #: data/io.github.Replexo.Blick.gschema.xml.in:6
 msgid "Show the image properties sidebar"
 msgstr "הצגת מאפייני תמונה בסרגל הצד"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:12
-msgid ""
-"Blick is an image viewer with built-in editing. Browse your images, view "
-"their metadata, and make quick edits without opening a separate editor."
+#: data/io.github.Replexo.Blick.gschema.xml.in:15
+msgid "Light or dark style, or the system's"
 msgstr ""
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:14
-msgid ""
-"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+#: data/io.github.Replexo.Blick.gschema.xml.in:19
+msgid "Blick made itself the default for images and videos on its first start"
 msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:23
+msgid "Folders the gallery shows; empty for the whole home folder"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:27
+msgid "Salted hash of the passcode of the gallery's Hidden album"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:36
+msgid "Order of the gallery's albums"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:40
+msgid "Look up posters and episode names of films and shows on the internet"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:45
+msgid "Size of video subtitles"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:49
+msgid "Colour of video subtitles, unless the subtitle file gives one"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:54
+msgid "Opacity of the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:58
+msgid "Font family of subtitles, empty for the system font"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:62
+msgid "Whether subtitles are bold"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:67
+msgid "Edge around the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:72
+msgid "Box behind the subtitle text"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:77
+msgid ""
+"Height of subtitles above the bottom of the video, as a part of its height"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:82
+msgid "Accent colour, or the system's"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:86
+msgid "Tell when a new version is out"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:90
+msgid "Leave icons and images smaller than 400 pixels out of the gallery"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:94
+msgid "Show videos in the gallery's Library"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:98
+msgid "Whether the gallery sidebar's More group is open"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:102
+msgid "Album folders pinned to the gallery's sidebar"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:106
+msgid ""
+"Keep a copy of every cloud photo on this computer, instead of downloading "
+"each when it is opened"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:110
+msgid ""
+"The cloud account new photos and videos are backed up to, or empty for none"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:114
+msgid ""
+"Show each photo whole in its square in the library, instead of filling the "
+"square"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:123
+msgid "How comics are sorted: last read, by title, or newest file first"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:127
+msgid ""
+"Keep favorites as five stars in an XMP file beside each photo, for other apps"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:131
+msgid "Addresses of folders on the network, connected when the library opens"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:135
+msgid ""
+"Show every PDF file in the library folders among the books, not only those "
+"in a folder for books"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:139
+msgid "Text size of e-books, in points"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:143
+msgid "Show e-books in a font with serifs, as printed books are"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:147
+msgid "Show e-books as two pages side by side, as an open book"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:151
+msgid "How fast audiobooks play"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:155
+msgid "Look up descriptions and genres missing in comics on AniList, by title"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:159
+msgid "Searches kept as albums: the name of each and what it searches"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:163
+msgid "Read the text in photos on this computer, so search finds it"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:168
+msgid "Size of the thumbnails in the library, from smallest to largest"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:179
+msgid "Order of the gallery: newest or oldest first, by name, size or type"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:183
+msgid "When to tell about a new release again, in seconds since 1970"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:187
+msgid ""
+"Keep the original of a photo when an edit is saved over it, so it can be "
+"reverted"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.gschema.xml.in:191
+msgid "Play the next video in the folder when one ends"
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:13
+msgid ""
+"Blick is an image viewer and video player with built-in editing. Browse your "
+"photos and videos, view their details, and make quick edits without opening "
+"a separate editor."
+msgstr ""
+"Blick הוא מציג תמונות ונגן וידאו עם עריכה מובנית. אפשר לדפדף בתמונות "
+"ובסרטונים, לראות את הפרטים שלהם ולבצע עריכות מהירות בלי לפתוח עורך נפרד."
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:15
-msgid "Adjust brightness, contrast, highlights, shadows and saturation"
-msgstr ""
+msgid ""
+"Mark up images with a brush, highlighter, lines, arrows, shapes and text"
+msgstr "סימון על תמונות בעזרת מברשת, מדגיש, קווים, חצים, צורות וטקסט"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:16
-msgid "Crop to an aspect ratio, rotate, flip and resize"
-msgstr ""
+msgid "Adjust brightness, contrast, highlights, shadows and saturation"
+msgstr "התאמת בהירות, ניגודיות, אזורים בהירים, צללים ורוויה"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:17
+msgid "Crop to an aspect ratio, rotate, flip and resize"
+msgstr "חיתוך ליחס ממדים, סיבוב, היפוך ושינוי גודל"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:18
 msgid "Undo and redo every edit, and save a copy or replace the original"
-msgstr ""
+msgstr "ביטול וביצוע חוזר של כל עריכה, ושמירת עותק או החלפת המקור"
 
 #: data/io.github.Replexo.Blick.metainfo.xml.in.in:19
-msgid "Blick is based on Loupe, the GNOME image viewer."
-msgstr ""
+msgid "Play videos with subtitles, audio tracks and a frame preview"
+msgstr "ניגון סרטונים עם כתוביות, פסי קול ותצוגה מקדימה של תמוניות"
 
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:28
-msgid "Marking up an image"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:32
-msgid "Adjusting colours"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:36
-msgid "Cropping"
-msgstr ""
-
-#: data/io.github.Replexo.Blick.metainfo.xml.in.in:76
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:20
 msgid ""
-"First release of Blick, based on Loupe 51.1. It adds Markup, Adjust and "
+"Trim videos to the exact frame, remove the sound, rotate, flip and save "
+"smaller copies"
+msgstr ""
+"קיצוץ סרטונים בדיוק של תמונית, הסרת הקול, סיבוב, היפוך ושמירת עותקים קטנים "
+"יותר"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:22
+msgid "Blick is based on Loupe, the GNOME image viewer."
+msgstr "Blick מבוסס על Loupe, מציג התמונות של GNOME."
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:31
+msgid "Marking up an image"
+msgstr "סימון על תמונה"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:35
+msgid "Adjusting colours"
+msgstr "התאמת צבעים"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:39
+msgid "Cropping"
+msgstr "חיתוך"
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:83
+msgid ""
+"Pinching past the largest library size opens the photo under your fingers, "
+"growing it out of its thumbnail."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:84
+msgid ""
+"Zooming the library keeps the thumbnail under the pointer in place, and a "
+"pinch no longer scrolls."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:85
+msgid ""
+"Swiping a photo down slides it down as it shrinks, without the ghost image."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:86
+msgid "Sharper library thumbnails."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:87
+msgid ""
+"The AppImage no longer closes when it opens a photo with a GPS location."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:92
+msgid "Video thumbnails are twice as sharp."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:93
+msgid ""
+"Docks show Blick under its own icon when it was added from the AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:98
+msgid ""
+"Touchpad gestures: swipe down with two fingers to leave a photo, and swipe "
+"sideways to go back in the library."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:99
+msgid ""
+"Boxes and circles resize by width and height from their corners and edges, "
+"with the right arrows, and text being typed can be selected by dragging."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:100
+msgid "Holding Shift while resizing a crop keeps its shape."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:101
+msgid "New text starts smaller."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:102
+msgid ""
+"Subtitle files that GStreamer could not read now load, and a broken one no "
+"longer stops the video."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:103
+msgid "Long lists of subtitle and audio languages scroll."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:104
+msgid ""
+"Blick can be installed from its own Flatpak repository and gets updates with "
+"flatpak update."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:109
+msgid ""
+"The library makes thumbnails in the background, loads them faster and keeps "
+"them much smaller, and zooming grows the thumbnails smoothly."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:110
+msgid ""
+"Videos open at once, with chapters, the next episode of a show, and clean "
+"pictures after jumping in H.265 videos."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:111
+msgid ""
+"The editor shows the photo across the whole window, with the markup options "
+"in a column at the right."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:112
+msgid "Blur hides what is in a box, softly or pixelated."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:113
+msgid ""
+"Revert to Original undoes a saved edit; keeping the originals can be turned "
+"off."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:114
+msgid "Duplicates can keep the best copy and select the rest."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:115
+msgid "iPhone Live Photos show once, and places far from towns get a name."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:120
+msgid ""
+"Videos play like in GNOME's video player, with subtitles, audio tracks, "
+"speed and repeat."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:121
+msgid "Trim videos and edit them with Crop, Adjust and Markup."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:122
+msgid "Faster start, and windows open centred at a comfortable size."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:123
+msgid "New releases are announced once a day, with Update and Later."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:124
+msgid "Blick replaces Glance."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:129
+msgid "A thumbnail strip in the viewer to jump between the photos in a folder."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:130
+msgid "New one-row editing toolbars with frosted option rows."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:131
+msgid ""
+"Crop can straighten photos and correct vertical and horizontal perspective, "
+"and you can zoom in while cropping."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:132
+msgid "Annotations follow the straightening."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:133
+msgid "Lines and arrows can be edited by their end points."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:134
+msgid "Text can have a background."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:135
+msgid "New colour picker (eyedropper)."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:136
+msgid ""
+"Replace Original no longer asks twice, and saving keeps file permissions."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:137
+msgid "The viewer uses the same dark grey as the editor."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:142
+msgid ""
+"Live text: select and copy text in images, also in photos of screens and "
+"pages with slightly slanted lines."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:143
+msgid "The editor keeps the photo clear of the undo buttons."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:144
+msgid "Packages for Debian and Ubuntu, Fedora, Arch Linux and an AppImage."
+msgstr ""
+
+#: data/io.github.Replexo.Blick.metainfo.xml.in.in:149
+msgid ""
+"First release of Glance, based on Loupe 51.1. It adds Markup, Adjust and "
 "Crop editing views, undo and redo, zoom in the editor, and keyboard "
 "shortcuts for the markup tools."
 msgstr ""
@@ -124,241 +486,332 @@ msgstr "הגדרה כרקע"
 
 #: data/resources/shortcuts-dialog.ui:39
 msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "העדפות"
+
+#: data/resources/shortcuts-dialog.ui:45
+msgctxt "shortcut window"
 msgid "New Window"
 msgstr "חלון חדש"
 
-#: data/resources/shortcuts-dialog.ui:45
+#: data/resources/shortcuts-dialog.ui:51
 msgctxt "shortcut window"
 msgid "Open Help"
 msgstr "פתיחת עזרה"
 
-#: data/resources/shortcuts-dialog.ui:51
+#: data/resources/shortcuts-dialog.ui:57
 msgctxt "shortcut window"
 msgid "Show Keyboard Shortcuts"
 msgstr "הצגת צירופי מקשים"
 
-#: data/resources/shortcuts-dialog.ui:57
+#: data/resources/shortcuts-dialog.ui:63
 msgctxt "shortcut window"
 msgid "Close Window"
 msgstr "סגירת חלון"
 
-#: data/resources/shortcuts-dialog.ui:63
+#: data/resources/shortcuts-dialog.ui:69
 msgctxt "shortcut window"
 msgid "Quit"
 msgstr "יציאה"
 
-#: data/resources/shortcuts-dialog.ui:71
+#: data/resources/shortcuts-dialog.ui:77
 msgctxt "shortcut window"
 msgid "Navigate Images"
 msgstr "ניווט תמונות"
 
-#: data/resources/shortcuts-dialog.ui:75 data/resources/shortcuts-dialog.ui:89
+#: data/resources/shortcuts-dialog.ui:81 data/resources/shortcuts-dialog.ui:95
 msgctxt "shortcut window"
 msgid "Next Image"
 msgstr "תמונה הבאה"
 
-#: data/resources/shortcuts-dialog.ui:82 data/resources/shortcuts-dialog.ui:96
+#: data/resources/shortcuts-dialog.ui:88 data/resources/shortcuts-dialog.ui:102
 msgctxt "shortcut window"
 msgid "Previous Image"
 msgstr "תמונה הקודמת"
 
-#: data/resources/shortcuts-dialog.ui:102
+#: data/resources/shortcuts-dialog.ui:108
 msgctxt "shortcut window"
 msgid "First Image"
 msgstr "תמונה ראשונה"
 
-#: data/resources/shortcuts-dialog.ui:108
+#: data/resources/shortcuts-dialog.ui:114
 msgctxt "shortcut window"
 msgid "Last Image"
 msgstr "תמונה אחרונה"
 
-#: data/resources/shortcuts-dialog.ui:116
+#: data/resources/shortcuts-dialog.ui:122
 msgctxt "shortcut window"
 msgid "Rotate Image"
 msgstr "סיבוב תמונה"
 
-#: data/resources/shortcuts-dialog.ui:119
-#: data/resources/shortcuts-dialog.ui:259
+#: data/resources/shortcuts-dialog.ui:125
+#: data/resources/shortcuts-dialog.ui:271
 msgctxt "shortcut window"
 msgid "Rotate Clockwise"
 msgstr "סיבוב עם כיוון השעון"
 
-#: data/resources/shortcuts-dialog.ui:125
-#: data/resources/shortcuts-dialog.ui:265
+#: data/resources/shortcuts-dialog.ui:131
+#: data/resources/shortcuts-dialog.ui:277
 msgctxt "shortcut window"
 msgid "Rotate Counterclockwise"
 msgstr "סיבוב נגד כיוון השעון"
 
-#: data/resources/shortcuts-dialog.ui:133
+#: data/resources/shortcuts-dialog.ui:139
 msgctxt "shortcut window"
 msgid "Zoom Image"
 msgstr "תקריב תמונה"
 
-#: data/resources/shortcuts-dialog.ui:136
+#: data/resources/shortcuts-dialog.ui:142
 msgctxt "shortcut window"
 msgid "Zoom In"
 msgstr "התקרבות"
 
-#: data/resources/shortcuts-dialog.ui:142
+#: data/resources/shortcuts-dialog.ui:148
 msgctxt "shortcut window"
 msgid "Zoom Out"
 msgstr "התרחקות"
 
-#: data/resources/shortcuts-dialog.ui:148
+#: data/resources/shortcuts-dialog.ui:154
 msgctxt "shortcut window"
 msgid "Best Fit"
 msgstr "ההתאמה הטובה ביותר"
 
-#: data/resources/shortcuts-dialog.ui:154
+#: data/resources/shortcuts-dialog.ui:160
 msgctxt "shortcut window"
 msgid "Original Scale"
 msgstr "קנה מידה מקורי"
 
-#: data/resources/shortcuts-dialog.ui:160
+#: data/resources/shortcuts-dialog.ui:166
 msgctxt "shortcut window"
 msgid "200% Scale"
 msgstr "‏200% קנה מידה"
 
-#: data/resources/shortcuts-dialog.ui:168
+#: data/resources/shortcuts-dialog.ui:174
 msgctxt "shortcut window"
 msgid "Pan View"
 msgstr "תצוגת סריקה"
 
-#: data/resources/shortcuts-dialog.ui:171
+#: data/resources/shortcuts-dialog.ui:177
 msgctxt "shortcut window"
 msgid "Pan Left"
 msgstr "סריקה לשמאל"
 
-#: data/resources/shortcuts-dialog.ui:177
+#: data/resources/shortcuts-dialog.ui:183
 msgctxt "shortcut window"
 msgid "Pan Right"
 msgstr "סריקה לימין"
 
-#: data/resources/shortcuts-dialog.ui:183
+#: data/resources/shortcuts-dialog.ui:189
 msgctxt "shortcut window"
 msgid "Pan Up"
 msgstr "סריקה למעלה"
 
-#: data/resources/shortcuts-dialog.ui:189
+#: data/resources/shortcuts-dialog.ui:195
 msgctxt "shortcut window"
 msgid "Pan Down"
 msgstr "סריקה למטה"
 
-#: data/resources/shortcuts-dialog.ui:197
+#: data/resources/shortcuts-dialog.ui:203
 msgctxt "shortcut window"
 msgid "View"
 msgstr "תצוגה"
 
-#: data/resources/shortcuts-dialog.ui:200
+#: data/resources/shortcuts-dialog.ui:206
 msgctxt "shortcut window"
 msgid "Toggle Fullscreen"
 msgstr "שינוי מצב מסך מלא"
 
-#: data/resources/shortcuts-dialog.ui:206
+#: data/resources/shortcuts-dialog.ui:212
+msgctxt "shortcut window"
+msgid "Start Slideshow in the Library"
+msgstr "התחלת מצגת בספרייה"
+
+#: data/resources/shortcuts-dialog.ui:218
 msgctxt "shortcut window"
 msgid "Leave Fullscreen"
 msgstr "יציאה ממצב מסך מלא"
 
-#: data/resources/shortcuts-dialog.ui:212
+#: data/resources/shortcuts-dialog.ui:224
 msgctxt "shortcut window"
 msgid "Toggle Image Properties"
 msgstr "הצגת מאפייני תמונה"
 
-#: data/resources/shortcuts-dialog.ui:218
+#: data/resources/shortcuts-dialog.ui:230
 msgctxt "shortcut window"
 msgid "Show Main Menu"
 msgstr "הצגת תפריט ראשי"
 
-#: data/resources/shortcuts-dialog.ui:226
+#: data/resources/shortcuts-dialog.ui:238
 msgctxt "shortcut window"
 msgid "Editing"
 msgstr "עריכה"
 
-#: data/resources/shortcuts-dialog.ui:229
+#: data/resources/shortcuts-dialog.ui:241
 msgctxt "shortcut window"
 msgid "Open Editing View"
 msgstr "פתיחת תצוגה עריכה"
 
-#: data/resources/shortcuts-dialog.ui:235
-#, fuzzy
+#: data/resources/shortcuts-dialog.ui:247
 msgctxt "shortcut window"
 msgid "Crop"
-msgstr "כלי חיתוך"
+msgstr "חיתוך"
 
-#: data/resources/shortcuts-dialog.ui:241
+#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:448
 msgctxt "shortcut window"
 msgid "Replace Original"
 msgstr "החלפת המקור"
 
-#: data/resources/shortcuts-dialog.ui:247
+#: data/resources/shortcuts-dialog.ui:259
 msgctxt "shortcut window"
 msgid "Save As"
 msgstr "שמירה בשם"
 
-#: data/resources/shortcuts-dialog.ui:253
+#: data/resources/shortcuts-dialog.ui:265
 msgctxt "shortcut window"
 msgid "Cancel"
 msgstr "ביטול"
 
-#: data/resources/shortcuts-dialog.ui:271
+#: data/resources/shortcuts-dialog.ui:283
 msgctxt "shortcut window"
 msgid "Mirror Horizontally"
 msgstr "היפוך אופקי"
 
-#: data/resources/shortcuts-dialog.ui:277
+#: data/resources/shortcuts-dialog.ui:289
 msgctxt "shortcut window"
 msgid "Mirror Vertically"
 msgstr "היפוך אנכי"
 
-#: data/resources/shortcuts-dialog.ui:283
+#: data/resources/shortcuts-dialog.ui:295
 msgctxt "shortcut window"
 msgid "Apply Crop"
 msgstr "החלת חיתוך"
 
-#: data/resources/shortcuts-dialog.ui:291
+#: data/resources/shortcuts-dialog.ui:303
 msgctxt "shortcut window"
 msgid "Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:294
-msgctxt "shortcut window"
-msgid "Select, Move and Resize Markup"
-msgstr ""
-
-#: data/resources/shortcuts-dialog.ui:300
-msgctxt "shortcut window"
-msgid "Brush"
-msgstr ""
+msgstr "סימון"
 
 #: data/resources/shortcuts-dialog.ui:306
 msgctxt "shortcut window"
-msgid "Line"
-msgstr ""
+msgid "Select, Move and Resize Markup"
+msgstr "בחירה, הזזה ושינוי גודל של סימונים"
 
 #: data/resources/shortcuts-dialog.ui:312
 msgctxt "shortcut window"
-msgid "Arrow"
-msgstr ""
+msgid "Brush"
+msgstr "מברשת"
 
 #: data/resources/shortcuts-dialog.ui:318
 msgctxt "shortcut window"
-msgid "Rectangle"
-msgstr ""
+msgid "Line"
+msgstr "קו"
 
 #: data/resources/shortcuts-dialog.ui:324
 msgctxt "shortcut window"
-msgid "Ellipse"
-msgstr ""
+msgid "Arrow"
+msgstr "חץ"
 
 #: data/resources/shortcuts-dialog.ui:330
 msgctxt "shortcut window"
-msgid "Text"
-msgstr ""
+msgid "Rectangle"
+msgstr "מלבן"
 
 #: data/resources/shortcuts-dialog.ui:336
 msgctxt "shortcut window"
+msgid "Ellipse"
+msgstr "אליפסה"
+
+#: data/resources/shortcuts-dialog.ui:342
+msgctxt "shortcut window"
+msgid "Text"
+msgstr "טקסט"
+
+#: data/resources/shortcuts-dialog.ui:348
+msgctxt "shortcut window"
 msgid "Eraser"
-msgstr ""
+msgstr "מחק"
+
+#: data/resources/shortcuts-dialog.ui:356
+msgctxt "shortcut window"
+msgid "Videos"
+msgstr "סרטונים"
+
+#: data/resources/shortcuts-dialog.ui:359
+#: data/resources/shortcuts-dialog.ui:424
+msgctxt "shortcut window"
+msgid "Play or Pause"
+msgstr "ניגון או השהיה"
+
+#: data/resources/shortcuts-dialog.ui:365
+msgctxt "shortcut window"
+msgid "Skip Back 10 Seconds"
+msgstr "דילוג 10 שניות אחורה"
+
+#: data/resources/shortcuts-dialog.ui:371
+msgctxt "shortcut window"
+msgid "Skip Forward 10 Seconds"
+msgstr "דילוג 10 שניות קדימה"
+
+#: data/resources/shortcuts-dialog.ui:377
+msgctxt "shortcut window"
+msgid "Previous Frame"
+msgstr "התמונית הקודמת"
+
+#: data/resources/shortcuts-dialog.ui:383
+msgctxt "shortcut window"
+msgid "Next Frame"
+msgstr "התמונית הבאה"
+
+#: data/resources/shortcuts-dialog.ui:389
+msgctxt "shortcut window"
+msgid "Previous or Next Chapter"
+msgstr "הפרק הקודם או הבא"
+
+#: data/resources/shortcuts-dialog.ui:395
+msgctxt "shortcut window"
+msgid "Mute"
+msgstr "השתקה"
+
+#: data/resources/shortcuts-dialog.ui:401
+msgctxt "shortcut window"
+msgid "Fullscreen"
+msgstr "מסך מלא"
+
+#: data/resources/shortcuts-dialog.ui:407
+msgctxt "shortcut window"
+msgid "Previous or Next File"
+msgstr "הקובץ הקודם או הבא"
+
+#: data/resources/shortcuts-dialog.ui:413
+msgctxt "shortcut window"
+msgid "Copy Frame"
+msgstr "העתקת התמונית"
+
+#: data/resources/shortcuts-dialog.ui:421
+msgctxt "shortcut window"
+msgid "Video Editor"
+msgstr "עורך הווידאו"
+
+#: data/resources/shortcuts-dialog.ui:430
+msgctxt "shortcut window"
+msgid "Move Selected Handle by One Frame"
+msgstr "הזזת הידית הנבחרת בתמונית אחת"
+
+#: data/resources/shortcuts-dialog.ui:436
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "ביטול"
+
+#: data/resources/shortcuts-dialog.ui:442
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "ביצוע חוזר"
+
+#: data/resources/shortcuts-dialog.ui:454
+msgctxt "shortcut window"
+msgid "Save a Copy"
+msgstr "שמירת עותק"
 
 #. Translators: Replace "translator-credits" with your names, one name per line
 #: src/about.rs:41
@@ -367,17 +820,58 @@ msgstr ""
 "יוסף אור בוצ׳קו <yoseforb@gmail.com>\n"
 "מיזם תרגום GNOME לעברית https://l10n.gnome.org/teams/he/"
 
-#: src/application.rs:226
+#: src/application.rs:284
 msgid "Blick is now the default image viewer"
-msgstr ""
+msgstr "Blick הוא כעת מציג התמונות כברירת מחדל"
 
-#: src/application.rs:235
+#: src/application.rs:285
 msgid "Could not make Blick the default image viewer"
-msgstr ""
+msgstr "לא ניתן להגדיר את Blick כמציג התמונות כברירת מחדל"
 
-#: src/file_model.rs:211
+#: src/application.rs:288
+msgid "Blick is now the default video player"
+msgstr "Blick הוא כעת נגן הווידאו כברירת מחדל"
+
+#: src/application.rs:289
+msgid "Could not make Blick the default video player"
+msgstr "לא ניתן להגדיר את Blick כנגן הווידאו כברירת מחדל"
+
+#: src/application.rs:366
+msgid "_Later"
+msgstr "_אחר כך"
+
+#: src/application.rs:376
+msgid "_Update"
+msgstr "_עדכון"
+
+#. Translators: {} is a version number like 1.3
+#: src/application.rs:388
+#, rust-format
+msgid "Blick {} is available"
+msgstr "Blick {} זמין"
+
+#: src/application.rs:513 src/widgets/gallery/imp/selection.rs:880
+msgid "Photos and Videos"
+msgstr "תמונות וסרטונים"
+
+#: src/application.rs:519 src/widgets/image_window.rs:619
+msgid "All files"
+msgstr "כל הקבצים"
+
+#: src/application.rs:524
+msgid "Open in New Window"
+msgstr "פתיחה בחלון חדש"
+
+#: src/file_model.rs:230
 msgid "Could not list other files in directory."
 msgstr "לא ניתן להציג קבצים נוספים בתיקייה."
+
+#. GNOME names it with its own translation of "Screenshots"; other
+#. desktops mostly use the English name
+#: src/library.rs:634 src/widgets/gallery.rs:1017
+#: src/widgets/gallery/imp/sidebar.rs:194
+msgid "Screenshots"
+msgstr "צילומי מסך"
 
 #. Translators: Display of the f-number <https://en.wikipedia.org/wiki/F-number>. {} will be replaced with the number
 #: src/metadata.rs:270
@@ -404,7 +898,8 @@ msgid "N"
 msgstr "צ"
 
 #. Translators: short for "south" in GPS coordinate
-#: src/metadata.rs:399
+#. Translators: Small, medium and large subtitles
+#: src/metadata.rs:399 src/widgets/video_player.rs:871
 msgid "S"
 msgstr "ד"
 
@@ -418,44 +913,44 @@ msgstr "מז"
 msgid "W"
 msgstr "מע"
 
-#: src/metadata.rs:492
+#: src/metadata.rs:496
 msgid "DCI P3"
 msgstr "DCI P3"
 
-#: src/metadata.rs:493
+#: src/metadata.rs:497
 msgid "Display P3"
 msgstr "Display P3"
 
-#: src/metadata.rs:494
+#: src/metadata.rs:498
 msgid "Rec.2020"
 msgstr "Rec.2020"
 
-#: src/metadata.rs:495
+#: src/metadata.rs:499
 msgid "sRGB"
 msgstr "sRGB"
 
-#: src/metadata.rs:496 src/metadata.rs:504
+#: src/metadata.rs:500 src/metadata.rs:508
 msgid "Unspecified"
 msgstr "לא צוין"
 
-#: src/metadata.rs:497 src/metadata.rs:506 src/metadata.rs:516
+#: src/metadata.rs:501 src/metadata.rs:510 src/metadata.rs:520
 #, rust-format
 msgid "Unknown ({})"
 msgstr "לא ידוע ({})"
 
-#: src/metadata.rs:503
+#: src/metadata.rs:507
 msgid "ICtCp"
 msgstr "ICtCp"
 
-#: src/metadata.rs:512
+#: src/metadata.rs:516
 msgid "DCI"
 msgstr "DCI"
 
-#: src/metadata.rs:513
+#: src/metadata.rs:517
 msgid "PQ"
 msgstr "PQ"
 
-#: src/metadata.rs:514
+#: src/metadata.rs:518
 msgid "Gamma 2.4"
 msgstr "גאמה 2.4"
 
@@ -464,13 +959,211 @@ msgstr "גאמה 2.4"
 #. The format has to follow <https://docs.gtk.org/glib/method.DateTime.format.html>
 #. The default is already translated. Don't change if you are not sure what to
 #. use.
-#: src/util.rs:39
+#: src/util.rs:40
 msgid "%x %X"
 msgstr "%x %X"
 
-#: src/util.rs:182
+#: src/util.rs:183
 msgid "Failed to restore image from trash"
 msgstr "שחזור התמונה מהאשפה נכשלה"
+
+#: src/widgets/audiobook_player.rs:112 src/widgets/book_reader.rs:103
+#: src/widgets/comic_reader.rs:249 src/widgets/gallery/imp/build.rs:496
+#: src/widgets/image_window.ui:168
+msgid "Back"
+msgstr "חזרה"
+
+#: src/widgets/audiobook_player.rs:140
+msgid "Chapters"
+msgstr "פרקים"
+
+#: src/widgets/audiobook_player.rs:174 src/widgets/video_player.rs:353
+msgid "Position"
+msgstr "מיקום"
+
+#: src/widgets/audiobook_player.rs:196
+msgid "Previous Chapter"
+msgstr "הפרק הקודם"
+
+#: src/widgets/audiobook_player.rs:197
+msgid "Back 10 Seconds"
+msgstr "10 שניות אחורה"
+
+#: src/widgets/audiobook_player.rs:198
+msgid "Forward 10 Seconds"
+msgstr "10 שניות קדימה"
+
+#: src/widgets/audiobook_player.rs:199
+msgid "Next Chapter"
+msgstr "הפרק הבא"
+
+#: src/widgets/audiobook_player.rs:229 src/widgets/video_player.rs:1146
+msgid "Speed"
+msgstr "מהירות"
+
+#: src/widgets/audiobook_player.rs:245
+msgid "Sleep Timer Off"
+msgstr "קוצב השינה כבוי"
+
+#: src/widgets/audiobook_player.rs:246
+#, rust-format
+msgid "Sleep in {} Minute"
+msgid_plural "Sleep in {} Minutes"
+msgstr[0] "עצירה בעוד דקה ({})"
+msgstr[1] "עצירה בעוד {} דקות"
+msgstr[2] "עצירה בעוד {} דקות"
+msgstr[3] "עצירה בעוד {} דקות"
+
+#: src/widgets/audiobook_player.rs:251
+msgid "Sleep Timer"
+msgstr "קוצב שינה"
+
+#: src/widgets/audiobook_player.rs:373
+msgid "Playing audiobooks needs GStreamer's base plugins"
+msgstr "ניגון ספרי שמע דורש את תוספי הבסיס של GStreamer"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:82
+#: src/widgets/gallery/slideshow.rs:248 src/widgets/video_editor.rs:378
+#: src/widgets/video_player.rs:2582
+msgid "Pause"
+msgstr "השהיה"
+
+#: src/widgets/audiobook_player.rs:557 src/widgets/gallery/slideshow.rs:248
+#: src/widgets/video_editor.rs:154 src/widgets/video_editor.rs:380
+#: src/widgets/video_player.rs:305 src/widgets/video_player.rs:2603
+msgid "Play"
+msgstr "ניגון"
+
+#: src/widgets/audiobook_player.rs:565
+msgid "Playing an audiobook"
+msgstr "ניגון ספר שמע"
+
+#: src/widgets/book_reader.rs:136
+msgid "Contents"
+msgstr "תכנים"
+
+#: src/widgets/book_reader.rs:140
+msgid "Smaller Text"
+msgstr "טקסט קטן יותר"
+
+#: src/widgets/book_reader.rs:142
+msgid "Larger Text"
+msgstr "טקסט גדול יותר"
+
+#: src/widgets/book_reader.rs:157
+msgid "Book _Font"
+msgstr "_גופן הספר"
+
+#: src/widgets/book_reader.rs:159
+msgid "_Two Pages"
+msgstr "_שני עמודים"
+
+#: src/widgets/book_reader.rs:169 src/widgets/edit/markup.ui:519
+msgid "Text"
+msgstr "טקסט"
+
+#: src/widgets/book_reader.rs:289
+msgid "Could not Open Book"
+msgstr "לא ניתן לפתוח את הספר"
+
+#: src/widgets/book_reader.rs:435
+msgid "Finish"
+msgstr "סיום"
+
+#: src/widgets/book_reader.rs:438
+#, rust-format
+msgid "Next: {}"
+msgstr "הבא: {}"
+
+#: src/widgets/book_reader.rs:439 src/widgets/gallery/imp/comics.rs:131
+#: src/widgets/gallery/imp/comics.rs:342
+msgid "Continue"
+msgstr "המשך"
+
+#: src/widgets/comic_reader.rs:262
+msgid "Go to Page"
+msgstr "מעבר לעמוד"
+
+#: src/widgets/comic_reader.rs:267
+msgid "Page"
+msgstr "עמוד"
+
+#: src/widgets/comic_reader.rs:268
+msgid "_Go"
+msgstr "מ_עבר"
+
+#: src/widgets/comic_reader.rs:321 src/widgets/comic_reader.rs:1642
+msgid "Reader Settings"
+msgstr "הגדרות הקורא"
+
+#: src/widgets/comic_reader.rs:329
+msgid "Show Books"
+msgstr "הצגת ספרים"
+
+#: src/widgets/comic_reader.rs:334 src/widgets/comic_reader.rs:1616
+msgid "Two Pages"
+msgstr "שני עמודים"
+
+#: src/widgets/comic_reader.rs:377 src/widgets/gallery.rs:1007
+#: src/widgets/gallery/imp/sidebar.rs:190
+msgid "Books"
+msgstr "ספרים"
+
+#: src/widgets/comic_reader.rs:434
+msgid "This page could not be read"
+msgstr "לא ניתן לקרוא את העמוד הזה"
+
+#: src/widgets/comic_reader.rs:871
+msgid "Part of the comic could not be read"
+msgstr "לא ניתן לקרוא חלק מהקומיקס"
+
+#: src/widgets/comic_reader.rs:993
+#, rust-format
+msgid "Pages {} of {}"
+msgstr "עמודים {} מתוך {}"
+
+#: src/widgets/comic_reader.rs:995 src/widgets/gallery/imp/comics.rs:142
+#: src/widgets/gallery/imp/comics.rs:402
+#, rust-format
+msgid "Page {} of {}"
+msgstr "עמוד {} מתוך {}"
+
+#: src/widgets/comic_reader.rs:1608
+msgid "Reading Direction"
+msgstr "כיוון קריאה"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Left to Right"
+msgstr "שמאל לימין"
+
+#: src/widgets/comic_reader.rs:1609
+msgid "Right to Left"
+msgstr "ימין לשמאל"
+
+#: src/widgets/comic_reader.rs:1615
+msgid "Page Layout"
+msgstr "פריסת עמוד"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Single Page"
+msgstr "עמוד יחיד"
+
+#: src/widgets/comic_reader.rs:1616
+msgid "Continuous Scroll"
+msgstr "גלילה רציפה"
+
+#: src/widgets/comic_reader.rs:1626 src/widgets/preferences.rs:307
+#: src/widgets/video_player.rs:885
+msgid "Size"
+msgstr "גודל"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Page"
+msgstr "התאמה לעמוד"
+
+#: src/widgets/comic_reader.rs:1627
+msgid "Fit Width"
+msgstr "התאמה לרוחב"
 
 #: src/widgets/drag_overlay.ui:15
 msgid "Drop Image to View"
@@ -479,95 +1172,161 @@ msgstr "שחרור תמנוה להצגה"
 #: src/widgets/edit/adjust.rs:34 src/widgets/edit/adjust.ui:11
 #: src/widgets/edit/adjust.ui:43
 msgid "Brightness"
-msgstr ""
+msgstr "בהירות"
 
 #: src/widgets/edit/adjust.rs:35 src/widgets/edit/adjust.ui:72
 msgid "Contrast"
-msgstr ""
+msgstr "ניגודיות"
 
 #: src/widgets/edit/adjust.rs:36 src/widgets/edit/adjust.ui:101
 msgid "Highlights"
-msgstr ""
+msgstr "אזורים בהירים"
 
 #: src/widgets/edit/adjust.rs:37 src/widgets/edit/adjust.ui:130
 msgid "Shadows"
-msgstr ""
+msgstr "צללים"
 
 #: src/widgets/edit/adjust.rs:38 src/widgets/edit/adjust.ui:159
 msgid "Saturation"
-msgstr ""
+msgstr "רוויה"
 
-#: src/widgets/edit/color_card.rs:204
+#: src/widgets/edit/adjust.ui:200
+msgid "Copy or Paste Adjustments"
+msgstr "העתקה או הדבקה של התאמות"
+
+#: src/widgets/edit/adjust.ui:215
+msgid "_Copy Adjustments"
+msgstr "ה_עתקת התאמות"
+
+#: src/widgets/edit/adjust.ui:219 src/widgets/gallery/imp/build.rs:993
+msgid "_Paste Adjustments"
+msgstr "ה_דבקת התאמות"
+
+#: src/widgets/edit/color_card.rs:208
 msgid "Hex Color"
-msgstr ""
+msgstr "צבע הקסדצימלי"
 
-#: src/widgets/edit/crop.rs:41 src/widgets/edit/crop.ui:88
-#: src/widgets/edit/crop.ui:112
+#: src/widgets/edit/color_card.rs:223
+msgid "Pick Color From Image"
+msgstr "דגימת צבע מהתמונה"
+
+#: src/widgets/edit/crop.rs:65 src/widgets/edit/crop.ui:93
+#: src/widgets/edit/crop.ui:107
+msgid "Straighten"
+msgstr "יישור"
+
+#: src/widgets/edit/crop.rs:66 src/widgets/edit/crop.ui:145
+msgid "Vertical"
+msgstr "אנכי"
+
+#: src/widgets/edit/crop.rs:67 src/widgets/edit/crop.ui:183
+msgid "Horizontal"
+msgstr "אופקי"
+
+#. Translators: Angle shown on the straighten button, {} is a number like "-3"; keep the degree sign
+#: src/widgets/edit/crop.rs:96
+#, rust-format
+msgid "{}°"
+msgstr "{}°"
+
+#. Translators: Accessible name of the straighten button, {} is the angle
+#: src/widgets/edit/crop.rs:109
+#, rust-format
+msgid "Straighten, {} degrees"
+msgstr "יישור, {} מעלות"
+
+#. Translators: Accessible name of the vertical perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:114
+#, rust-format
+msgid "Vertical perspective, {}"
+msgstr "פרספקטיבה אנכית, {}"
+
+#. Translators: Accessible name of the horizontal perspective button, {} is the amount
+#: src/widgets/edit/crop.rs:119
+#, rust-format
+msgid "Horizontal perspective, {}"
+msgstr "פרספקטיבה אופקית, {}"
+
+#: src/widgets/edit/crop.rs:127 src/widgets/edit/crop.ui:252
+#: src/widgets/edit/crop.ui:372
 msgid "Free"
 msgstr "חופשי"
 
-#: src/widgets/edit/crop.rs:42 src/widgets/edit/crop.ui:122
+#: src/widgets/edit/crop.rs:128 src/widgets/edit/crop.ui:262
 msgid "Original"
 msgstr "מקורי"
 
-#: src/widgets/edit/crop.rs:43 src/widgets/edit/crop.ui:132
+#: src/widgets/edit/crop.rs:129 src/widgets/edit/crop.ui:272
 msgid "Square"
 msgstr "ריבוע"
 
-#: src/widgets/edit/crop.rs:842
+#: src/widgets/edit/crop.rs:1532
 msgid "Failed to Edit Image"
 msgstr "עריכת התמונה נכשלה"
 
-#: src/widgets/edit/crop.ui:83
-msgid "Aspect Ratio"
-msgstr "יחס ממדים"
+#: src/widgets/edit/crop.ui:131
+msgid "Vertical Perspective"
+msgstr "פרספקטיבה אנכית"
 
-#: src/widgets/edit/crop.ui:142
+#: src/widgets/edit/crop.ui:169
+msgid "Horizontal Perspective"
+msgstr "פרספקטיבה אופקית"
+
+#: src/widgets/edit/crop.ui:282
 msgid "5:4"
 msgstr "5:4"
 
-#: src/widgets/edit/crop.ui:152
+#: src/widgets/edit/crop.ui:292
 msgid "4:3"
 msgstr "4:3"
 
-#: src/widgets/edit/crop.ui:162
+#: src/widgets/edit/crop.ui:302
 msgid "3:2"
 msgstr "3:2"
 
-#: src/widgets/edit/crop.ui:172
+#: src/widgets/edit/crop.ui:312
 msgid "16:9"
 msgstr "16:9"
 
-#: src/widgets/edit/crop.ui:188
-#, fuzzy
+#: src/widgets/edit/crop.ui:328
 msgid "Landscape"
-msgstr "כיוון לרוחב"
+msgstr "לרוחב"
 
-#: src/widgets/edit/crop.ui:196
+#: src/widgets/edit/crop.ui:336
 msgid "Portrait"
-msgstr ""
+msgstr "לאורך"
 
-#: src/widgets/edit/crop.ui:217
-msgid "Rotate Counter Clockwise"
-msgstr "סיבוב נגד כיוון השעון"
+#: src/widgets/edit/crop.ui:368
+msgid "Aspect Ratio"
+msgstr "יחס ממדים"
 
-#: src/widgets/edit/crop.ui:224
-msgid "Rotate Clockwise"
-msgstr "סיבוב עם כיוון השעון"
+#: src/widgets/edit/crop.ui:380
+msgid "Straighten and Perspective"
+msgstr "יישור ופרספקטיבה"
 
-#: src/widgets/edit/crop.ui:231
-msgid "Mirror Horizontally"
+#: src/widgets/edit/crop.ui:391 src/widgets/image_page.ui:130
+#: src/widgets/image_window.ui:190
+msgid "Rotate Left"
+msgstr "סיבוב שמאלה"
+
+#: src/widgets/edit/crop.ui:398 src/widgets/image_page.ui:140
+#: src/widgets/image_window.ui:200
+msgid "Rotate Right"
+msgstr "סיבוב ימינה"
+
+#: src/widgets/edit/crop.ui:405
+msgid "Flip Horizontally"
 msgstr "היפוך אופקי"
 
-#: src/widgets/edit/crop.ui:238
-msgid "Resize"
-msgstr ""
+#: src/widgets/edit/crop.ui:417
+msgid "Resize…"
+msgstr "שינוי גודל…"
 
-#: src/widgets/edit/crop.ui:249
-msgid "_Reset"
-msgstr "_איפוס"
+#: src/widgets/edit/crop.ui:428 src/widgets/video_editor.rs:180
+msgid "Reset"
+msgstr "איפוס"
 
-#: src/widgets/edit/crop.ui:251
+#: src/widgets/edit/crop.ui:429
 msgid "Undo Changes in this View"
 msgstr "ביטול שינויים בתצוגה זו"
 
@@ -575,149 +1334,230 @@ msgstr "ביטול שינויים בתצוגה זו"
 msgid "Crop Selection"
 msgstr "חיתוך הבחירה"
 
-#: src/widgets/edit/markup.ui:27
-msgid "Choose a Color"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:59
+#: src/widgets/edit/markup.rs:114 src/widgets/edit/markup.ui:310
+#: src/widgets/preferences.rs:103
 msgid "Blue"
-msgstr ""
+msgstr "כחול"
 
-#: src/widgets/edit/markup.ui:79
+#: src/widgets/edit/markup.rs:115 src/widgets/edit/markup.ui:330
+#: src/widgets/preferences.rs:106 src/widgets/video_player.rs:949
 msgid "Yellow"
-msgstr ""
+msgstr "צהוב"
 
-#: src/widgets/edit/markup.ui:99
-#, fuzzy
+#: src/widgets/edit/markup.rs:116 src/widgets/edit/markup.ui:350
+#: src/widgets/preferences.rs:108
 msgid "Red"
-msgstr "_טעינה מחדש"
+msgstr "אדום"
 
-#: src/widgets/edit/markup.ui:119
+#: src/widgets/edit/markup.rs:117 src/widgets/edit/markup.ui:370
+#: src/widgets/preferences.rs:107
 msgid "Orange"
-msgstr ""
+msgstr "כתום"
 
-#: src/widgets/edit/markup.ui:139
+#: src/widgets/edit/markup.rs:118 src/widgets/edit/markup.ui:390
+#: src/widgets/preferences.rs:105 src/widgets/video_player.rs:951
 msgid "Green"
-msgstr ""
+msgstr "ירוק"
 
-#: src/widgets/edit/markup.ui:171
-msgid "Outline"
-msgstr ""
+#: src/widgets/edit/markup.rs:119
+msgid "Custom"
+msgstr "התאמה אישית"
 
-#: src/widgets/edit/markup.ui:179
-msgid "Filled"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:196
-msgid "Thin"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:214 src/widgets/edit/markup.ui:294
-msgid "Medium"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:232
-msgid "Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:250
-msgid "Very Thick"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:279
-msgid "Small"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:309
-msgid "Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:324
-msgid "Very Large"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:344
-msgid "Sans"
-msgstr ""
-
-#: src/widgets/edit/markup.ui:359
+#: src/widgets/edit/markup.rs:125 src/widgets/edit/markup.ui:216
+#: src/widgets/edit/markup.ui:218
 msgid "Serif"
-msgstr ""
+msgstr "עם תגים"
 
-#: src/widgets/edit/markup.ui:374
+#: src/widgets/edit/markup.rs:126 src/widgets/edit/markup.ui:234
+#: src/widgets/edit/markup.ui:236
 msgid "Monospace"
-msgstr ""
+msgstr "רוחב אחיד"
 
-#: src/widgets/edit/markup.ui:389
-#, fuzzy
+#: src/widgets/edit/markup.rs:127 src/widgets/edit/markup.ui:252
+#: src/widgets/edit/markup.ui:254
 msgid "Handwriting"
-msgstr "עריכה"
+msgstr "כתב יד"
 
-#: src/widgets/edit/markup.ui:427
+#: src/widgets/edit/markup.rs:128 src/widgets/edit/markup.ui:198
+#: src/widgets/edit/markup.ui:200
+msgid "Sans"
+msgstr "ללא תגים"
+
+#. Translators: Shorthand for pixel
+#: src/widgets/edit/markup.rs:714 src/widgets/print.rs:153
+msgid "px"
+msgstr "פיקסלים"
+
+#: src/widgets/edit/markup.rs:715
+msgid "blur"
+msgstr "טשטוש"
+
+#: src/widgets/edit/markup.rs:716
+msgid "size"
+msgstr "גודל"
+
+#: src/widgets/edit/markup.rs:717
+msgid "width"
+msgstr "רוחב"
+
+#: src/widgets/edit/markup.rs:723
+msgid "Text Style"
+msgstr "סגנון טקסט"
+
+#. Translators: Accessible name of the options button for text, {} is the font name and the size in pixels
+#: src/widgets/edit/markup.rs:726
+#, rust-format
+msgid "Text Style: {}, {}"
+msgstr "סגנון טקסט: {}, {}"
+
+#: src/widgets/edit/markup.rs:731
+msgid "Eraser Size"
+msgstr "גודל המחק"
+
+#. Translators: Accessible name of the options button for the eraser, {} is the size in pixels
+#: src/widgets/edit/markup.rs:734
+#, rust-format
+msgid "Eraser Size: {}"
+msgstr "גודל המחק: {}"
+
+#: src/widgets/edit/markup.rs:739 src/widgets/edit/markup.ui:76
+#: src/widgets/edit/markup.ui:569 src/widgets/edit/markup.ui:574
+msgid "Line Width"
+msgstr "עובי קו"
+
+#. Translators: Accessible name of the options button for lines and shapes, {} is the width in pixels
+#: src/widgets/edit/markup.rs:742
+#, rust-format
+msgid "Line Width: {}"
+msgstr "עובי קו: {}"
+
+#: src/widgets/edit/markup.rs:751
+msgid "Text Size"
+msgstr "גודל הטקסט"
+
+#. Translators: Value of the size slider read by screen readers, {} is the size in pixels
+#: src/widgets/edit/markup.rs:757
+#, rust-format
+msgid "{} pixel"
+msgid_plural "{} pixels"
+msgstr[0] "פיקסל {}"
+msgstr[1] "{} פיקסלים"
+msgstr[2] "{} פיקסלים"
+msgstr[3] "{} פיקסלים"
+
+#. / Accessible name of the colour chip, with the value it shows
+#: src/widgets/edit/markup.rs:800
+#, rust-format
+msgid "Color: {}"
+msgstr "צבע: {}"
+
+#: src/widgets/edit/markup.ui:114 src/widgets/video_player.rs:1018
+msgid "Outline"
+msgstr "מתאר"
+
+#: src/widgets/edit/markup.ui:138
+msgid "Fill"
+msgstr "מילוי"
+
+#: src/widgets/edit/markup.ui:176
+msgid "Pixelate"
+msgstr "פיקסול"
+
+#: src/widgets/edit/markup.ui:280
+msgid "Text Background"
+msgstr "רקע לטקסט"
+
+#: src/widgets/edit/markup.ui:415
+msgid "Choose a Color"
+msgstr "בחירת צבע"
+
+#: src/widgets/edit/markup.ui:463
 msgid "Move, Resize and Rotate"
-msgstr ""
+msgstr "הזזה, שינוי גודל וסיבוב"
 
-#: src/widgets/edit/markup.ui:435
+#: src/widgets/edit/markup.ui:471
 msgid "Paintbrush"
-msgstr ""
+msgstr "מכחול"
 
-#: src/widgets/edit/markup.ui:443
+#: src/widgets/edit/markup.ui:479
 msgid "Highlighter"
-msgstr ""
+msgstr "מדגיש"
 
-#: src/widgets/edit/markup.ui:451
+#: src/widgets/edit/markup.ui:487
 msgid "Line"
-msgstr ""
+msgstr "קו"
 
-#: src/widgets/edit/markup.ui:459
+#: src/widgets/edit/markup.ui:495
 msgid "Arrow"
-msgstr ""
+msgstr "חץ"
 
-#: src/widgets/edit/markup.ui:467
+#: src/widgets/edit/markup.ui:503
 msgid "Rectangle"
-msgstr ""
+msgstr "מלבן"
 
-#: src/widgets/edit/markup.ui:475
+#: src/widgets/edit/markup.ui:511
 msgid "Circle"
-msgstr ""
+msgstr "עיגול"
 
-#: src/widgets/edit/markup.ui:483
-msgid "Text"
-msgstr ""
+#: src/widgets/edit/markup.ui:527
+msgid "Blur"
+msgstr "טשטוש"
 
-#: src/widgets/edit/markup.ui:491
+#: src/widgets/edit/markup.ui:535
 msgid "Eraser"
-msgstr ""
+msgstr "מחק"
+
+#: src/widgets/edit/markup.ui:550 src/widgets/edit/markup.ui:555
+#: src/widgets/video_player.rs:1010
+msgid "Color"
+msgstr "צבע"
 
 #: src/widgets/edit/resize_dialog.ui:4
-#, fuzzy
 msgid "Resize Image"
-msgstr "סיבוב תמונה"
+msgstr "שינוי גודל התמונה"
 
-#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.ui:101
+#: src/widgets/edit/resize_dialog.ui:15 src/widgets/edit_window.rs:1782
+#: src/widgets/edit_window.ui:106 src/widgets/gallery.rs:1320
+#: src/widgets/gallery/imp/albums.rs:69 src/widgets/gallery/imp/albums.rs:287
+#: src/widgets/gallery/imp/albums.rs:392 src/widgets/gallery/imp/albums.rs:416
+#: src/widgets/gallery/imp/albums.rs:477
+#: src/widgets/gallery/imp/selection.rs:240
+#: src/widgets/gallery/imp/selection.rs:466
+#: src/widgets/gallery/imp/selection.rs:571
+#: src/widgets/gallery/imp/selection.rs:644
+#: src/widgets/gallery/imp/selection.rs:821
+#: src/widgets/gallery/imp/selection.rs:978 src/widgets/gallery/search.rs:189
+#: src/widgets/preferences.rs:715 src/widgets/preferences.rs:1081
+#: src/widgets/preferences.rs:1469 src/widgets/video_editor.rs:227
+#: src/widgets/video_editor.rs:828
 msgid "_Cancel"
 msgstr "_ביטול"
 
 #: src/widgets/edit/resize_dialog.ui:22
-#, fuzzy
 msgid "_Resize"
-msgstr "_איפוס"
+msgstr "_שינוי גודל"
 
 #: src/widgets/edit/resize_dialog.ui:50 src/widgets/print.rs:787
 msgid "_Width"
 msgstr "_רוחב"
 
 #: src/widgets/edit/resize_dialog.ui:90
-#, fuzzy
 msgid "_Height"
-msgstr "גובה_"
+msgstr "_גובה"
 
 #: src/widgets/edit/resize_dialog.ui:139
 msgid "Size in Percent"
-msgstr ""
+msgstr "גודל באחוזים"
+
+#. The edited bytes are written, synced and given the permissions of the original
+#. before the original is touched
+#: src/widgets/edit_window.rs:681 src/widgets/edit_window.rs:917
+#: src/widgets/edit_window.rs:1181
+msgid "Saving Image"
+msgstr "התמונה בתהליך שמירה"
 
 #. Translators: Filename suffix, {} is replaced by a number
-#: src/widgets/edit_window.rs:368
+#: src/widgets/edit_window.rs:763
 #, rust-format
 msgid " (Edited)"
 msgid_plural " (Edited {})"
@@ -726,39 +1566,94 @@ msgstr[1] " (נערך {})"
 msgstr[2] " (נערך {})"
 msgstr[3] " (נערך {})"
 
-#: src/widgets/edit_window.rs:453
+#. Translators: This is a toast notification
+#: src/widgets/edit_window.rs:854
+msgid "Image copied."
+msgstr "התמונה הועתקה."
+
+#: src/widgets/edit_window.rs:861
+msgid "Could not copy image."
+msgstr "לא ניתן להעתיק את התמונה."
+
+#: src/widgets/edit_window.rs:882
+msgid "The image has no file that could be replaced."
+msgstr "אין לתמונה קובץ שאפשר להחליף."
+
+#: src/widgets/edit_window.rs:886
+msgid "Only local files can be replaced."
+msgstr "אפשר להחליף רק קבצים מקומיים."
+
+#: src/widgets/edit_window.rs:893
+#, rust-format
+msgid "Failed to find the image file: {}"
+msgstr "לא נמצא קובץ התמונה: {}"
+
+#: src/widgets/edit_window.rs:928
+#, rust-format
+msgid "Failed to write the edited image for {}: {}"
+msgstr "כתיבת התמונה הערוכה עבור {} נכשלה: {}"
+
+#: src/widgets/edit_window.rs:934
+msgid "Writing the edited image failed."
+msgstr "כתיבת התמונה הערוכה נכשלה."
+
+#: src/widgets/edit_window.rs:967
 msgid "Moving Original to Trash"
 msgstr "המקור מועבר לאשפה"
 
-#: src/widgets/edit_window.rs:467 src/widgets/edit_window.rs:496
-msgid "Failed to save image."
-msgstr "שמירת התמונה נכשלה."
-
-#: src/widgets/edit_window.rs:476
+#: src/widgets/edit_window.rs:998
 msgid "Finalizing Save Operation"
 msgstr "פעולת השמירה מסתיימת"
 
-#: src/widgets/edit_window.rs:531
+#: src/widgets/edit_window.rs:1017
+#, rust-format
+msgid ""
+"Failed to replace {}: {}\n"
+"\n"
+"The original is in the trash. The edited image was kept as {} in the same "
+"folder."
+msgstr ""
+"החלפת {} נכשלה: {}\n"
+"\n"
+"המקור נמצא באשפה. התמונה הערוכה נשמרה בשם {} באותה תיקייה."
+
+#: src/widgets/edit_window.rs:1023
+#, rust-format
+msgid "Failed to replace {}: {}"
+msgstr "החלפת {} נכשלה: {}"
+
+#: src/widgets/edit_window.rs:1038
+msgid "Failed to save image."
+msgstr "שמירת התמונה נכשלה."
+
+#: src/widgets/edit_window.rs:1095
 msgid "Editing Image"
 msgstr "עריכת תמונה"
 
-#: src/widgets/edit_window.rs:554 src/widgets/edit_window.rs:581
+#: src/widgets/edit_window.rs:1125 src/widgets/edit_window.rs:1152
 msgid "Failed to edit image."
 msgstr "עריכת התמונה נכשלה."
 
-#: src/widgets/edit_window.rs:610
-msgid "Saving Image"
-msgstr "התמונה בתהליך שמירה"
-
-#: src/widgets/edit_window.rs:622
+#: src/widgets/edit_window.rs:1193
 msgid "Failed to Save Image"
 msgstr "שמירת התמונה נכשלה"
 
-#: src/widgets/edit_window.rs:991
+#: src/widgets/edit_window.rs:1349
+msgid "_Trim"
+msgstr "_קיצוץ"
+
+#: src/widgets/edit_window.rs:1770
 msgid "Save Changes?"
 msgstr "לשמור את השינויים?"
 
-#: src/widgets/edit_window.rs:993
+#: src/widgets/edit_window.rs:1773
+msgid ""
+"There are unsaved video editing changes. Closing without saving will "
+"permanently lose these modifications."
+msgstr ""
+"יש שינויים שלא נשמרו בעריכת הווידאו. סגירה ללא שמירה תאבד אותם לצמיתות."
+
+#: src/widgets/edit_window.rs:1777
 msgid ""
 "There are unsaved image editing changes. Closing without saving will "
 "permanently lose these modifications."
@@ -766,76 +1661,69 @@ msgstr ""
 "יש שינויי עריכה בתמונה שלא נשמרו. סגירה ללא שמירה תגרום לאובדן של השינויים "
 "האלה לצמיתות."
 
-#: src/widgets/edit_window.rs:997 src/widgets/image_window.rs:807
-msgid "Cancel"
-msgstr "ביטול"
+#: src/widgets/edit_window.rs:1783
+msgid "_Discard"
+msgstr "השל_כה"
 
-#: src/widgets/edit_window.rs:998
-msgid "Discard"
-msgstr "התעלמות"
-
-#: src/widgets/edit_window.rs:999
-msgid "Save"
-msgstr "שמירה"
-
-#: src/widgets/edit_window.ui:33
-msgid "Hold to Show Original"
-msgstr ""
-
-#: src/widgets/edit_window.ui:39 src/widgets/image_window.rs:743
-msgid "Undo"
-msgstr "ביטול"
-
-#: src/widgets/edit_window.ui:46
-msgid "Redo"
-msgstr ""
-
-#: src/widgets/edit_window.ui:120
-#, fuzzy
-msgid "Crop"
-msgstr "כלי חיתוך"
-
-#: src/widgets/edit_window.ui:124
-msgid "Cr_op"
-msgstr ""
-
-#: src/widgets/edit_window.ui:133
-msgid "Adjust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:137
-msgid "A_djust"
-msgstr ""
-
-#: src/widgets/edit_window.ui:146
-msgid "Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:150
-msgid "_Markup"
-msgstr ""
-
-#: src/widgets/edit_window.ui:160
+#: src/widgets/edit_window.rs:1784 src/widgets/edit_window.ui:165
 msgid "_Save"
 msgstr "_שמירה"
 
-#: src/widgets/edit_window.ui:181
-#, fuzzy
+#: src/widgets/edit_window.ui:38
+msgid "Hold to Show Original"
+msgstr "יש להחזיק כדי להציג את המקור"
+
+#: src/widgets/edit_window.ui:44 src/widgets/image_window.rs:823
+msgid "Undo"
+msgstr "ביטול"
+
+#: src/widgets/edit_window.ui:51
+msgid "Redo"
+msgstr "ביצוע חוזר"
+
+#: src/widgets/edit_window.ui:84
+msgid "Preparing to Save Image"
+msgstr "בהכנות לשמירת התמונה"
+
+#: src/widgets/edit_window.ui:125
+msgid "Crop"
+msgstr "חיתוך"
+
+#: src/widgets/edit_window.ui:129
+msgid "Cr_op"
+msgstr "חי_תוך"
+
+#: src/widgets/edit_window.ui:138
+msgid "Adjust"
+msgstr "התאמה"
+
+#: src/widgets/edit_window.ui:142
+msgid "A_djust"
+msgstr "הת_אמה"
+
+#: src/widgets/edit_window.ui:151
+msgid "Markup"
+msgstr "סימון"
+
+#: src/widgets/edit_window.ui:155
+msgid "_Markup"
+msgstr "_סימון"
+
+#: src/widgets/edit_window.ui:186
 msgid "_Save a Copy…"
-msgstr "שמירה _בשם…"
+msgstr "_שמירת עותק…"
 
-#: src/widgets/edit_window.ui:189
-msgid "Save changes and keep original."
-msgstr ""
+#: src/widgets/edit_window.ui:202
+msgid "Save S_maller Copy…"
+msgstr "שמירת עותק _קטן יותר…"
 
-#: src/widgets/edit_window.ui:209
+#: src/widgets/edit_window.ui:215
+msgid "Save _Frame as Image"
+msgstr "שמירת ה_תמונית כתמונה"
+
+#: src/widgets/edit_window.ui:230
 msgid "_Replace Original"
 msgstr "ה_חלפת המקור"
-
-#: src/widgets/edit_window.ui:217
-#, fuzzy
-msgid "Original image will be moved to the trash."
-msgstr "התמונה המקורית תועבר לאשפה"
 
 #: src/widgets/error_details.rs:80
 msgid ""
@@ -870,7 +1758,1033 @@ msgstr "העתקת הודעת שגיאה"
 msgid "Report _Issue"
 msgstr "_דיווח על תקלה"
 
-#: src/widgets/image_page.rs:238
+#: src/widgets/gallery.rs:197
+msgid "January"
+msgstr "ינואר"
+
+#: src/widgets/gallery.rs:198
+msgid "February"
+msgstr "פברואר"
+
+#: src/widgets/gallery.rs:199
+msgid "March"
+msgstr "מרץ"
+
+#: src/widgets/gallery.rs:200
+msgid "April"
+msgstr "אפריל"
+
+#: src/widgets/gallery.rs:201
+msgid "May"
+msgstr "מאי"
+
+#: src/widgets/gallery.rs:202
+msgid "June"
+msgstr "יוני"
+
+#: src/widgets/gallery.rs:203
+msgid "July"
+msgstr "יולי"
+
+#: src/widgets/gallery.rs:204
+msgid "August"
+msgstr "אוגוסט"
+
+#: src/widgets/gallery.rs:205
+msgid "September"
+msgstr "ספטמבר"
+
+#: src/widgets/gallery.rs:206
+msgid "October"
+msgstr "אוקטובר"
+
+#: src/widgets/gallery.rs:207
+msgid "November"
+msgstr "נובמבר"
+
+#: src/widgets/gallery.rs:208
+msgid "December"
+msgstr "דצמבר"
+
+#. Translators: A month and its year, such as "June 2025"; {month} and
+#. {year} can change places
+#: src/widgets/gallery.rs:215
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#: src/widgets/gallery.rs:228
+#, rust-format
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "תמונה {}"
+msgstr[1] "{} תמונות"
+msgstr[2] "{} תמונות"
+msgstr[3] "{} תמונות"
+
+#: src/widgets/gallery.rs:229
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "סרטון {}"
+msgstr[1] "{} סרטונים"
+msgstr[2] "{} סרטונים"
+msgstr[3] "{} סרטונים"
+
+#. Translators: Photos and videos, such as "3 photos, 1 video"
+#: src/widgets/gallery.rs:234
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: src/widgets/gallery.rs:801 src/widgets/gallery.rs:1020
+#: src/widgets/gallery/imp/sidebar.rs:197
+msgid "Map"
+msgstr "מפה"
+
+#: src/widgets/gallery.rs:802 src/widgets/gallery.rs:1021
+#: src/widgets/gallery/imp/sidebar.rs:198
+#: src/widgets/gallery/imp/sidebar.rs:199
+#: src/widgets/gallery/imp/sidebar.rs:256
+msgid "Places"
+msgstr "מקומות"
+
+#: src/widgets/gallery.rs:803 src/widgets/gallery.rs:1004
+#: src/widgets/gallery/imp/sidebar.rs:188
+msgid "Movies"
+msgstr "סרטים"
+
+#: src/widgets/gallery.rs:804 src/widgets/gallery.rs:1005
+#: src/widgets/gallery/imp/sidebar.rs:193
+msgid "TV Shows"
+msgstr "סדרות"
+
+#: src/widgets/gallery.rs:806 src/widgets/gallery.rs:1009
+#: src/widgets/gallery/imp/people.rs:65 src/widgets/gallery/imp/sidebar.rs:192
+msgid "People"
+msgstr "אנשים"
+
+#: src/widgets/gallery.rs:903
+msgid "No Results"
+msgstr "אין תוצאות"
+
+#: src/widgets/gallery.rs:904
+msgid "Try a different word, a place, a date or a name"
+msgstr "כדאי לנסות מילה אחרת, מקום, תאריך או שם"
+
+#: src/widgets/gallery.rs:910
+msgid "No Favorites Yet"
+msgstr "אין עדיין מועדפים"
+
+#: src/widgets/gallery.rs:911
+msgid "Mark a photo or video with the heart to find it here"
+msgstr "סימון תמונה או סרטון בלב יציג אותם כאן"
+
+#: src/widgets/gallery.rs:915
+msgid "Recently Deleted Is Empty"
+msgstr "אין פריטים שנמחקו לאחרונה"
+
+#: src/widgets/gallery.rs:916
+msgid "Photos and videos you delete stay here until the trash is emptied"
+msgstr "תמונות וסרטונים שנמחקו נשארים כאן עד לריקון האשפה"
+
+#: src/widgets/gallery.rs:920
+msgid "No Videos"
+msgstr "אין סרטונים"
+
+#: src/widgets/gallery.rs:921
+msgid "Videos in your library folders show here"
+msgstr "סרטונים מתיקיות הספרייה מופיעים כאן"
+
+#: src/widgets/gallery.rs:925
+msgid "No Screenshots"
+msgstr "אין צילומי מסך"
+
+#: src/widgets/gallery.rs:926
+msgid "Screenshots you take show here"
+msgstr "צילומי מסך שצילמת מופיעים כאן"
+
+#: src/widgets/gallery.rs:930
+msgid "Nothing From This Day"
+msgstr "אין דבר מהיום הזה"
+
+#: src/widgets/gallery.rs:931
+msgid "Photos taken on this day in earlier years show here"
+msgstr "תמונות שצולמו ביום הזה בשנים קודמות מופיעות כאן"
+
+#: src/widgets/gallery.rs:935
+msgid "No Duplicates"
+msgstr "אין כפילויות"
+
+#: src/widgets/gallery.rs:936
+msgid "No photo is in your library twice"
+msgstr "אין תמונה שמופיעה פעמיים בספרייה"
+
+#: src/widgets/gallery.rs:940
+msgid "No Comics"
+msgstr "אין קומיקס"
+
+#: src/widgets/gallery.rs:941
+msgid "Comics in your library folders show here: CBZ, CBR, CB7 and CBT files"
+msgstr "קומיקס מתיקיות הספרייה מופיע כאן: קובצי CBZ,‏ CBR,‏ CB7 ו־CBT"
+
+#: src/widgets/gallery.rs:945
+msgid "No Books"
+msgstr "אין ספרים"
+
+#: src/widgets/gallery.rs:946
+msgid ""
+"EPUB files in your library folders show here, and PDF files in a folder "
+"named Books"
+msgstr ""
+"קובצי EPUB מתיקיות הספרייה מופיעים כאן, וכן קובצי PDF מתיקייה בשם Books"
+
+#: src/widgets/gallery.rs:950
+msgid "No Audiobooks"
+msgstr "אין ספרי שמע"
+
+#: src/widgets/gallery.rs:951
+msgid ""
+"M4B files show here, and folders of sound files in a folder named Audiobooks"
+msgstr ""
+"קובצי M4B מופיעים כאן, וכן תיקיות של קובצי קול בתוך תיקייה בשם Audiobooks"
+
+#: src/widgets/gallery.rs:955 src/widgets/gallery/imp/build.rs:668
+msgid "No Photos"
+msgstr "אין תמונות"
+
+#: src/widgets/gallery.rs:956
+msgid "The server found no photos of this person, or did not answer"
+msgstr "השרת לא מצא תמונות של האדם הזה, או שלא ענה"
+
+#: src/widgets/gallery.rs:960
+msgid "Nothing Hidden"
+msgstr "אין דבר מוסתר"
+
+#: src/widgets/gallery.rs:961
+msgid "Photos you hide show only here"
+msgstr "תמונות שהוסתרו מופיעות רק כאן"
+
+#: src/widgets/gallery.rs:965
+msgid "Nothing Here"
+msgstr "אין כאן כלום"
+
+#: src/widgets/gallery.rs:966
+msgid "Photos and videos for this page show here"
+msgstr "תמונות וסרטונים של הדף הזה מופיעים כאן"
+
+#: src/widgets/gallery.rs:989 src/widgets/gallery/imp/sidebar.rs:173
+#: src/widgets/preferences.rs:208
+msgid "Library"
+msgstr "ספרייה"
+
+#: src/widgets/gallery.rs:990 src/widgets/gallery/imp/sidebar.rs:174
+msgid "Favorites"
+msgstr "מועדפים"
+
+#: src/widgets/gallery.rs:991 src/widgets/gallery/imp/sidebar.rs:175
+msgid "Recently Added"
+msgstr "נוספו לאחרונה"
+
+#: src/widgets/gallery.rs:992 src/widgets/gallery/imp/sidebar.rs:176
+msgid "Duplicates"
+msgstr "כפילויות"
+
+#: src/widgets/gallery.rs:993 src/widgets/gallery/imp/sidebar.rs:177
+msgid "Hidden"
+msgstr "נסתר"
+
+#: src/widgets/gallery.rs:994 src/widgets/gallery/imp/sidebar.rs:178
+msgid "Recently Deleted"
+msgstr "נמחקו לאחרונה"
+
+#: src/widgets/gallery.rs:995 src/widgets/gallery/imp/sidebar.rs:179
+msgid "On This Day"
+msgstr "ביום הזה"
+
+#: src/widgets/gallery.rs:997 src/widgets/gallery/imp/sidebar.rs:181
+msgid "Panoramas"
+msgstr "פנורמות"
+
+#: src/widgets/gallery.rs:998 src/widgets/gallery/imp/sidebar.rs:182
+msgid "360° Photos"
+msgstr "תמונות 360°"
+
+#: src/widgets/gallery.rs:999 src/widgets/gallery/imp/sidebar.rs:183
+msgid "Animated"
+msgstr "מונפשות"
+
+#: src/widgets/gallery.rs:1000 src/widgets/gallery/imp/sidebar.rs:184
+msgid "RAW"
+msgstr "RAW"
+
+#: src/widgets/gallery.rs:1001 src/widgets/gallery/imp/sidebar.rs:185
+msgid "Motion Photos"
+msgstr "תמונות בתנועה"
+
+#: src/widgets/gallery.rs:1003 src/widgets/gallery/imp/sidebar.rs:187
+#: src/widgets/gallery/imp/sidebar.rs:252
+msgid "Videos"
+msgstr "סרטונים"
+
+#: src/widgets/gallery.rs:1006 src/widgets/gallery.rs:1011
+#: src/widgets/gallery/imp/sidebar.rs:189
+msgid "Comics"
+msgstr "קומיקס"
+
+#: src/widgets/gallery.rs:1008 src/widgets/gallery/imp/sidebar.rs:191
+msgid "Audiobooks"
+msgstr "ספרי שמע"
+
+#: src/widgets/gallery.rs:1016 src/widgets/gallery/imp/sidebar.rs:201
+#: src/widgets/gallery/imp/sidebar.rs:258
+msgid "Albums"
+msgstr "אלבומים"
+
+#: src/widgets/gallery.rs:1018 src/widgets/gallery/imp/sidebar.rs:195
+msgid "All Albums"
+msgstr "כל האלבומים"
+
+#: src/widgets/gallery.rs:1019 src/widgets/gallery/imp/comics.rs:372
+#: src/widgets/gallery/imp/sidebar.rs:196
+msgid "More"
+msgstr "יותר"
+
+#: src/widgets/gallery.rs:1308
+msgid "Repeat Passcode"
+msgstr "חזרה על קוד הגישה"
+
+#: src/widgets/gallery.rs:1309
+msgid "New Passcode"
+msgstr "קוד גישה חדש"
+
+#: src/widgets/gallery.rs:1312
+msgid "Set a Passcode"
+msgstr "הגדרת קוד גישה"
+
+#: src/widgets/gallery.rs:1313
+msgid "Hidden photos and videos open only with this passcode."
+msgstr "תמונות וסרטונים מוסתרים נפתחים רק עם קוד הגישה הזה."
+
+#: src/widgets/gallery.rs:1316
+msgid "Passcode"
+msgstr "קוד גישה"
+
+#: src/widgets/gallery.rs:1317
+msgid "Hidden Is Locked"
+msgstr "הפריטים המוסתרים נעולים"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Set"
+msgstr "ה_גדרה"
+
+#: src/widgets/gallery.rs:1321
+msgid "_Unlock"
+msgstr "_שחרור"
+
+#: src/widgets/gallery.rs:1402
+msgid "Over 100 MB"
+msgstr "מעל 100 מ״ב"
+
+#: src/widgets/gallery.rs:1403
+msgid "10 to 100 MB"
+msgstr "10 עד 100 מ״ב"
+
+#: src/widgets/gallery.rs:1404
+msgid "1 to 10 MB"
+msgstr "1 עד 10 מ״ב"
+
+#: src/widgets/gallery.rs:1405
+msgid "Under 1 MB"
+msgstr "פחות מ־1 מ״ב"
+
+#: src/widgets/gallery.rs:1694
+#, rust-format
+msgid "{} {} {}"
+msgstr "{} {} {}"
+
+#: src/widgets/gallery/imp/albums.rs:38
+msgid "_New Album…"
+msgstr "_אלבום חדש…"
+
+#: src/widgets/gallery/imp/albums.rs:50
+msgid "New Album…"
+msgstr "אלבום חדש…"
+
+#: src/widgets/gallery/imp/albums.rs:54
+msgid "Remove From This Album"
+msgstr "הסרה מאלבום זה"
+
+#: src/widgets/gallery/imp/albums.rs:66 src/widgets/gallery/imp/albums.rs:284
+#: src/widgets/gallery/search.rs:183
+msgid "Album Name"
+msgstr "שם אלבום"
+
+#: src/widgets/gallery/imp/albums.rs:68 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/imp/build.rs:460
+msgid "New Album"
+msgstr "אלבום חדש"
+
+#: src/widgets/gallery/imp/albums.rs:70 src/widgets/gallery/imp/albums.rs:351
+#: src/widgets/gallery/search.rs:190
+msgid "C_reate"
+msgstr "י_צירה"
+
+#: src/widgets/gallery/imp/albums.rs:154 src/widgets/gallery/imp/sidebar.rs:278
+msgid "_Remove Smart Album"
+msgstr "ה_סרת אלבום חכם"
+
+#: src/widgets/gallery/imp/albums.rs:189 src/widgets/gallery/imp/albums.rs:267
+msgid "_Rename…"
+msgstr "שינוי _שם…"
+
+#: src/widgets/gallery/imp/albums.rs:190 src/widgets/gallery/imp/albums.rs:271
+msgid "_Delete Album"
+msgstr "_מחיקת אלבום"
+
+#: src/widgets/gallery/imp/albums.rs:275
+msgid "Drag to the sidebar to pin it"
+msgstr "יש לגרור אל סרגל הצד כדי לנעוץ"
+
+#: src/widgets/gallery/imp/albums.rs:341
+#, rust-format
+msgid "Adding to {}…"
+msgstr "בהוספה אל {}…"
+
+#: src/widgets/gallery/imp/albums.rs:342
+#, rust-format
+msgid "Added to {}"
+msgstr "נוסף אל {}"
+
+#: src/widgets/gallery/imp/albums.rs:355
+#, rust-format
+msgid "Created {}"
+msgstr "{} נוצר"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:415
+msgid "Rename Album"
+msgstr "שינוי שם אלבום"
+
+#: src/widgets/gallery/imp/albums.rs:378 src/widgets/gallery/imp/albums.rs:417
+#: src/widgets/gallery/imp/selection.rs:645
+msgid "_Rename"
+msgstr "_שינוי שם"
+
+#: src/widgets/gallery/imp/albums.rs:389
+#, rust-format
+msgid "Delete {}?"
+msgstr "למחוק את {}?"
+
+#: src/widgets/gallery/imp/albums.rs:390
+#, rust-format
+msgid "The album is deleted on {}. Its photos stay there."
+msgstr "האלבום יימחק ב־{}. התמונות שבו יישארו שם."
+
+#: src/widgets/gallery/imp/albums.rs:393 src/widgets/gallery/imp/albums.rs:478
+#: src/widgets/gallery/imp/build.rs:981
+#: src/widgets/gallery/imp/selection.rs:244
+#: src/widgets/gallery/imp/selection.rs:467 src/widgets/image_page.ui:30
+#: src/widgets/image_window.ui:79
+msgid "_Delete"
+msgstr "_מחיקה"
+
+#: src/widgets/gallery/imp/albums.rs:474
+msgid "Delete Album?"
+msgstr "למחוק את האלבום?"
+
+#: src/widgets/gallery/imp/albums.rs:475
+msgid "The album's folder and everything in it go to the trash."
+msgstr "תיקיית האלבום וכל מה שבה יועברו לאשפה."
+
+#: src/widgets/gallery/imp/build.rs:217 src/widgets/gallery/imp/build.rs:317
+#: src/widgets/image_window.ui:182
+msgid "Main Menu"
+msgstr "תפריט ראשי"
+
+#: src/widgets/gallery/imp/build.rs:245
+msgid "Years"
+msgstr "שנים"
+
+#: src/widgets/gallery/imp/build.rs:246
+msgid "Months"
+msgstr "חודשים"
+
+#: src/widgets/gallery/imp/build.rs:247
+msgid "All Photos"
+msgstr "כל התמונות"
+
+#: src/widgets/gallery/imp/build.rs:276
+msgid "Smaller Thumbnails"
+msgstr "תמונות ממוזערות קטנות יותר"
+
+#: src/widgets/gallery/imp/build.rs:283
+msgid "Larger Thumbnails"
+msgstr "תמונות ממוזערות גדולות יותר"
+
+#: src/widgets/gallery/imp/build.rs:296 src/widgets/image_window.ui:34
+msgid "_Open…"
+msgstr "_פתיחה…"
+
+#: src/widgets/gallery/imp/build.rs:297 src/widgets/image_window.ui:30
+msgid "_New Window"
+msgstr "_חלון חדש"
+
+#: src/widgets/gallery/imp/build.rs:300
+msgid "_Slideshow"
+msgstr "_מצגת"
+
+#: src/widgets/gallery/imp/build.rs:303 src/widgets/image_window.ui:85
+msgid "_Preferences"
+msgstr "_העדפות"
+
+#: src/widgets/gallery/imp/build.rs:304 src/widgets/image_window.ui:89
+msgid "_Keyboard Shortcuts"
+msgstr "_צירופי מקשים"
+
+#: src/widgets/gallery/imp/build.rs:305 src/widgets/image_window.ui:93
+msgid "_About Blick"
+msgstr "_על אודות Blick"
+
+#: src/widgets/gallery/imp/build.rs:321
+msgid "Show Sidebar"
+msgstr "הצגת סרגל הצד"
+
+#: src/widgets/gallery/imp/build.rs:324
+msgid "_Newest First"
+msgstr "ה_חדשים בהתחלה"
+
+#: src/widgets/gallery/imp/build.rs:325
+msgid "_Oldest First"
+msgstr "הי_שנים בהתחלה"
+
+#: src/widgets/gallery/imp/build.rs:326
+msgid "_Name (A–Z)"
+msgstr "_שם (א–ת)"
+
+#: src/widgets/gallery/imp/build.rs:327
+msgid "_Size (Largest First)"
+msgstr "_גודל (הגדולים בהתחלה)"
+
+#: src/widgets/gallery/imp/build.rs:328
+msgid "_Type"
+msgstr "_סוג"
+
+#: src/widgets/gallery/imp/build.rs:330
+msgid "Show _Whole Photos"
+msgstr "הצגת תמונות _שלמות"
+
+#: src/widgets/gallery/imp/build.rs:334
+msgid "Sort"
+msgstr "מיון"
+
+#: src/widgets/gallery/imp/build.rs:399
+msgid "Search"
+msgstr "חיפוש"
+
+#. Beside the entry, to keep the search as a smart album
+#: src/widgets/gallery/imp/build.rs:416
+msgid "_Save as Album"
+msgstr "_שמירה כאלבום"
+
+#: src/widgets/gallery/imp/build.rs:427
+msgid "Search names, dates, places and text"
+msgstr "חיפוש שמות, תאריכים, מקומות וטקסט"
+
+#: src/widgets/gallery/imp/build.rs:441
+msgid "Select"
+msgstr "בחירה"
+
+#: src/widgets/gallery/imp/build.rs:466
+#: src/widgets/gallery/imp/selection.rs:979
+msgid "_Import"
+msgstr "י_בוא"
+
+#: src/widgets/gallery/imp/build.rs:471
+msgid "Select Extra Copies"
+msgstr "בחירת עותקים מיותרים"
+
+#: src/widgets/gallery/imp/build.rs:473
+msgid "Keeps the best copy of each and selects the rest"
+msgstr "שומר את העותק הטוב ביותר מכל אחד ובוחר את השאר"
+
+#: src/widgets/gallery/imp/build.rs:491 src/widgets/text_layer.rs:121
+msgid "Select All"
+msgstr "בחירת הכול"
+
+#: src/widgets/gallery/imp/build.rs:596
+#: src/widgets/gallery/imp/selection.rs:886
+msgid "Add Photos"
+msgstr "הוספת תמונות"
+
+#: src/widgets/gallery/imp/build.rs:670
+msgid "Photos and videos in your library folders show here"
+msgstr "תמונות וסרטונים מתיקיות הספרייה מופיעים כאן"
+
+#: src/widgets/gallery/imp/build.rs:724
+msgid "No People Yet"
+msgstr "אין עדיין אנשים"
+
+#: src/widgets/gallery/imp/build.rs:726
+msgid ""
+"Name people in Immich or PhotoPrism, and they show here with their photos"
+msgstr ""
+"אפשר לתת שמות לאנשים ב־Immich או ב־PhotoPrism, והם יופיעו כאן עם התמונות שלהם"
+
+#: src/widgets/gallery/imp/build.rs:903
+msgid "No Photos With a Location"
+msgstr "אין תמונות עם מיקום"
+
+#: src/widgets/gallery/imp/build.rs:905
+msgid "Photos taken with location turned on show here"
+msgstr "תמונות שצולמו כשהמיקום פעיל מופיעות כאן"
+
+#: src/widgets/gallery/imp/build.rs:912
+msgid "Album Is Empty"
+msgstr "האלבום ריק"
+
+#: src/widgets/gallery/imp/build.rs:914
+msgid ""
+"Add photos and videos from your computer, or select them in the library and "
+"choose Add to Album"
+msgstr ""
+"אפשר להוסיף תמונות וסרטונים מהמחשב, או לבחור אותם בספרייה ולבחור „הוספה "
+"לאלבום”"
+
+#: src/widgets/gallery/imp/build.rs:916
+msgid "_Add Photos…"
+msgstr "_הוספת תמונות…"
+
+#: src/widgets/gallery/imp/build.rs:951
+msgid "_Add to Album"
+msgstr "_הוספה לאלבום"
+
+#: src/widgets/gallery/imp/build.rs:962
+msgid "_Upload"
+msgstr "ה_עלאה"
+
+#: src/widgets/gallery/imp/build.rs:987
+msgid "_Favorite"
+msgstr "_מועדף"
+
+#: src/widgets/gallery/imp/build.rs:1007
+msgid "_Restore"
+msgstr "_שחזור"
+
+#: src/widgets/gallery/imp/build.rs:1011
+msgid "Delete _Permanently"
+msgstr "מחיקה לצ_מיתות"
+
+#: src/widgets/gallery/imp/comics.rs:55
+#, rust-format
+msgid "{} book not read"
+msgid_plural "{} books not read"
+msgstr[0] "ספר {} לא נקרא"
+msgstr[1] "{} ספרים לא נקראו"
+msgstr[2] "{} ספרים לא נקראו"
+msgstr[3] "{} ספרים לא נקראו"
+
+#: src/widgets/gallery/imp/comics.rs:139
+#, rust-format
+msgid "{} % read"
+msgstr "נקראו {} %"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Books"
+msgstr "כל הספרים"
+
+#: src/widgets/gallery/imp/comics.rs:244
+msgid "All Comics"
+msgstr "כל הקומיקס"
+
+#: src/widgets/gallery/imp/comics.rs:288
+msgid "Finished"
+msgstr "נקראו"
+
+#: src/widgets/gallery/imp/comics.rs:290
+#, rust-format
+msgid "{} left"
+msgstr "נותרו {}"
+
+#: src/widgets/gallery/imp/comics.rs:340
+msgid "Read Again"
+msgstr "קריאה מחדש"
+
+#: src/widgets/gallery/imp/comics.rs:344
+msgid "Start"
+msgstr "התחלה"
+
+#: src/widgets/gallery/imp/comics.rs:346
+msgid "Read Next"
+msgstr "הבאים לקריאה"
+
+#: src/widgets/gallery/imp/comics.rs:367
+msgid "Mark All as _Read"
+msgstr "סימון הכול כ_נקרא"
+
+#: src/widgets/gallery/imp/comics.rs:368
+msgid "Mark All as _Unread"
+msgstr "סימון הכול כ_לא נקרא"
+
+#: src/widgets/gallery/imp/comics.rs:390
+#, rust-format
+msgid "{} Book"
+msgid_plural "{} Books"
+msgstr[0] "ספר {}"
+msgstr[1] "{} ספרים"
+msgstr[2] "{} ספרים"
+msgstr[3] "{} ספרים"
+
+#: src/widgets/gallery/imp/comics.rs:432
+#: src/widgets/gallery/imp/selection.rs:178 src/widgets/update_dialog.rs:272
+msgid "Downloading…"
+msgstr "מתבצעת הורדה…"
+
+#: src/widgets/gallery/imp/comics.rs:487 src/widgets/gallery/imp/shows.rs:237
+#, rust-format
+msgid "{} min"
+msgstr "{} דק׳"
+
+#: src/widgets/gallery/imp/comics.rs:489
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} שע׳ {} דק׳"
+
+#: src/widgets/gallery/imp/grid.rs:70
+#, rust-format
+msgid "{} · Season {}"
+msgstr "{} · עונה {}"
+
+#. Translators: A country and a count, such as "France · 3 photos"
+#: src/widgets/gallery/imp/places.rs:193 src/widgets/gallery/imp/shows.rs:101
+#, rust-format
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: src/widgets/gallery/imp/selection.rs:90
+#, rust-format
+msgid "Moving these to the trash frees {}"
+msgstr "העברת אלה לאשפה תפנה {}"
+
+#: src/widgets/gallery/imp/selection.rs:130
+msgid "Select Items"
+msgstr "בחירת פריטים"
+
+#: src/widgets/gallery/imp/selection.rs:132
+#, rust-format
+msgid "{} Selected"
+msgid_plural "{} Selected"
+msgstr[0] "{} נבחר"
+msgstr[1] "{} נבחרו"
+msgstr[2] "{} נבחרו"
+msgstr[3] "{} נבחרו"
+
+#: src/widgets/gallery/imp/selection.rs:169
+msgid "Cloud photos are changed and deleted on their server"
+msgstr "תמונות בענן משתנות ונמחקות בשרת שלהן"
+
+#: src/widgets/gallery/imp/selection.rs:193
+#, rust-format
+msgid "Could not download: {}"
+msgstr "לא ניתן להוריד: {}"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Also Delete on the Server?"
+msgstr "למחוק גם מהשרת?"
+
+#: src/widgets/gallery/imp/selection.rs:233
+msgid "Delete on the Server?"
+msgstr "למחוק מהשרת?"
+
+#: src/widgets/gallery/imp/selection.rs:235
+#, rust-format
+msgid ""
+"{} photo goes to the server's own trash, where it can be restored for a "
+"while."
+msgid_plural ""
+"{} photos go to the server's own trash, where they can be restored for a "
+"while."
+msgstr[0] "תמונה {} תעבור לאשפה של השרת, ואפשר לשחזר אותה משם למשך זמן מה."
+msgstr[1] "{} תמונות יעברו לאשפה של השרת, ואפשר לשחזר אותן משם למשך זמן מה."
+msgstr[2] "{} תמונות יעברו לאשפה של השרת, ואפשר לשחזר אותן משם למשך זמן מה."
+msgstr[3] "{} תמונות יעברו לאשפה של השרת, ואפשר לשחזר אותן משם למשך זמן מה."
+
+#: src/widgets/gallery/imp/selection.rs:242
+msgid "Only _Here"
+msgstr "רק _כאן"
+
+#: src/widgets/gallery/imp/selection.rs:244
+msgid "Here and on _Server"
+msgstr "כאן וב_שרת"
+
+#: src/widgets/gallery/imp/selection.rs:450
+#, rust-format
+msgid "Restored {} item"
+msgid_plural "Restored {} items"
+msgstr[0] "שוחזר פריט {}"
+msgstr[1] "שוחזרו {} פריטים"
+msgstr[2] "שוחזרו {} פריטים"
+msgstr[3] "שוחזרו {} פריטים"
+
+#: src/widgets/gallery/imp/selection.rs:462
+#, rust-format
+msgid "Delete {} Item Permanently?"
+msgid_plural "Delete {} Items Permanently?"
+msgstr[0] "למחוק פריט {} לצמיתות?"
+msgstr[1] "למחוק {} פריטים לצמיתות?"
+msgstr[2] "למחוק {} פריטים לצמיתות?"
+msgstr[3] "למחוק {} פריטים לצמיתות?"
+
+#: src/widgets/gallery/imp/selection.rs:464
+msgid "They cannot be restored."
+msgstr "לא ניתן יהיה לשחזר אותם."
+
+#: src/widgets/gallery/imp/selection.rs:508
+msgid "RAW photos stay as they are; open one to save a turned copy"
+msgstr "תמונות RAW נשארות כפי שהן; אפשר לפתוח אחת כדי לשמור עותק מסובב"
+
+#: src/widgets/gallery/imp/selection.rs:563
+msgid "Only photos on this computer can be adjusted"
+msgstr "אפשר להתאים רק תמונות שנמצאות במחשב זה"
+
+#: src/widgets/gallery/imp/selection.rs:568
+#, rust-format
+msgid "Adjust {} Photo?"
+msgid_plural "Adjust {} Photos?"
+msgstr[0] "להתאים תמונה {}?"
+msgstr[1] "להתאים {} תמונות?"
+msgstr[2] "להתאים {} תמונות?"
+msgstr[3] "להתאים {} תמונות?"
+
+#: src/widgets/gallery/imp/selection.rs:569
+msgid "The photos are replaced, and the ones from before go to the trash."
+msgstr "התמונות יוחלפו, והקודמות יועברו לאשפה."
+
+#: src/widgets/gallery/imp/selection.rs:572
+msgid "_Adjust"
+msgstr "ה_תאמה"
+
+#: src/widgets/gallery/imp/selection.rs:637
+msgid "Name, numbered from 1"
+msgstr "שם, במספור החל מ־1"
+
+#: src/widgets/gallery/imp/selection.rs:640
+#, rust-format
+msgid "Rename {} Item"
+msgid_plural "Rename {} Items"
+msgstr[0] "שינוי שם של פריט {}"
+msgstr[1] "שינוי שם של {} פריטים"
+msgstr[2] "שינוי שם של {} פריטים"
+msgstr[3] "שינוי שם של {} פריטים"
+
+#: src/widgets/gallery/imp/selection.rs:717
+msgid "These are on the server already"
+msgstr "אלה כבר נמצאים בשרת"
+
+#: src/widgets/gallery/imp/selection.rs:722
+#, rust-format
+msgid "Uploading {} file to {}…"
+msgid_plural "Uploading {} files to {}…"
+msgstr[0] "קובץ {} נשלח אל {}…"
+msgstr[1] "{} קבצים נשלחים אל {}…"
+msgstr[2] "{} קבצים נשלחים אל {}…"
+msgstr[3] "{} קבצים נשלחים אל {}…"
+
+#: src/widgets/gallery/imp/selection.rs:810
+msgid "Original Size"
+msgstr "גודל מקורי"
+
+#: src/widgets/gallery/imp/selection.rs:811
+msgid "Large (2560 pixels)"
+msgstr "גדול (2560 פיקסלים)"
+
+#: src/widgets/gallery/imp/selection.rs:812
+msgid "Medium (1280 pixels)"
+msgstr "בינוני (1280 פיקסלים)"
+
+#: src/widgets/gallery/imp/selection.rs:813
+msgid "Small (640 pixels)"
+msgstr "קטן (640 פיקסלים)"
+
+#: src/widgets/gallery/imp/selection.rs:816
+#, rust-format
+msgid "Export {} Photo"
+msgid_plural "Export {} Photos"
+msgstr[0] "ייצוא תמונה {}"
+msgstr[1] "ייצוא {} תמונות"
+msgstr[2] "ייצוא {} תמונות"
+msgstr[3] "ייצוא {} תמונות"
+
+#: src/widgets/gallery/imp/selection.rs:818
+msgid "Copies are saved to a folder you choose."
+msgstr "העותקים יישמרו בתיקייה לבחירתך."
+
+#: src/widgets/gallery/imp/selection.rs:822
+msgid "_Choose Folder…"
+msgstr "_בחירת תיקייה…"
+
+#: src/widgets/gallery/imp/selection.rs:964
+msgid "Everything on this device is imported already"
+msgstr "כל מה שבהתקן זה כבר יובא"
+
+#: src/widgets/gallery/imp/selection.rs:971
+msgid "Delete from the device after importing"
+msgstr "מחיקה מההתקן לאחר הייבוא"
+
+#: src/widgets/gallery/imp/selection.rs:973
+#, rust-format
+msgid "Import {} New Item?"
+msgid_plural "Import {} New Items?"
+msgstr[0] "לייבא פריט חדש {}?"
+msgstr[1] "לייבא {} פריטים חדשים?"
+msgstr[2] "לייבא {} פריטים חדשים?"
+msgstr[3] "לייבא {} פריטים חדשים?"
+
+#: src/widgets/gallery/imp/selection.rs:975
+msgid "They are copied into a new folder in your library."
+msgstr "הם יועתקו לתיקייה חדשה בספרייה שלך."
+
+#: src/widgets/gallery/imp/shows.rs:36 src/widgets/gallery/imp/shows.rs:173
+#, rust-format
+msgid "Season {}"
+msgstr "עונה {}"
+
+#: src/widgets/gallery/imp/shows.rs:96
+#, rust-format
+msgid "{} episode"
+msgid_plural "{} episodes"
+msgstr[0] "פרק {}"
+msgstr[1] "{} פרקים"
+msgstr[2] "{} פרקים"
+msgstr[3] "{} פרקים"
+
+#: src/widgets/gallery/imp/shows.rs:102
+#, rust-format
+msgid "{} season"
+msgid_plural "{} seasons"
+msgstr[0] "עונה {}"
+msgstr[1] "{} עונות"
+msgstr[2] "{} עונות"
+msgstr[3] "{} עונות"
+
+#: src/widgets/gallery/imp/shows.rs:110
+#, rust-format
+msgid "S{} E{}"
+msgstr "ע{} פ{}"
+
+#: src/widgets/gallery/imp/shows.rs:115
+#, rust-format
+msgid "Resume {} · {}"
+msgstr "המשך {} · {}"
+
+#: src/widgets/gallery/imp/shows.rs:118
+#, rust-format
+msgid "Play {}"
+msgstr "ניגון {}"
+
+#: src/widgets/gallery/imp/shows.rs:136
+msgid "From the Start"
+msgstr "מההתחלה"
+
+#: src/widgets/gallery/imp/shows.rs:171
+#, rust-format
+msgid "{} Episode"
+msgid_plural "{} Episodes"
+msgstr[0] "פרק {}"
+msgstr[1] "{} פרקים"
+msgstr[2] "{} פרקים"
+msgstr[3] "{} פרקים"
+
+#: src/widgets/gallery/imp/shows.rs:224 src/widgets/video_player.rs:2084
+#, rust-format
+msgid "Episode {}"
+msgstr "פרק {}"
+
+#: src/widgets/gallery/imp/shows.rs:239
+#, rust-format
+msgid "Watched · {}"
+msgstr "נצפה · {}"
+
+#: src/widgets/gallery/imp/shows.rs:241
+#, rust-format
+msgid "{} min left"
+msgstr "נותרו {} דק׳"
+
+#: src/widgets/gallery/imp/shows.rs:263
+msgid "Watched"
+msgstr "נצפה"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Fold"
+msgstr "קיפול"
+
+#: src/widgets/gallery/imp/sidebar.rs:228
+msgid "Show More"
+msgstr "להציג עוד"
+
+#: src/widgets/gallery/imp/sidebar.rs:250 src/widgets/preferences.rs:1050
+msgid "Photos"
+msgstr "תצלומים"
+
+#: src/widgets/gallery/imp/sidebar.rs:254
+msgid "Reading"
+msgstr "קריאה"
+
+#: src/widgets/gallery/imp/sidebar.rs:260
+msgid "Synced"
+msgstr "מסונכרנים"
+
+#: src/widgets/gallery/imp/sidebar.rs:263
+msgid "Devices"
+msgstr "התקנים"
+
+#: src/widgets/gallery/imp/sidebar.rs:276
+msgid "_Unpin"
+msgstr "_ביטול נעיצה"
+
+#: src/widgets/gallery/search.rs:186
+msgid "New Smart Album"
+msgstr "אלבום חכם חדש"
+
+#: src/widgets/gallery/search.rs:187
+#, rust-format
+msgid "Shows every photo and video found for “{}”, also new ones."
+msgstr "מציג כל תמונה וסרטון שנמצאו עבור „{}”, גם חדשים."
+
+#: src/widgets/gallery/slideshow.rs:81
+msgid "Previous Photo"
+msgstr "התמונה הקודמת"
+
+#: src/widgets/gallery/slideshow.rs:83
+msgid "Next Photo"
+msgstr "התמונה הבאה"
+
+#: src/widgets/gallery/slideshow.rs:84 src/widgets/update_dialog.rs:198
+#: src/widgets/update_dialog.rs:220 src/widgets/update_dialog.rs:231
+#: src/widgets/update_dialog.rs:333
+msgid "Close"
+msgstr "סגירה"
+
+#: src/widgets/gallery/slideshow.rs:148
+msgid "There are no photos here to show"
+msgstr "אין כאן תמונות להצגה"
+
+#: src/widgets/gallery/slideshow.rs:182
+msgid "Playing a slideshow"
+msgstr "מצגת מתנגנת"
+
+#: src/widgets/image_page.rs:120
+msgid "Play Motion Photo"
+msgstr "ניגון תמונה בתנועה"
+
+#: src/widgets/image_page.rs:137
+msgid "Look Around"
+msgstr "הסתכלות מסביב"
+
+#: src/widgets/image_page.rs:253
+msgid "Could not Download Photo"
+msgstr "לא ניתן להוריד את התמונה"
+
+#: src/widgets/image_page.rs:446
 #, rust-format
 msgid ""
 "No image loaders available. Maybe the “glycin-loaders” package with "
@@ -879,26 +2793,28 @@ msgstr ""
 "אין טועני תמונות זמינים. אולי החבילה „glycin-loaders” עם גרסת התאימות „‎{}‎‎” "
 "לא מותקנת."
 
-#: src/widgets/image_page.rs:256
+#: src/widgets/image_page.rs:461
 #, rust-format
 msgid "The image format “{} ({})” is known but not installed."
 msgstr "סוג התמונה „{} ({})” מוכר אבל לא מותקן."
 
-#: src/widgets/image_page.rs:264
+#: src/widgets/image_page.rs:469
 #, rust-format
 msgid "Unknown image format “{} ({}).”"
 msgstr "סוג התמונה אינו מוכר: „{} ({})”"
 
-#: src/widgets/image_page.rs:273
+#: src/widgets/image_page.rs:475
 msgid "There is not enough free memory available to load this image."
 msgstr "אין מספיק זיכרון זמין לטעינת תמונה זו."
 
-#: src/widgets/image_page.rs:280
+#. Translators: The first occurance of {} is replace with a
+#. translated, more detailled error message.
+#: src/widgets/image_page.rs:480
 #, rust-format
 msgid "Failed to load image file: {}"
 msgstr "טעינת קובץ התמונה נכשלה: {}"
 
-#: src/widgets/image_page.rs:285
+#: src/widgets/image_page.rs:484
 msgid "Either the image file is corrupted or it contains unsupported elements."
 msgstr "או שהתמונה פגומה או שהיא מכילה רכיבים שאינם נתמכים."
 
@@ -912,17 +2828,13 @@ msgstr "_פתיחה באמצעות…"
 msgid "_Print…"
 msgstr "ה_דפסה…"
 
-#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:49
+#: src/widgets/image_page.ui:15 src/widgets/image_window.ui:64
 msgid "Rotate"
 msgstr "סיבוב"
 
-#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:60
+#: src/widgets/image_page.ui:26 src/widgets/image_window.ui:75
 msgid "_Set as Background…"
 msgstr "ה_גדרה כרקע…"
-
-#: src/widgets/image_page.ui:30 src/widgets/image_window.ui:68
-msgid "_Delete"
-msgstr "_מחיקה"
 
 #: src/widgets/image_page.ui:34
 msgid "_Copy"
@@ -940,159 +2852,679 @@ msgstr "_פרטים נוספים"
 msgid "_Reload"
 msgstr "_טעינה מחדש"
 
-#: src/widgets/image_page.ui:130 src/widgets/image_window.ui:166
-msgid "Rotate Left"
-msgstr "סיבוב שמאלה"
-
-#: src/widgets/image_page.ui:140 src/widgets/image_window.ui:176
-msgid "Rotate Right"
-msgstr "סיבוב ימינה"
-
 #. Translators: This is a toast notification, informing the user that
 #. an image has been set as background.
-#: src/widgets/image_view.rs:928
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1286
 msgid "Set as background."
 msgstr "הגדרת התמונה כרקע."
 
-#: src/widgets/image_view.rs:934
+#: src/widgets/image_view.rs:1260 src/widgets/image_view.rs:1292
 msgid "Could not set background."
 msgstr "לא ניתן לקבוע כרקע."
 
-#: src/widgets/image_view.ui:26
+#: src/widgets/image_view.ui:44
 msgid "Previous Image"
 msgstr "התמונה הקודמת"
 
-#: src/widgets/image_view.ui:36
+#: src/widgets/image_view.ui:54
 msgid "Next Image"
 msgstr "התמונה הבאה"
 
-#: src/widgets/image_view.ui:66
+#: src/widgets/image_view.ui:85
 msgid "Zoom Out"
 msgstr "התרחקות"
 
-#: src/widgets/image_view.ui:77
+#: src/widgets/image_view.ui:96
 msgid "Zoom In"
 msgstr "התקרבות"
 
-#: src/widgets/image_view.ui:92
+#: src/widgets/image_view.ui:111
 msgid "Toggle Zoom"
 msgstr "שינוי מצב התקריב"
 
-#: src/widgets/image_view.ui:100
+#: src/widgets/image_view.ui:119
 msgid "Zoom to Specific Level"
 msgstr "התקרבות לרמה מוגדרת"
 
-#: src/widgets/image_view.ui:229
+#: src/widgets/image_view.ui:248
 msgid "Custom Zoom Level"
 msgstr "רמת תקריב מותאמת"
 
-#: src/widgets/image_view.ui:235
+#: src/widgets/image_view.ui:254
 msgid "Zoom to Specified Level"
 msgstr "התקרבות לרמה מוגדרת"
 
-#: src/widgets/image_window.rs:540
+#: src/widgets/image_window.rs:613
 msgid "Supported image formats"
 msgstr "תבניות תמונה נתמכות"
 
-#: src/widgets/image_window.rs:546
-msgid "All files"
-msgstr "כל הקבצים"
-
-#: src/widgets/image_window.rs:553
+#: src/widgets/image_window.rs:626
 msgid "Open Image"
 msgstr "פתיחת תמונה"
 
-#: src/widgets/image_window.rs:663
+#: src/widgets/image_window.rs:729
 msgid "_Updates"
-msgstr ""
+msgstr "_עדכונים"
 
-#: src/widgets/image_window.rs:721
+#: src/widgets/image_window.rs:788
+msgid "Frame copied to clipboard"
+msgstr "התמונית הועתקה ללוח הגזירים"
+
+#: src/widgets/image_window.rs:790
 msgid "Image copied to clipboard"
 msgstr "תמונה הועתקה ללוח הגזירים"
 
-#: src/widgets/image_window.rs:742
+#: src/widgets/image_window.rs:822
 msgid "Image moved to trash"
 msgstr "תמונה הוערה לאשפה"
 
-#: src/widgets/image_window.rs:773
+#: src/widgets/image_window.rs:856
 msgid "Failed to move image to trash"
 msgstr "העברת התמונה לאשפה נכשלה"
 
-#: src/widgets/image_window.rs:797
+#: src/widgets/image_window.rs:874
+msgid "Delete cloud photos on their server"
+msgstr "מחיקת תמונות ענן מהשרת שלהן"
+
+#: src/widgets/image_window.rs:888
 msgid "Permanently Delete Image?"
 msgstr "למחוק את התמונה לצמיתות?"
 
-#: src/widgets/image_window.rs:799
+#: src/widgets/image_window.rs:890
 #, rust-format
 msgid "After deleting the image “{}” it will be permanently lost."
 msgstr "לאחר מחיקת התמונה „{}” היא תאבד לצמיתות."
 
-#: src/widgets/image_window.rs:808
+#: src/widgets/image_window.rs:898
+msgid "Cancel"
+msgstr "ביטול"
+
+#: src/widgets/image_window.rs:899
 msgid "Delete"
 msgstr "מחיקה"
 
-#: src/widgets/image_window.rs:819
+#: src/widgets/image_window.rs:916
 msgid "Failed to delete image"
 msgstr "מחיקת התמונה נכשלה"
 
-#: src/widgets/image_window.ui:30
-msgid "_New Window"
-msgstr "_חלון חדש"
+#: src/widgets/image_window.ui:10
+msgid "_Move To…"
+msgstr "ה_עברה אל…"
 
-#: src/widgets/image_window.ui:34
-msgid "_Open…"
-msgstr "_פתיחה…"
+#: src/widgets/image_window.ui:14
+msgid "_Copy To…"
+msgstr "ה_עתקה אל…"
 
-#: src/widgets/image_window.ui:64
-#, fuzzy
-msgid "_Make Default Image Viewer"
-msgstr "על מציג ה_תמונות"
+#: src/widgets/image_window.ui:18
+msgid "Create _Archive…"
+msgstr "יצירת _ארכיון…"
 
-#: src/widgets/image_window.ui:74
-msgid "_Help"
-msgstr "ע_זרה"
+#: src/widgets/image_window.ui:48
+msgid "Play _Motion Photo"
+msgstr "ניגון תמונה ב_תנועה"
 
-#: src/widgets/image_window.ui:78
-msgid "_Keyboard Shortcuts"
-msgstr "_צירופי מקשים"
+#: src/widgets/image_window.ui:53
+msgid "Save _Frame"
+msgstr "שמירת _תמונית"
 
-#: src/widgets/image_window.ui:82
-#, fuzzy
-msgid "_About Blick"
-msgstr "_על אודות לופ"
+#: src/widgets/image_window.ui:58
+msgid "_Revert to Original"
+msgstr "_שחזור למקור"
 
-#: src/widgets/image_window.ui:152
+#: src/widgets/image_window.ui:127
+msgid "Actions for All Images"
+msgstr "פעולות על כל התמונות"
+
+#: src/widgets/image_window.ui:176
+msgid "Toggle Sidebar"
+msgstr "הצגה/הסתרה של סרגל הצד"
+
+#: src/widgets/image_window.ui:214
 msgid "Toggle Fullscreen"
 msgstr "שינוי מצב מסך מלא"
 
-#: src/widgets/image_window.ui:158
-msgid "Main Menu"
-msgstr "תפריט ראשי"
-
-#: src/widgets/image_window.ui:190
+#: src/widgets/image_window.ui:220
 msgid "Image Properties"
 msgstr "מאפייני תמונה"
 
-#: src/widgets/image_window.ui:197
+#: src/widgets/image_window.ui:227
 msgid "Edit Image"
 msgstr "עריכת תמונה"
 
-#: src/widgets/image_window.ui:204
-#, fuzzy
+#: src/widgets/image_window.ui:234
 msgid "Select Text in Image"
-msgstr "התמונה הבאה"
+msgstr "בחירת טקסט בתמונה"
 
-#: src/widgets/image_window.ui:292
+#: src/widgets/image_window.ui:242
+msgid "Next Episode"
+msgstr "הפרק הבא"
+
+#: src/widgets/image_window.ui:250
+msgid "Favorite"
+msgstr "מועדף"
+
+#: src/widgets/image_window.ui:336
 msgid "View and Edit Images"
 msgstr "הצגה ועריכה של תמונות"
 
-#: src/widgets/image_window.ui:293
+#: src/widgets/image_window.ui:337
 msgid "Drag and drop images here"
 msgstr "יש לגרור ולשחרר לכאן תמונות"
 
-#: src/widgets/image_window.ui:297
+#: src/widgets/image_window.ui:341
 msgid "_Open Files…"
 msgstr "_פתיחת קבצים…"
+
+#: src/widgets/image_window/set.rs:94
+msgid "Move Images To"
+msgstr "העברת תמונות אל"
+
+#: src/widgets/image_window/set.rs:96
+msgid "Copy Images To"
+msgstr "העתקת תמונות אל"
+
+#: src/widgets/image_window/set.rs:155
+msgid "Could not move all images"
+msgstr "לא ניתן להעביר את כל התמונות"
+
+#: src/widgets/image_window/set.rs:157
+msgid "Could not copy all images"
+msgstr "לא ניתן להעתיק את כל התמונות"
+
+#: src/widgets/image_window/set.rs:181
+msgid "Could not create archive"
+msgstr "לא ניתן ליצור ארכיון"
+
+#: src/widgets/preferences.rs:43
+msgid "General"
+msgstr "כללי"
+
+#: src/widgets/preferences.rs:48
+msgid "Appearance"
+msgstr "מראה"
+
+#: src/widgets/preferences.rs:55 src/widgets/preferences.rs:102
+msgid "Follow System"
+msgstr "לפי המערכת"
+
+#: src/widgets/preferences.rs:56
+msgid "Light"
+msgstr "בהיר"
+
+#: src/widgets/preferences.rs:57
+msgid "Dark"
+msgstr "כהה"
+
+#: src/widgets/preferences.rs:95
+msgid "Accent Color"
+msgstr "צבע הדגשה"
+
+#: src/widgets/preferences.rs:104
+msgid "Teal"
+msgstr "ירוק־כחול"
+
+#: src/widgets/preferences.rs:109 src/widgets/video_player.rs:952
+msgid "Pink"
+msgstr "ורוד"
+
+#: src/widgets/preferences.rs:110
+msgid "Purple"
+msgstr "סגול"
+
+#: src/widgets/preferences.rs:111
+msgid "Slate"
+msgstr "אפור־כחלחל"
+
+#: src/widgets/preferences.rs:152
+msgid "Default App"
+msgstr "יישום ברירת מחדל"
+
+#: src/widgets/preferences.rs:154
+msgid "Default Photo Viewer and Video Player"
+msgstr "מציג תמונות ונגן וידאו כברירת מחדל"
+
+#: src/widgets/preferences.rs:155
+msgid "Open photos and videos from Files in Blick"
+msgstr "פתיחת תמונות וסרטונים מ„קבצים” ב־Blick"
+
+#: src/widgets/preferences.rs:156 src/widgets/preferences.rs:161
+msgid "Make Default"
+msgstr "הגדרה כברירת מחדל"
+
+#: src/widgets/preferences.rs:161
+msgid "Default"
+msgstr "ברירת מחדל"
+
+#: src/widgets/preferences.rs:179
+msgid "Updates"
+msgstr "עדכונים"
+
+#: src/widgets/preferences.rs:181
+msgid "Remind About Updates"
+msgstr "תזכורת על עדכונים"
+
+#: src/widgets/preferences.rs:182
+msgid "Tells when a new version is out on GitHub"
+msgstr "מודיע כשיוצאת גרסה חדשה ב־GitHub"
+
+#: src/widgets/preferences.rs:186
+msgid "Keyboard Shortcuts"
+msgstr "צירופי מקשים"
+
+#: src/widgets/preferences.rs:212
+msgid "Folders"
+msgstr "תיקיות"
+
+#: src/widgets/preferences.rs:214
+msgid ""
+"Photos and videos in these folders and the folders inside them show in the "
+"library"
+msgstr "תמונות וסרטונים בתיקיות אלו ובתיקיות שבתוכן מופיעים בספרייה"
+
+#: src/widgets/preferences.rs:216
+msgid "_Add Folder…"
+msgstr "_הוספת תיקייה…"
+
+#. Folders shared by a NAS or another computer, through GNOME
+#: src/widgets/preferences.rs:258
+msgid "Add _Network Folder…"
+msgstr "הוספת תיקיית _רשת…"
+
+#: src/widgets/preferences.rs:269
+msgid "Shown"
+msgstr "מוצגות"
+
+#: src/widgets/preferences.rs:271
+msgid "Skip Icons and Small Images"
+msgstr "דילוג על סמלים ותמונות קטנות"
+
+#: src/widgets/preferences.rs:272
+msgid "Leaves out pictures under 400 pixels"
+msgstr "לא כולל תמונות קטנות מ־400 פיקסלים"
+
+#: src/widgets/preferences.rs:276
+msgid "Show Videos in Library"
+msgstr "הצגת סרטונים בספרייה"
+
+#: src/widgets/preferences.rs:280
+msgid "Search Text in Photos"
+msgstr "חיפוש טקסט בתמונות"
+
+#: src/widgets/preferences.rs:281
+msgid ""
+"Reads photos on this computer while it is plugged in; nothing is sent "
+"anywhere"
+msgstr "קורא את התמונות במחשב זה כשהוא מחובר לחשמל; דבר לא נשלח לשום מקום"
+
+#: src/widgets/preferences.rs:285
+msgid "Show All PDF Files as Books"
+msgstr "הצגת כל קובצי ה־PDF כספרים"
+
+#: src/widgets/preferences.rs:286
+msgid "Otherwise only those in a folder named Books, Comics or Calibre Library"
+msgstr "אחרת רק אלו שבתיקייה בשם Books,‏ Comics או Calibre Library"
+
+#: src/widgets/preferences.rs:290
+msgid "Share Favorites With Other Apps"
+msgstr "שיתוף מועדפים עם יישומים אחרים"
+
+#: src/widgets/preferences.rs:292
+msgid ""
+"Keeps them as five stars in an XMP file beside each photo, which digiKam, "
+"darktable and Immich read"
+msgstr ""
+"שומר אותם כחמישה כוכבים בקובץ XMP לצד כל תמונה, ש־digiKam,‏ darktable "
+"ו־Immich קוראים"
+
+#: src/widgets/preferences.rs:297
+msgid "Show Whole Photos"
+msgstr "הצגת תמונות שלמות"
+
+#: src/widgets/preferences.rs:298
+msgid "Shows each photo in its own shape instead of a cropped square"
+msgstr "מציג כל תמונה בצורתה במקום בריבוע חתוך"
+
+#: src/widgets/preferences.rs:302
+msgid "Sort By"
+msgstr "מיון לפי"
+
+#: src/widgets/preferences.rs:304
+msgid "Newest First"
+msgstr "חדשים בהתחלה"
+
+#: src/widgets/preferences.rs:305
+msgid "Oldest First"
+msgstr "ישנים בהתחלה"
+
+#: src/widgets/preferences.rs:306
+msgid "Name"
+msgstr "שם"
+
+#: src/widgets/preferences.rs:308
+msgid "Type"
+msgstr "סוג"
+
+#: src/widgets/preferences.rs:331
+msgid "Privacy"
+msgstr "פרטיות"
+
+#: src/widgets/preferences.rs:335
+msgid "Internet"
+msgstr "אינטרנט"
+
+#: src/widgets/preferences.rs:337
+msgid "Download Posters and Episode Names"
+msgstr "הורדת כרזות ושמות פרקים"
+
+#: src/widgets/preferences.rs:339
+msgid "Sends only a show's or movie's name to TVmaze, iTunes and Wikipedia"
+msgstr "שולח רק את שם הסדרה או הסרט אל TVmaze,‏ iTunes ו־Wikipedia"
+
+#: src/widgets/preferences.rs:347
+msgid "Look Up Comic Descriptions"
+msgstr "חיפוש תיאורי קומיקס"
+
+#: src/widgets/preferences.rs:349
+msgid ""
+"Sends only a comic's title to AniList, for comics without a description or "
+"genres of their own"
+msgstr "שולח רק את שם הקומיקס אל AniList, עבור קומיקס ללא תיאור או סוגות משלו"
+
+#: src/widgets/preferences.rs:359 src/widgets/preferences.rs:1051
+msgid "Storage"
+msgstr "אחסון"
+
+#: src/widgets/preferences.rs:363
+msgid "Keep Originals of Edited Photos"
+msgstr "שמירת המקור של תמונות שנערכו"
+
+#: src/widgets/preferences.rs:365
+msgid ""
+"Lets Revert to Original undo an edit. The originals stay on this computer, "
+"so a blurred face is still in them"
+msgstr ""
+"מאפשר ל„שחזור למקור” לבטל עריכה. קובצי המקור נשארים במחשב זה, כך שפנים "
+"שטושטשו עדיין מופיעות בהם"
+
+#: src/widgets/preferences.rs:373
+msgid "They are made again when needed, which takes a moment the next time."
+msgstr "הם ייווצרו שוב בעת הצורך, דבר שייקח רגע בפעם הבאה."
+
+#: src/widgets/preferences.rs:375
+msgid "Thumbnails"
+msgstr "תמונות ממוזערות"
+
+#: src/widgets/preferences.rs:377
+msgid "Posters and Episode Names"
+msgstr "כרזות ושמות פרקים"
+
+#: src/widgets/preferences.rs:381
+msgid "Text Found in Photos"
+msgstr "טקסט שנמצא בתמונות"
+
+#: src/widgets/preferences.rs:383
+msgid "Originals of Edited Photos"
+msgstr "מקור של תמונות שנערכו"
+
+#: src/widgets/preferences.rs:385
+msgid "Edited photos can no longer be reverted to the original."
+msgstr "לא יהיה אפשר עוד לשחזר תמונות שנערכו למקור."
+
+#: src/widgets/preferences.rs:390
+msgid "Counting…"
+msgstr "בספירה…"
+
+#: src/widgets/preferences.rs:391
+msgid "Clear"
+msgstr "ניקוי"
+
+#: src/widgets/preferences.rs:491
+msgid "Remove Folder"
+msgstr "הסרת תיקייה"
+
+#: src/widgets/preferences.rs:519
+msgid "Sync"
+msgstr "סנכרון"
+
+#: src/widgets/preferences.rs:523
+msgid "Accounts"
+msgstr "חשבונות"
+
+#: src/widgets/preferences.rs:525
+msgid ""
+"Photos, videos, comics and books on your servers and in your accounts show "
+"in the library"
+msgstr "תמונות, סרטונים, קומיקס וספרים בשרתים ובחשבונות שלך מופיעים בספרייה"
+
+#: src/widgets/preferences.rs:528
+msgid "_Add Account…"
+msgstr "_הוספת חשבון…"
+
+#: src/widgets/preferences.rs:544
+msgid "Keep Copies on This Computer"
+msgstr "שמירת עותקים במחשב זה"
+
+#: src/widgets/preferences.rs:546
+msgid ""
+"Downloads every photo so all of them open without internet, instead of each "
+"when it is opened"
+msgstr ""
+"מוריד כל תמונה כך שכולן נפתחות בלי אינטרנט, במקום להוריד כל אחת כשהיא נפתחת"
+
+#: src/widgets/preferences.rs:551
+msgid "Downloads"
+msgstr "הורדות"
+
+#: src/widgets/preferences.rs:560
+msgid "Back Up"
+msgstr "גיבוי"
+
+#: src/widgets/preferences.rs:562
+msgid ""
+"Photos and videos on this computer are copied to the account, and new ones "
+"as they come"
+msgstr "תמונות וסרטונים במחשב זה מועתקים לחשבון, וחדשים מועתקים כשהם מגיעים"
+
+#: src/widgets/preferences.rs:565
+msgid "Back Up To"
+msgstr "גיבוי אל"
+
+#: src/widgets/preferences.rs:567
+msgid "Status"
+msgstr "מצב"
+
+#: src/widgets/preferences.rs:706
+msgid "Add Network Folder"
+msgstr "הוספת תיקיית רשת"
+
+#: src/widgets/preferences.rs:707
+msgid "The address of a folder shared by a server or another computer."
+msgstr "הכתובת של תיקייה ששרת או מחשב אחר משתפים."
+
+#. Translators: An example address, "server" and "photos" may be translated
+#: src/widgets/preferences.rs:711
+msgid "smb://server/photos"
+msgstr "smb://server/photos"
+
+#: src/widgets/preferences.rs:715
+msgid "_Add"
+msgstr "הו_ספה"
+
+#: src/widgets/preferences.rs:752
+msgid "The address begins with smb://, sftp:// or nfs://"
+msgstr "הכתובת מתחילה ב־smb://,‏ sftp://‎ או nfs://‎"
+
+#: src/widgets/preferences.rs:810
+msgid "Check Backup"
+msgstr "בדיקת הגיבוי"
+
+#: src/widgets/preferences.rs:811
+msgid "Asks the server for every file that was copied to it"
+msgstr "מבקש מהשרת כל קובץ שהועתק אליו"
+
+#: src/widgets/preferences.rs:812
+msgid "Check"
+msgstr "בדיקה"
+
+#: src/widgets/preferences.rs:814
+msgid "Free Up Space…"
+msgstr "פינוי מקום…"
+
+#: src/widgets/preferences.rs:976
+msgid "Remove Account"
+msgstr "הסרת חשבון"
+
+#: src/widgets/preferences.rs:1037 src/widgets/preferences.rs:1098
+msgid "Add Account"
+msgstr "הוספת חשבון"
+
+#: src/widgets/preferences.rs:1052
+msgid "Movies, Comics and Books"
+msgstr "סרטים, קומיקס וספרים"
+
+#: src/widgets/preferences.rs:1130
+msgid "_Sign In"
+msgstr "ה_תחברות"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1147
+#: src/widgets/preferences.rs:1167
+msgid "Email"
+msgstr "דוא״ל"
+
+#: src/widgets/preferences.rs:1135 src/widgets/preferences.rs:1168
+msgid "Password or API Key"
+msgstr "ססמה או מפתח API"
+
+#: src/widgets/preferences.rs:1135
+msgid ""
+"For an API key, leave the email empty. With single sign-on, make one in "
+"Immich under Account Settings"
+msgstr ""
+"עבור מפתח API יש להשאיר את הדוא״ל ריק. בכניסה אחודה יש ליצור מפתח ב־Immich "
+"תחת הגדרות החשבון"
+
+#: src/widgets/preferences.rs:1137 src/widgets/preferences.rs:1142
+#: src/widgets/preferences.rs:1152 src/widgets/preferences.rs:1162
+msgid "User Name"
+msgstr "שם משתמש"
+
+#: src/widgets/preferences.rs:1138
+msgid "App Password"
+msgstr "ססמת יישום"
+
+#: src/widgets/preferences.rs:1139
+msgid ""
+"Sign in with the browser, or make an app password in Nextcloud under "
+"Settings, Security"
+msgstr ""
+"אפשר להתחבר דרך הדפדפן, או ליצור ססמת יישום ב־Nextcloud תחת הגדרות, אבטחה"
+
+#: src/widgets/preferences.rs:1143 src/widgets/preferences.rs:1148
+#: src/widgets/preferences.rs:1153 src/widgets/preferences.rs:1163
+msgid "Password"
+msgstr "ססמה"
+
+#: src/widgets/preferences.rs:1144
+msgid "For a server without sign-in, leave both empty"
+msgstr "בשרת ללא התחברות יש להשאיר את שניהם ריקים"
+
+#: src/widgets/preferences.rs:1149
+msgid ""
+"Ente emails you a code to sign in. For Ente's own servers, leave the address "
+"empty"
+msgstr ""
+"Ente שולח אליך קוד התחברות בדוא״ל. בשרתים של Ente עצמה יש להשאיר את הכתובת "
+"ריקה"
+
+#: src/widgets/preferences.rs:1154
+msgid ""
+"The address of the folder with your photos, as in https://nas.example/dav/"
+"photos"
+msgstr "הכתובת של התיקייה עם התמונות שלך, כמו https://nas.example/dav/photos"
+
+#: src/widgets/preferences.rs:1157
+msgid "Access Key"
+msgstr "מפתח גישה"
+
+#: src/widgets/preferences.rs:1158
+msgid "Secret Key"
+msgstr "מפתח סודי"
+
+#: src/widgets/preferences.rs:1159
+msgid ""
+"The address of the bucket, as in https://s3.example/photos. Works with "
+"Garage, MinIO, Backblaze and others"
+msgstr ""
+"כתובת הדלי, כמו https://s3.example/photos. עובד עם Garage,‏ MinIO,‏ Backblaze "
+"ואחרים"
+
+#: src/widgets/preferences.rs:1164
+msgid ""
+"Or leave both empty and use Quick Connect. Movies and shows play from the "
+"server"
+msgstr ""
+"או להשאיר את שניהם ריקים ולהשתמש ב־Quick Connect. סרטים וסדרות מתנגנים מהשרת"
+
+#: src/widgets/preferences.rs:1169
+msgid ""
+"For an API key, leave the email empty. Where you stopped reading is kept on "
+"the server"
+msgstr "עבור מפתח API יש להשאיר את הדוא״ל ריק. המקום שבו הפסקת לקרוא נשמר בשרת"
+
+#: src/widgets/preferences.rs:1173
+msgid "API Key"
+msgstr "מפתח API"
+
+#: src/widgets/preferences.rs:1174
+msgid ""
+"The API key is in Kavita under Settings, Account. Where you stopped reading "
+"is kept on the server"
+msgstr ""
+"מפתח ה־API נמצא ב־Kavita תחת הגדרות, חשבון. המקום שבו הפסקת לקרוא נשמר בשרת"
+
+#: src/widgets/preferences.rs:1179
+msgid ""
+"Sign in to Dropbox in your browser and allow Blick, then paste the code "
+"Dropbox shows"
+msgstr ""
+"יש להתחבר ל־Dropbox בדפדפן ולאשר את Blick, ואז להדביק את הקוד ש־Dropbox מציג"
+
+#: src/widgets/preferences.rs:1185
+msgid "Server Address"
+msgstr "כתובת השרת"
+
+#: src/widgets/preferences.rs:1213
+msgid "Use Quick Connect"
+msgstr "להשתמש ב־Quick Connect"
+
+#: src/widgets/preferences.rs:1213
+msgid "Sign In With Browser"
+msgstr "התחברות דרך הדפדפן"
+
+#: src/widgets/preferences.rs:1224
+msgid "_Open Dropbox"
+msgstr "_פתיחת Dropbox"
+
+#: src/widgets/preferences.rs:1228
+msgid "This copy of Blick was built without Dropbox"
+msgstr "העותק הזה של Blick נבנה ללא Dropbox"
+
+#: src/widgets/preferences.rs:1455
+msgid "Trust This Server?"
+msgstr "לתת אמון בשרת זה?"
+
+#: src/widgets/preferences.rs:1457
+#, rust-format
+msgid ""
+"{} uses a certificate of its own, which nobody vouches for. Compare this "
+"fingerprint with the one on your server:"
+msgstr ""
+"{} משתמש באישור משלו, שאף אחד לא ערב לו. יש להשוות את טביעת האצבע הזו לזו "
+"שבשרת שלך:"
+
+#: src/widgets/preferences.rs:1470
+msgid "_Trust"
+msgstr "מ_הימנות"
 
 #: src/widgets/print.rs:109
 msgid "Top"
@@ -1125,11 +3557,6 @@ msgstr "ס״מ"
 #: src/widgets/print.rs:151
 msgid "in"
 msgstr "אינ׳"
-
-#. Translators: Shorthand for pixel
-#: src/widgets/print.rs:153
-msgid "px"
-msgstr "פיקסלים"
 
 #. Translators: {} is a placeholder for the filename
 #: src/widgets/print.rs:365
@@ -1195,7 +3622,8 @@ msgstr "_אופקי"
 msgid "_Vertical"
 msgstr "_אנכי"
 
-#: src/widgets/print.ui:142 src/widgets/properties_view.ui:56
+#: src/widgets/print.ui:142 src/widgets/properties_view.rs:235
+#: src/widgets/properties_view.ui:56
 msgid "Image Size"
 msgstr "גודל תמונה"
 
@@ -1211,72 +3639,95 @@ msgstr "מרווח _מילוי"
 msgid "H_eight"
 msgstr "גובה_"
 
-#: src/widgets/properties_view.rs:284
+#: src/widgets/properties_view.rs:236 src/widgets/properties_view.ui:86
+msgid "Image Format"
+msgstr "תבנית תמונה"
+
+#: src/widgets/properties_view.rs:318 src/widgets/properties_view.ui:76
+msgid "Resolution"
+msgstr "רזולוציה"
+
+#: src/widgets/properties_view.rs:319
+msgid "Format"
+msgstr "תבנית"
+
+#: src/widgets/properties_view.rs:327
+#, rust-format
+msgid "{} × {}"
+msgstr "{} × {}"
+
+#. Translators: Frames per second, {} is a number like 29.97
+#: src/widgets/properties_view.rs:338
+#, rust-format
+msgid "{} fps"
+msgstr "{} תמוניות לשנייה"
+
+#: src/widgets/properties_view.rs:378
 msgid "Unknown"
 msgstr "לא ידוע"
 
 #. Translators: Addition of image being transparent to format name
-#: src/widgets/properties_view.rs:288
+#: src/widgets/properties_view.rs:382
 msgid ", transparent"
 msgstr ", שקוף"
 
 #. Translators: Addition of image being grayscale to format name
-#: src/widgets/properties_view.rs:293
+#: src/widgets/properties_view.rs:387
 msgid ", grayscale"
 msgstr ", אפור"
 
 #. Translators: Addition of bit size to format name
-#: src/widgets/properties_view.rs:298
+#: src/widgets/properties_view.rs:392
 msgid ", {}\\u{202F}bit"
 msgstr ", {}\\u{202F} סיביות"
 
-#: src/widgets/properties_view.rs:315
+#: src/widgets/properties_view.rs:409
 msgid "{}\\u{202F}\\u{D7}\\u{202F}{}"
 msgstr "{}\\u{202F}\\u{D7}\\u{202F}{}"
 
 #. Translators: Shorthand for centimeter
-#: src/widgets/properties_view.rs:354
+#: src/widgets/properties_view.rs:448
 msgid " cm"
 msgstr "ס״מ"
 
 #. Translators: Shorthand for inch
-#: src/widgets/properties_view.rs:358
+#: src/widgets/properties_view.rs:452
 msgid "″"
 msgstr "″"
 
 #. Translators: Shorthand for meter
-#: src/widgets/properties_view.rs:362
+#: src/widgets/properties_view.rs:456
 msgid " m"
 msgstr " מ׳"
 
 #. Translators: Shorthand for millimeter
-#: src/widgets/properties_view.rs:366
+#: src/widgets/properties_view.rs:460
 msgid " mm"
 msgstr "מ״מ"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:370
+#: src/widgets/properties_view.rs:464
 msgid " pc"
 msgstr "פיקו"
 
 #. Translators: Shorthand for pica (unit)
-#: src/widgets/properties_view.rs:374
+#: src/widgets/properties_view.rs:468
 msgid " pt"
 msgstr "נק׳"
 
-#: src/widgets/properties_view.rs:386
+#: src/widgets/properties_view.rs:480
 msgid "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 msgstr "{}{}\\u{202F}\\u{D7}\\u{202F}{}{}"
 
-#: src/widgets/properties_view.rs:403
+#: src/widgets/properties_view.rs:497
 msgid "{}\\u{202F}DPI"
 msgstr "{}\\u{202F}נק׳ לאינץ׳"
 
-#: src/widgets/properties_view.rs:407
+#: src/widgets/properties_view.rs:501
 msgid "{}\\u{202F}DPI\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}DPI"
 msgstr "{}\\u{202F}נק׳ לאינץ׳\\u{202F}\\u{D7}\\u{202F}{}\\u{202F}נק׳ לאינץ׳"
 
-#: src/widgets/properties_view.rs:435
+#: src/widgets/properties_view.rs:529
 msgid "Image Coordinates Copied"
 msgstr "נקודות הציון של התמונה הועתקו"
 
@@ -1296,181 +3747,502 @@ msgstr "כתובת ייחודית"
 msgid "Physical Size"
 msgstr "גודל מעשי"
 
-#: src/widgets/properties_view.ui:76
-msgid "Resolution"
-msgstr "רזולוציה"
-
-#: src/widgets/properties_view.ui:86
-msgid "Image Format"
-msgstr "תבנית תמונה"
-
 #: src/widgets/properties_view.ui:96
+msgid "Duration"
+msgstr "משך"
+
+#: src/widgets/properties_view.ui:107
+msgid "Frame Rate"
+msgstr "קצב תמוניות"
+
+#: src/widgets/properties_view.ui:118
+msgid "Video Codec"
+msgstr "מקודד וידאו"
+
+#: src/widgets/properties_view.ui:129
+msgid "Audio Codec"
+msgstr "מקודד שמע"
+
+#: src/widgets/properties_view.ui:140
 msgid "File Size"
 msgstr "גודל קובץ"
 
-#: src/widgets/properties_view.ui:110
+#: src/widgets/properties_view.ui:154
 msgid "File Created"
 msgstr "תאריך יצירת קובץ"
 
-#: src/widgets/properties_view.ui:120
+#: src/widgets/properties_view.ui:164
 msgid "File Modified"
 msgstr "תאריך שינוי קובץ"
 
 #. Translators: This is a label for GPS coordinates
-#: src/widgets/properties_view.ui:134
+#: src/widgets/properties_view.ui:178
 msgid "Location"
 msgstr "מיקום"
 
-#: src/widgets/properties_view.ui:145
+#: src/widgets/properties_view.ui:189
 msgid "Copy Coordinates"
 msgstr "העתקת נקודות ציון"
 
-#: src/widgets/properties_view.ui:156
+#: src/widgets/properties_view.ui:200
 msgid "Open Location"
 msgstr "פתיחת מיקום"
 
-#: src/widgets/properties_view.ui:169
+#: src/widgets/properties_view.ui:213
 msgid "Originally Created"
 msgstr "תאריך יצירה מקורי"
 
-#: src/widgets/properties_view.ui:179
+#: src/widgets/properties_view.ui:223
 msgid "Creator"
 msgstr "יצירה"
 
-#: src/widgets/properties_view.ui:189
+#: src/widgets/properties_view.ui:233
 msgid "Copyright"
 msgstr "זכויות יוצרים"
 
-#: src/widgets/properties_view.ui:199
+#: src/widgets/properties_view.ui:243
 msgid "Comment"
 msgstr "הערה"
 
-#: src/widgets/properties_view.ui:209
+#: src/widgets/properties_view.ui:253
 msgid "Aperture"
 msgstr "צמצם"
 
-#: src/widgets/properties_view.ui:219
+#: src/widgets/properties_view.ui:263
 msgid "Exposure"
 msgstr "חשיפה"
 
-#: src/widgets/properties_view.ui:229
+#: src/widgets/properties_view.ui:273
 msgid "ISO"
 msgstr "ISO"
 
-#: src/widgets/properties_view.ui:239
+#: src/widgets/properties_view.ui:283
 msgid "Focal Length"
 msgstr "אורך מוקד"
 
-#: src/widgets/properties_view.ui:249
+#: src/widgets/properties_view.ui:293
 msgid "Maker, Model"
 msgstr "מצלמה, דגם"
 
-#: src/widgets/properties_view.ui:259
+#: src/widgets/properties_view.ui:303
 msgid "Lens"
 msgstr "עדשה"
 
-#: src/widgets/properties_view.ui:269
+#: src/widgets/properties_view.ui:313
 msgid "Software"
 msgstr "תוכנה"
 
-#: src/widgets/properties_view.ui:279
+#: src/widgets/properties_view.ui:323
 msgid "ICC Profile"
 msgstr "פרופיל ICC"
 
-#: src/widgets/properties_view.ui:289
+#: src/widgets/properties_view.ui:333
 msgid "CICP"
 msgstr "CICP"
 
-#: src/widgets/text_layer.rs:116
-#, fuzzy
-msgid "Copy"
-msgstr "ה_עתקה"
+#: src/widgets/scrubber.rs:183
+msgid "Timeline"
+msgstr "ציר הזמן"
 
-#: src/widgets/text_layer.rs:121
-msgid "Select All"
-msgstr ""
+#: src/widgets/text_layer.rs:116
+msgid "Copy"
+msgstr "העתקה"
 
 #: src/widgets/text_layer.rs:844
-#, fuzzy
 msgid "Text copied to clipboard"
-msgstr "תמונה הועתקה ללוח הגזירים"
+msgstr "הטקסט הועתק ללוח הגזירים"
 
-#: src/widgets/update_dialog.rs:72
+#: src/widgets/thumbnail_strip.rs:219
+msgid "Remove From Set"
+msgstr "הסרה מהקבוצה"
+
+#: src/widgets/update_dialog.rs:74
 msgid "What’s New"
-msgstr ""
+msgstr "מה חדש"
 
-#: src/widgets/update_dialog.rs:176
+#: src/widgets/update_dialog.rs:196
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "בחיפוש עדכונים…"
 
-#: src/widgets/update_dialog.rs:178 src/widgets/update_dialog.rs:200
-#: src/widgets/update_dialog.rs:211 src/widgets/update_dialog.rs:307
-msgid "Close"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:195
+#: src/widgets/update_dialog.rs:215
 msgid "Blick Is Up to Date"
-msgstr ""
+msgstr "Blick מעודכן"
 
-#: src/widgets/update_dialog.rs:199
+#: src/widgets/update_dialog.rs:219
 #, rust-format
 msgid "Version {}"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:207
-msgid "Could Not Check for Updates"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:210
-msgid "Check your internet connection and try again."
-msgstr ""
-
-#: src/widgets/update_dialog.rs:213 src/widgets/update_dialog.rs:271
-msgid "Try Again"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:220
-#, rust-format
-msgid "Blick {} Is Available"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:224
-#, rust-format
-msgid "You have version {}"
-msgstr ""
+msgstr "גרסה {}"
 
 #: src/widgets/update_dialog.rs:227
+msgid "Could Not Check for Updates"
+msgstr "לא ניתן לבדוק אם יש עדכונים"
+
+#: src/widgets/update_dialog.rs:230
+msgid "Check your internet connection and try again."
+msgstr "יש לבדוק את החיבור לאינטרנט ולנסות שוב."
+
+#: src/widgets/update_dialog.rs:233 src/widgets/update_dialog.rs:300
+msgid "Try Again"
+msgstr "לנסות שוב"
+
+#: src/widgets/update_dialog.rs:240
+#, rust-format
+msgid "Blick {} Is Available"
+msgstr "Blick {} זמין"
+
+#: src/widgets/update_dialog.rs:244
+#, rust-format
+msgid "You have version {}"
+msgstr "מותקנת אצלך גרסה {}"
+
+#: src/widgets/update_dialog.rs:247
 msgid "Later"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:232
-msgid "Update"
-msgstr ""
-
-#: src/widgets/update_dialog.rs:236
-msgid "Open Download Page"
-msgstr ""
+msgstr "אחר כך"
 
 #: src/widgets/update_dialog.rs:252
-msgid "Downloading…"
-msgstr ""
+msgid "Update"
+msgstr "עדכון"
 
-#: src/widgets/update_dialog.rs:270
+#: src/widgets/update_dialog.rs:256
+msgid "Open Download Page"
+msgstr "פתיחת דף ההורדה"
+
+#: src/widgets/update_dialog.rs:299
 msgid "The download failed."
-msgstr ""
+msgstr "ההורדה נכשלה."
 
-#: src/widgets/update_dialog.rs:283
+#: src/widgets/update_dialog.rs:312
 msgid "Restart Blick to use the new version."
-msgstr ""
+msgstr "יש להפעיל את Blick מחדש כדי להשתמש בגרסה החדשה."
 
-#: src/widgets/update_dialog.rs:284
+#: src/widgets/update_dialog.rs:313
 msgid "Restart Blick"
-msgstr ""
+msgstr "הפעלת Blick מחדש"
 
-#: src/widgets/update_dialog.rs:306
+#: src/widgets/update_dialog.rs:332
 msgid "Finish installing in the window that opened."
-msgstr ""
+msgstr "יש לסיים את ההתקנה בחלון שנפתח."
 
-#: src/widgets/window.rs:251
+#: src/widgets/video_editor.rs:168
+msgid "Remove Sound"
+msgstr "הסרת הקול"
+
+#: src/widgets/video_editor.rs:288
+msgid "Zoomed to single frames. Let go to zoom out, ← and → move one frame."
+msgstr ""
+"מוגדל לתמוניות בודדות. שחרור יקטין את התצוגה, ← ו־→ מזיזים בתמונית אחת."
+
+#: src/widgets/video_editor.rs:290
+msgid ""
+"Drag the ends to trim. Hold a handle or move it slowly to zoom to single "
+"frames."
+msgstr ""
+"יש לגרור את הקצוות כדי לקצץ. החזקת ידית או הזזה איטית שלה מגדילה לתמוניות "
+"בודדות."
+
+#. Translators: How long the kept part of a video is, {} is a time like 0:08
+#: src/widgets/video_editor.rs:336
+#, rust-format
+msgid "Length {}"
+msgstr "אורך {}"
+
+#: src/widgets/video_editor.rs:649
+msgid "Could Not Save Video"
+msgstr "לא ניתן לשמור את הסרטון"
+
+#: src/widgets/video_editor.rs:652
+msgid "_Close"
+msgstr "_סגירה"
+
+#: src/widgets/video_editor.rs:662
+msgid "Only videos in local folders can be edited"
+msgstr "אפשר לערוך רק סרטונים בתיקיות מקומיות"
+
+#: src/widgets/video_editor.rs:668
+msgid "The length of this video is unknown, so it can’t be saved"
+msgstr "אורך הסרטון אינו ידוע, ולכן לא ניתן לשמור אותו"
+
+#. Translators: File name suffix of edited copies
+#: src/widgets/video_editor.rs:725
+msgid "Edited"
+msgstr "נערך"
+
+#: src/widgets/video_editor.rs:731 src/widgets/video_editor.rs:753
+msgid "Saving Video"
+msgstr "הסרטון נשמר"
+
+#: src/widgets/video_editor.rs:778
+#, rust-format
+msgid "Could not replace the original, the edited video is kept as {}: {}"
+msgstr "לא ניתן להחליף את המקור, הסרטון הערוך נשמר בשם {}: {}"
+
+#: src/widgets/video_editor.rs:806
+msgid "Small"
+msgstr "קטן"
+
+#: src/widgets/video_editor.rs:807
+msgid "Medium"
+msgstr "בינוני"
+
+#: src/widgets/video_editor.rs:808
+msgid "Original Quality"
+msgstr "איכות מקורית"
+
+#. Translators: A quality choice, {} are its name and estimated file size like “Small, about 12 MB”
+#: src/widgets/video_editor.rs:812
+#, rust-format
+msgid "{}, about {}"
+msgstr "{}, בערך {}"
+
+#: src/widgets/video_editor.rs:824
+msgid "Save Smaller Copy"
+msgstr "שמירת עותק קטן יותר"
+
+#: src/widgets/video_editor.rs:825
+msgid "The copy is encoded again and keeps the original as it is."
+msgstr "העותק מקודד מחדש והמקור נשאר כפי שהוא."
+
+#: src/widgets/video_editor.rs:828
+msgid "_Save…"
+msgstr "_שמירה…"
+
+#. Translators: File name suffix of smaller copies
+#: src/widgets/video_editor.rs:842
+msgid "Smaller"
+msgstr "קטן יותר"
+
+#: src/widgets/video_editor.rs:847
+msgid "Saving Smaller Copy"
+msgstr "עותק קטן יותר נשמר"
+
+#: src/widgets/video_editor.rs:891
+msgid "Could not take the frame"
+msgstr "לא ניתן לקחת את התמונית"
+
+#. Translators: File name suffix of a saved video frame, {} is its time like 1-05
+#: src/widgets/video_editor.rs:896
+#, rust-format
+msgid "Frame {}"
+msgstr "תמונית {}"
+
+#: src/widgets/video_editor.rs:901
+#, rust-format
+msgid "Could not save the frame: {}"
+msgstr "לא ניתן לשמור את התמונית: {}"
+
+#: src/widgets/video_player.rs:317
+msgid "Go Back 10 Seconds"
+msgstr "לקפוץ 10 שניות אחורה"
+
+#: src/widgets/video_player.rs:325
+msgid "Go Forward 10 Seconds"
+msgstr "לקפוץ 10 שניות קדימה"
+
+#: src/widgets/video_player.rs:384
+msgid "Toggle Duration/Remaining"
+msgstr "שינוי בין הזמן שנותר/סך הזמן הכולל"
+
+#: src/widgets/video_player.rs:419
+msgid "Volume"
+msgstr "עצמה"
+
+#: src/widgets/video_player.rs:431
+msgid "Mute/Unmute"
+msgstr "השתקה/ביטול השתקה"
+
+#: src/widgets/video_player.rs:456
+msgid "Adjust Volume"
+msgstr "התאמת עצמת השמע"
+
+#: src/widgets/video_player.rs:501
+msgid "Repeat"
+msgstr "חזרה"
+
+#: src/widgets/video_player.rs:841
+msgid "Show Subtitles Earlier"
+msgstr "הקדמת הכתוביות"
+
+#: src/widgets/video_player.rs:843
+msgid "Show Subtitles Later"
+msgstr "איחור הכתוביות"
+
+#: src/widgets/video_player.rs:864
+msgid "Delay"
+msgstr "השהיה"
+
+#: src/widgets/video_player.rs:872
+msgid "M"
+msgstr "ב"
+
+#: src/widgets/video_player.rs:873
+msgid "L"
+msgstr "ג"
+
+#: src/widgets/video_player.rs:923 src/widgets/video_player.rs:2629
+msgid "Subtitles"
+msgstr "כתוביות"
+
+#: src/widgets/video_player.rs:933 src/widgets/video_player.rs:1265
+msgid "Style"
+msgstr "סגנון"
+
+#: src/widgets/video_player.rs:948
+msgid "White"
+msgstr "לבן"
+
+#: src/widgets/video_player.rs:950
+msgid "Cyan"
+msgstr "ציאן"
+
+#: src/widgets/video_player.rs:971
+msgid "Other Color"
+msgstr "צבע אחר"
+
+#: src/widgets/video_player.rs:1014
+msgid "Text Opacity"
+msgstr "אטימות הטקסט"
+
+#: src/widgets/video_player.rs:1017 src/widgets/video_player.rs:1025
+msgid "None"
+msgstr "ללא"
+
+#: src/widgets/video_player.rs:1019
+msgid "Shadow"
+msgstr "צל"
+
+#: src/widgets/video_player.rs:1022
+msgid "Edge"
+msgstr "קצה"
+
+#. Translators: A see-through box behind subtitles
+#: src/widgets/video_player.rs:1027
+msgid "Box"
+msgstr "תיבה"
+
+#: src/widgets/video_player.rs:1028
+msgid "Solid"
+msgstr "אטום"
+
+#: src/widgets/video_player.rs:1031
+msgid "Background"
+msgstr "רקע"
+
+#: src/widgets/video_player.rs:1035
+msgid "Height"
+msgstr "גובה"
+
+#: src/widgets/video_player.rs:1066
+msgid "Font"
+msgstr "גופן"
+
+#: src/widgets/video_player.rs:1070
+msgid "Bold"
+msgstr "מודגש"
+
+#: src/widgets/video_player.rs:1073
+msgid "Reset Style"
+msgstr "איפוס הסגנון"
+
+#: src/widgets/video_player.rs:1241
+msgid "Off"
+msgstr "כבוי"
+
+#: src/widgets/video_player.rs:1246
+msgid "Add Subtitle File…"
+msgstr "הוספת קובץ כתוביות…"
+
+#: src/widgets/video_player.rs:1269 src/widgets/video_player.rs:1276
+msgid "Audio"
+msgstr "שמע"
+
+#: src/widgets/video_player.rs:1495
+#, rust-format
+msgid "{} s"
+msgstr "{} שנ׳"
+
+#: src/widgets/video_player.rs:1695
+#, rust-format
+msgid "−{}"
+msgstr "−{}"
+
+#: src/widgets/video_player.rs:1890
+msgid "The subtitles could not be read"
+msgstr "לא ניתן לקרוא את הכתוביות"
+
+#: src/widgets/video_player.rs:1910
+#, rust-format
+msgid "Playing this video needs support for “{}”, which is not installed."
+msgstr "ניגון סרטון זה דורש תמיכה ב־“{}”, שאינה מותקנת."
+
+#: src/widgets/video_player.rs:1914
+msgid ""
+"The video could not be played. The file may be damaged or use an unsupported "
+"format."
+msgstr "לא ניתן לנגן את הסרטון. ייתכן שהקובץ פגום או בתבנית שאינה נתמכת."
+
+#: src/widgets/video_player.rs:1980
+msgid "Playing a video"
+msgstr "סרטון מתנגן"
+
+#: src/widgets/video_player.rs:2086
+#, rust-format
+msgid "{} · S{} E{}"
+msgstr "{} · ע{} פ{}"
+
+#: src/widgets/video_player.rs:2416
+msgid ""
+"Video playback is not available. The GStreamer “playbin3” and "
+"“gtk4paintablesink” elements are needed."
+msgstr ""
+"ניגון וידאו אינו זמין. נדרשים הרכיבים “playbin3” ו־“gtk4paintablesink” של "
+"GStreamer."
+
+#: src/widgets/video_player.rs:2636
+msgid "Open Subtitles"
+msgstr "פתיחת כתוביות"
+
+#. / `1×`, `1.5×`
+#. Translators: Playback speed, {} is a number like 1.5
+#: src/widgets/video_player.rs:3192
+#, rust-format
+msgid "{}×"
+msgstr "{}×"
+
+#. Translators: A subtitle or audio track without a name, {} is its number
+#: src/widgets/video_player.rs:3216
+#, rust-format
+msgid "Track {}"
+msgstr "רצועה {}"
+
+#: src/widgets/video_trimmer.rs:231
+msgid "Trim"
+msgstr "קיצוץ"
+
+#: src/widgets/window.rs:391
 msgid "Show Details"
 msgstr "הצגת פרטים"
+
+#: src/widgets/window.rs:476
+msgid "Reverted to the original"
+msgstr "שוחזר למקור"
+
+#: src/widgets/window.rs:479
+msgid "Could not revert to the original"
+msgstr "לא ניתן לשחזר למקור"
+
+#: src/widgets/window.rs:495 src/widgets/window.rs:511
+msgid "Could not save the frame"
+msgstr "לא ניתן לשמור את התמונית"
+
+#: src/widgets/window.rs:509
+#, rust-format
+msgid "Saved {}"
+msgstr "{} נשמר"
+
+#: src/widgets/window.rs:521
+msgid "This photo has no motion"
+msgstr "אין תנועה בתמונה זו"
+
+#: src/widgets/window.rs:533
+msgid "Motion Photo"
+msgstr "תמונה בתנועה"

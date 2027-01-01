@@ -76,6 +76,9 @@ mod imp {
         #[template_child]
         dot_saturation: TemplateChild<adw::Bin>,
 
+        #[template_child]
+        more: TemplateChild<gtk::MenuButton>,
+
         pub(super) property: Cell<Option<Property>>,
         pub(super) slider_handler: OnceCell<glib::SignalHandlerId>,
     }
@@ -121,6 +124,49 @@ mod imp {
                 }
             ));
             actions.add_action(&property_action);
+
+            // The adjustments of this photo, for others: here, or for all
+            // selected in the library
+            let copy = gio::SimpleAction::new("copy", None);
+            copy.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| {
+                    if let Some(edit_window) = obj.try_edit_window() {
+                        crate::editing::adjust::copy(edit_window.adjustments());
+                    }
+                }
+            ));
+            actions.add_action(&copy);
+            let paste = gio::SimpleAction::new("paste", None);
+            paste.connect_activate(glib::clone!(
+                #[weak]
+                obj,
+                move |_, _| {
+                    if let (Some(edit_window), Some(copied)) =
+                        (obj.try_edit_window(), crate::editing::adjust::copied())
+                    {
+                        edit_window.end_coalescing();
+                        edit_window.change_adjustments(copied, None);
+                        obj.sync();
+                    }
+                }
+            ));
+            actions.add_action(&paste);
+            // Each only when there is something to copy or paste
+            self.more.connect_active_notify(glib::clone!(
+                #[weak]
+                obj,
+                #[weak]
+                copy,
+                #[weak]
+                paste,
+                move |_| {
+                    let changed = obj.try_edit_window().is_some_and(|x| !x.adjustments().is_identity());
+                    copy.set_enabled(changed);
+                    paste.set_enabled(crate::editing::adjust::copied().is_some());
+                }
+            ));
 
             obj.insert_action_group("edit-adjust", Some(&actions));
 

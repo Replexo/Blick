@@ -20,6 +20,8 @@
 pub mod edit;
 pub mod update_dialog;
 
+pub(crate) mod audiobook_player;
+pub(crate) mod book_reader;
 pub(crate) mod comic_reader;
 mod drag_overlay;
 mod edit_window;
@@ -36,6 +38,7 @@ mod properties_view;
 mod shrink_bin;
 mod shy_bin;
 mod sliding_view;
+mod sphere_view;
 mod text_layer;
 mod thumbnail_strip;
 pub(crate) mod edited_paintable;

@@ -405,7 +405,7 @@ async fn load_thumbnail(file: gio::File, size: u32) -> anyhow::Result<gdk::Textu
     if crate::widgets::image_page::is_video(&file) {
         return crate::widgets::video_player::video_frame(&file, None, size).await;
     }
-    let mut image = glycin::Loader::new(file).load().await?;
+    let mut image = crate::raw::loader(file).await.load().await?;
     let frame = image
         .specific_frame(glycin::FrameRequest::new().scale(size, size))
         .await?;

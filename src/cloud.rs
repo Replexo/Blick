@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Photos kept in Immich, Nextcloud, PhotoPrism or Ente, shown in the library
+//! Photos kept in Immich, Nextcloud, PhotoPrism, Ente or plain storage, films
+//! in Jellyfin and comics in Komga or Kavita, shown in the library
 //!
 //! Each account's photos are listed in an index. A photo's place is
 //! `<data>/blick/cloud/<account>/<photo id>/<file name>`, a file that only
@@ -22,6 +23,15 @@ use soup::prelude::*;
 use crate::config;
 use crate::library::Item;
 
+mod files;
+mod media;
+mod sync;
+mod trust;
+
+pub use media::*;
+pub use sync::*;
+pub use trust::{BrowserLogin, Untrusted, certificate_file, nextcloud_browser, nextcloud_browser_finish, take_refused, trust};
+
 /// Downloaded photos kept when copies are not, before the oldest go
 const CACHE_LIMIT: u64 = 2 << 30;
 
@@ -32,11 +42,26 @@ pub enum Service {
     PhotoPrism,
     Ente,
     Dropbox,
+    WebDav,
+    S3,
+    Jellyfin,
+    Komga,
+    Kavita,
 }
 
 impl Service {
-    pub const ALL: [Service; 5] =
-        [Service::Immich, Service::Nextcloud, Service::PhotoPrism, Service::Ente, Service::Dropbox];
+    pub const ALL: [Service; 10] = [
+        Service::Immich,
+        Service::Nextcloud,
+        Service::PhotoPrism,
+        Service::Ente,
+        Service::Dropbox,
+        Service::WebDav,
+        Service::S3,
+        Service::Jellyfin,
+        Service::Komga,
+        Service::Kavita,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -45,6 +70,11 @@ impl Service {
             Service::PhotoPrism => "PhotoPrism",
             Service::Ente => "Ente",
             Service::Dropbox => "Dropbox",
+            Service::WebDav => "WebDAV",
+            Service::S3 => "S3",
+            Service::Jellyfin => "Jellyfin",
+            Service::Komga => "Komga",
+            Service::Kavita => "Kavita",
         }
     }
 
@@ -56,7 +86,22 @@ impl Service {
             Service::PhotoPrism => "glance-photoprism-symbolic",
             Service::Ente => "glance-ente-symbolic",
             Service::Dropbox => "glance-dropbox-symbolic",
+            Service::WebDav => "glance-server-symbolic",
+            Service::S3 => "glance-bucket-symbolic",
+            Service::Jellyfin => "glance-jellyfin-symbolic",
+            Service::Komga => "glance-komga-symbolic",
+            Service::Kavita => "glance-kavita-symbolic",
         }
+    }
+
+    /// Whether it keeps photos, not only films or books
+    pub fn has_photos(self) -> bool {
+        !matches!(self, Service::Jellyfin | Service::Komga | Service::Kavita)
+    }
+
+    /// Whether it can be asked which files of a backup it has
+    pub fn checks_backup(self) -> bool {
+        matches!(self, Service::Immich | Service::Nextcloud | Service::WebDav | Service::S3)
     }
 
     fn key(self) -> &'static str {
@@ -66,6 +111,11 @@ impl Service {
             Service::PhotoPrism => "photoprism",
             Service::Ente => "ente",
             Service::Dropbox => "dropbox",
+            Service::WebDav => "webdav",
+            Service::S3 => "s3",
+            Service::Jellyfin => "jellyfin",
+            Service::Komga => "komga",
+            Service::Kavita => "kavita",
         }
     }
 
@@ -84,6 +134,14 @@ pub struct Account {
 }
 
 impl Account {
+    fn new(service: Service, url: &str, user: &str) -> Self {
+        let mut url = url.trim().trim_end_matches('/').to_string();
+        if !url.contains("://") {
+            url = format!("https://{url}");
+        }
+        Self { id: glib::uuid_string_random().to_string(), service, url, user: user.trim().to_string() }
+    }
+
     /// Shown in Preferences: the user at the server
     pub fn title(&self) -> String {
         let host = glib::Uri::parse(&self.url, glib::UriFlags::NONE)
@@ -110,12 +168,17 @@ impl Account {
 
 /// Where cloud photos are placed
 pub fn root() -> PathBuf {
-    glib::user_data_dir().join("blick").join("cloud")
+    ROOT.clone()
 }
+
+/// The folder of cloud photos, worked out once: it is asked about every
+/// photo, many times over
+static ROOT: std::sync::LazyLock<PathBuf> =
+    std::sync::LazyLock::new(|| glib::user_data_dir().join("blick").join("cloud"));
 
 /// Whether `path` is a cloud photo
 pub fn is_remote(path: &Path) -> bool {
-    path.starts_with(root())
+    path.starts_with(&*ROOT)
 }
 
 /// Whether `path` is a cloud photo not downloaded yet
@@ -165,10 +228,12 @@ fn keep_copies() -> bool {
 
 // Keyring
 
+#[cfg(target_os = "linux")]
 fn attributes(id: &str) -> HashMap<&str, &str> {
     HashMap::from([("application", config::APP_ID), ("account", id)])
 }
 
+#[cfg(target_os = "linux")]
 async fn store_secret(account: &Account, secret: &str) -> Result<(), String> {
     let refused = |err: oo7::Error| {
         tracing::warn!("Keyring: {err}");
@@ -182,6 +247,7 @@ async fn store_secret(account: &Account, secret: &str) -> Result<(), String> {
         .map_err(refused)
 }
 
+#[cfg(target_os = "linux")]
 async fn secret(account: &Account) -> Result<String, String> {
     let keyring = oo7::Keyring::new().await.map_err(|err| err.to_string())?;
     let items = keyring.search_items(&attributes(&account.id)).await.map_err(|err| err.to_string())?;
@@ -190,9 +256,36 @@ async fn secret(account: &Account) -> Result<String, String> {
     Ok(String::from_utf8_lossy(secret.as_bytes()).into_owned())
 }
 
+#[cfg(target_os = "linux")]
 async fn forget_secret(account: &Account) {
     if let Ok(keyring) = oo7::Keyring::new().await {
         let _ = keyring.delete(&attributes(&account.id)).await;
+    }
+}
+
+/// The account's password entry in the Windows Credential Manager
+#[cfg(windows)]
+fn credential(account: &Account) -> Result<keyring::Entry, String> {
+    keyring::Entry::new(config::APP_ID, &account.id).map_err(|err| err.to_string())
+}
+
+#[cfg(windows)]
+async fn store_secret(account: &Account, secret: &str) -> Result<(), String> {
+    credential(account)?.set_password(secret).map_err(|err| {
+        tracing::warn!("Credential Manager: {err}");
+        "Could not keep the password in the Credential Manager".to_string()
+    })
+}
+
+#[cfg(windows)]
+async fn secret(account: &Account) -> Result<String, String> {
+    credential(account)?.get_password().map_err(|err| err.to_string())
+}
+
+#[cfg(windows)]
+async fn forget_secret(account: &Account) {
+    if let Ok(entry) = credential(account) {
+        let _ = entry.delete_credential();
     }
 }
 
@@ -281,7 +374,7 @@ async fn send(
     headers: &[(String, String)],
     body: Option<(&str, &[u8])>,
 ) -> Result<Answer, String> {
-    let message = soup::Message::new(method, url).map_err(|_| format!("Not a valid address: {url}"))?;
+    let message = trust::message(method, url)?;
     if let Some(request) = message.request_headers() {
         for (name, value) in headers {
             request.replace(name, value);
@@ -340,7 +433,15 @@ async fn sign_in(account: &Account, secret: &str) -> Result<Login, String> {
             let token = answer.json()?["accessToken"].as_str().unwrap_or_default().to_string();
             Ok(Login { headers: vec![("Authorization".into(), format!("Bearer {token}"))], ..Login::default() })
         }
-        Service::Nextcloud => {
+        Service::Jellyfin => media::jellyfin_sign_in(account, secret).await,
+        Service::Kavita => media::kavita_sign_in(account, secret).await,
+        Service::Komga if account.user.is_empty() => Ok(Login {
+            headers: vec![("X-API-Key".into(), secret.into())],
+            ..Login::default()
+        }),
+        // Each request is signed with the secret key
+        Service::S3 => Ok(Login { download: secret.to_string(), ..Login::default() }),
+        Service::Nextcloud | Service::WebDav | Service::Komga => {
             let basic = glib::base64_encode(format!("{}:{secret}", account.user).as_bytes());
             Ok(Login { headers: vec![("Authorization".into(), format!("Basic {basic}"))], ..Login::default() })
         }
@@ -436,9 +537,9 @@ fn forget_login(account: &Account, used: &Login) {
 /// PhotoPrism answers 403 to an old download token
 fn signed_out(account: &Account, status: u32) -> bool {
     match account.service {
-        Service::Immich | Service::Dropbox => status == 401,
+        Service::Immich | Service::Dropbox | Service::Jellyfin | Service::Kavita => status == 401,
         Service::PhotoPrism => status == 401 || status == 403,
-        Service::Nextcloud | Service::Ente => false,
+        Service::Nextcloud | Service::Ente | Service::WebDav | Service::S3 | Service::Komga => false,
     }
 }
 
@@ -469,7 +570,18 @@ fn with_new_tokens(url: &str, used: &Login, new: &Login) -> String {
 
 // Listing
 
+/// Where a book was left, as its server says
+#[derive(Debug, Clone, Copy, Default)]
+struct Reading {
+    page: usize,
+    pages: usize,
+    read: bool,
+    /// When it was last read, in seconds since 1970
+    at: i64,
+}
+
 /// A photo as the server lists it
+#[derive(Default)]
 struct Photo {
     id: String,
     name: String,
@@ -484,6 +596,13 @@ struct Photo {
     duration: Option<u32>,
     location: Option<(f64, f64)>,
     modified: i64,
+    /// Whether it is a favourite there, on services that know
+    favorite: Option<bool>,
+    /// A book's series, and its place in it
+    series: Option<(String, f64)>,
+    reading: Option<Reading>,
+    /// How far a film was watched, in seconds, and whether to the end
+    watched: Option<(i64, bool)>,
 }
 
 /// Seconds since 1970 of an ISO 8601 time, read as it is written
@@ -539,6 +658,11 @@ async fn list(account: &Account) -> Result<Vec<Photo>, String> {
         Service::PhotoPrism => list_photoprism(account).await,
         Service::Ente => list_ente(account).await,
         Service::Dropbox => list_dropbox(account).await,
+        Service::WebDav => files::list_webdav(account).await,
+        Service::S3 => files::list_s3(account).await,
+        Service::Jellyfin => media::list_jellyfin(account).await,
+        Service::Komga => media::list_komga(account).await,
+        Service::Kavita => media::list_kavita(account).await,
     }?;
     photos.retain(|photo| safe_id(&photo.id) && !photo.source.contains(['\t', '\n', '\r']));
     // Always in the same order, so an unchanged list is seen as such
@@ -602,7 +726,9 @@ async fn list_immich(account: &Account) -> Result<Vec<Photo>, String> {
                 size,
                 duration,
                 location: location(&exif["latitude"], &exif["longitude"]),
+                favorite: asset["isFavorite"].as_bool(),
                 modified: asset["updatedAt"].as_str().and_then(iso_seconds).unwrap_or(date),
+                ..Photo::default()
             });
         }
         match assets["nextPage"].as_str().and_then(|next| next.parse().ok()) {
@@ -657,11 +783,7 @@ fn nested(xml: &str, local: &str, names: &[&str]) -> serde_json::Value {
 }
 
 fn unescape(text: &str) -> String {
-    text.replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&apos;", "'")
-        .replace("&amp;", "&")
+    crate::comic::unescape(text)
 }
 
 async fn list_nextcloud(account: &Account) -> Result<Vec<Photo>, String> {
@@ -732,6 +854,7 @@ async fn list_nextcloud(account: &Account) -> Result<Vec<Photo>, String> {
             duration: None,
             location: location(&gps["latitude"], &gps["longitude"]),
             modified,
+            ..Photo::default()
         });
     }
     Ok(photos)
@@ -828,6 +951,7 @@ async fn list_photoprism(account: &Account) -> Result<Vec<Photo>, String> {
                 .map(|nanos| (nanos / 1_000_000_000).max(1) as u32),
             location: location(&photo["Lat"], &photo["Lng"]),
             modified: photo["UpdatedAt"].as_str().and_then(iso_seconds).unwrap_or(date),
+            ..Photo::default()
         });
     }
     Ok(photos)
@@ -929,7 +1053,12 @@ async fn original_url(account: &Account, id: &str, source: &str) -> Result<Strin
         Service::Ente => format!("{url}/files/download/{id}?token={}", ente_token(account).await?),
         Service::Dropbox => dropbox_content("download", &serde_json::json!({ "path": source })),
         Service::Immich => format!("{url}/api/assets/{source}/original"),
-        Service::Nextcloud => format!("{}{source}", origin(url)),
+        Service::Nextcloud | Service::WebDav => format!("{}{source}", origin(url)),
+        Service::Jellyfin => format!("{url}/Items/{id}/Download"),
+        Service::Komga => format!("{url}/api/v1/books/{source}/file"),
+        Service::Kavita => format!("{url}/api/Download/chapter?chapterId={id}"),
+        // Signed, so made where it is asked for
+        Service::S3 => return Err("Signed requests only".into()),
         Service::PhotoPrism => {
             let token = login(account).await?.download;
             let hash = source.split(':').next().unwrap_or_default();
@@ -947,10 +1076,33 @@ pub async fn preview(path: &Path) -> Option<glib::Bytes> {
 
 async fn load_preview(path: &Path) -> Option<glib::Bytes> {
     let (account, source) = find(path)?;
+    // Plain storage has no previews: the photo itself, but no long video
+    if matches!(account.service, Service::WebDav | Service::S3) {
+        if crate::library::is_video_name(path) {
+            return None;
+        }
+        fetch(path).await.ok()?;
+        let path = path.to_path_buf();
+        return gio::spawn_blocking(move || match crate::library::shelf(&path) {
+            Some(_) => crate::book::cover(&path),
+            None => crate::raw::is_raw(&path).then(|| crate::raw::picture(&path)).flatten().or_else(|| std::fs::read(&path).ok()),
+        })
+        .await
+        .ok()
+        .flatten()
+        .map(glib::Bytes::from_owned);
+    }
     let url = &account.url;
     let id = path.parent()?.file_name()?.to_string_lossy().into_owned();
     let address = match account.service {
         Service::Immich => format!("{url}/api/assets/{source}/thumbnail?size=preview"),
+        Service::Jellyfin => format!("{url}/Items/{id}/Images/Primary?maxHeight=900"),
+        Service::Komga => format!("{url}/api/v1/books/{id}/thumbnail"),
+        Service::Kavita => {
+            let key = login(&account).await.ok()?.preview;
+            format!("{url}/api/Image/chapter-cover?chapterId={id}&apiKey={key}")
+        }
+        Service::WebDav | Service::S3 => return None,
         Service::Nextcloud => format!("{url}/index.php/core/preview?fileId={id}&x=1024&y=1024&a=1"),
         Service::PhotoPrism => {
             let token = login(&account).await.ok()?.preview;
@@ -1020,10 +1172,14 @@ async fn download(path: &Path) -> Result<(), String> {
     let input = loop {
         let login = login(&account).await?;
         // Again for each sign-in, as its token may be in the address
-        let url = original_url(&account, &id, &source).await?;
-        let message = soup::Message::new("GET", &url).map_err(|err| err.to_string())?;
+        let (url, headers) = if account.service == Service::S3 {
+            files::s3_request(&account, "GET", &source, &[], "UNSIGNED-PAYLOAD").await?
+        } else {
+            (original_url(&account, &id, &source).await?, login.headers.clone())
+        };
+        let message = trust::message("GET", &url)?;
         if let Some(request) = message.request_headers() {
-            for (name, value) in &login.headers {
+            for (name, value) in &headers {
                 request.replace(name, value);
             }
         }
@@ -1097,16 +1253,12 @@ pub fn refresh() {
 
 /// Signs in to a new account and keeps it, with its password in the keyring
 pub async fn add(service: Service, url: &str, user: &str, secret: &str) -> Result<Account, String> {
-    let mut url = url.trim().trim_end_matches('/').to_string();
-    if !url.contains("://") {
-        url = format!("https://{url}");
-    }
-    let account = Account {
-        id: glib::uuid_string_random().to_string(),
-        service,
-        url,
-        user: user.trim().to_string(),
-    };
+    add_account(Account::new(service, url, user), secret).await
+}
+
+/// [`add`] for an `account` made already
+async fn add_account(account: Account, secret: &str) -> Result<Account, String> {
+    let service = account.service;
     check_new(&account)?;
     // Checks the sign-in, and that the server lists photos
     let login = sign_in(&account, secret).await?;
@@ -1129,7 +1281,7 @@ fn check_new(account: &Account) -> Result<(), String> {
         other.service == account.service && other.url == account.url && other.user.eq_ignore_ascii_case(&account.user)
     });
     // Two API keys of one server may be two people's
-    let key = account.service == Service::Immich && account.user.is_empty();
+    let key = matches!(account.service, Service::Immich | Service::Komga | Service::Kavita) && account.user.is_empty();
     if known && !key { Err("This account is added already".into()) } else { Ok(()) }
 }
 
@@ -1163,11 +1315,16 @@ async fn list_first(account: &Account) -> Result<(), String> {
             None,
         ),
         Service::PhotoPrism => ("GET", format!("{}/api/v1/photos?count=1", account.url), None),
+        Service::WebDav => ("PROPFIND", format!("{}/", account.url), None),
+        Service::Jellyfin => ("GET", format!("{}/Users/Me", account.url), None),
+        Service::Komga => ("GET", format!("{}/api/v1/books?size=1", account.url), None),
+        Service::Kavita => ("GET", format!("{}/api/Library/libraries", account.url), None),
+        Service::S3 => return files::s3_objects(account, "", true).await.map(|_| ()),
         Service::Ente | Service::Dropbox => return Ok(()),
     };
     let headers = LOGINS.with_borrow(|logins| logins.get(&account.id).cloned()).unwrap_or_default().headers;
     let mut headers = headers;
-    if account.service == Service::Nextcloud {
+    if matches!(account.service, Service::Nextcloud | Service::WebDav) {
         headers.push(("Depth".into(), "0".into()));
     }
     let answer = send(method, &url, &headers, body.as_deref().map(|body| ("application/json", body.as_bytes()))).await?;
@@ -1223,6 +1380,14 @@ pub async fn sync(now: bool) -> bool {
         if !self::accounts().contains(account) {
             continue;
         }
+        let _ = std::fs::create_dir_all(account.dir());
+        keep_server_favorites(account, &photos);
+        merge_progress(account, &photos).await;
+        keep_series(account, &photos);
+        match list_albums(account).await {
+            Ok(albums) => changed |= albums,
+            Err(err) => tracing::warn!("Could not list the albums of {}: {err}", account.title()),
+        }
         let text: String = photos.iter().map(index_line).collect();
         let path = index_path(account);
         if std::fs::read_to_string(&path).ok().as_deref() == Some(text.as_str()) {
@@ -1244,13 +1409,61 @@ pub async fn sync(now: bool) -> bool {
     changed
 }
 
+/// Keeps which series each of the account's books is in
+fn keep_series(account: &Account, photos: &[Photo]) {
+    let text: String = photos
+        .iter()
+        .filter_map(|photo| {
+            let (name, number) = photo.series.as_ref()?;
+            Some(format!("{}\t{}\t{number}\n", photo.id, name.replace(['\t', '\n', '\r'], " ")))
+        })
+        .collect();
+    if !text.is_empty() {
+        let _ = std::fs::create_dir_all(account.dir());
+        let _ = std::fs::write(account.dir().join("series.tsv"), text);
+    }
+}
+
+/// The books of `paths` on servers that know their series, in order; the
+/// others are given back
+pub fn series(paths: Vec<PathBuf>) -> (Vec<crate::comic::Series>, Vec<PathBuf>) {
+    let mut known: HashMap<PathBuf, (PathBuf, String, f64)> = HashMap::new();
+    for account in accounts() {
+        let dir = account.dir();
+        for line in std::fs::read_to_string(dir.join("series.tsv")).unwrap_or_default().lines() {
+            if let [id, name, number] = line.split('\t').collect::<Vec<_>>()[..] {
+                let series = dir.join(format!("series:{}", name.replace('/', "-")));
+                known.insert(dir.join(id), (series, name.to_string(), number.parse().unwrap_or(0.)));
+            }
+        }
+    }
+    let mut all: HashMap<PathBuf, (String, Vec<(f64, PathBuf)>)> = HashMap::new();
+    let mut others = Vec::new();
+    for path in paths {
+        match path.parent().and_then(|dir| known.get(dir)) {
+            Some((id, name, number)) => {
+                all.entry(id.clone()).or_insert_with(|| (name.clone(), Vec::new())).1.push((*number, path));
+            }
+            None => others.push(path),
+        }
+    }
+    let series = all
+        .into_iter()
+        .map(|(id, (name, mut books))| {
+            books.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.file_name().cmp(&b.1.file_name())));
+            crate::comic::Series { id, name, books: books.into_iter().map(|(_, path)| path).collect() }
+        })
+        .collect();
+    (series, others)
+}
+
 /// Downloads every cloud photo not on this computer yet, one at a time
 async fn copy_all() {
     if COPYING.replace(true) {
         return;
     }
     let missing = gio::spawn_blocking(|| {
-        items().into_iter().map(|item| item.path).filter(|path| !path.exists()).collect::<Vec<_>>()
+        items().into_iter().map(|item| item.path).filter(|path| !path.exists() && !is_streamed(path)).collect::<Vec<_>>()
     })
     .await
     .unwrap_or_default();
@@ -1650,6 +1863,7 @@ fn ente_photo(file: &serde_json::Value, key: &[u8]) -> Option<(i64, Photo)> {
         duration: metadata["duration"].as_u64().filter(|seconds| *seconds > 0).map(|seconds| seconds as u32),
         location,
         modified: file["updationTime"].as_i64().unwrap_or_default() / 1_000_000,
+        ..Photo::default()
     }))
 }
 
@@ -1783,10 +1997,12 @@ async fn ente_finish(url: &str, email: &str, password: &str, json: &serde_json::
 
 /// Blick's app on Dropbox, made at https://www.dropbox.com/developers/apps
 /// with the files.metadata.read, files.content.read, files.content.write and
-/// account_info.read permissions. Kept out of the code, given when building.
+/// account_info.read permissions. An app key is no secret: Blick signs in
+/// with PKCE, without the app's secret. Another key can be given when
+/// building.
 const DROPBOX_KEY: &str = match option_env!("BLICK_DROPBOX_KEY") {
     Some(key) => key,
-    None => "",
+    None => "i4731r94t8ql7uw",
 };
 const DROPBOX_API: &str = "https://api.dropboxapi.com";
 
@@ -1821,6 +2037,7 @@ async fn dropbox_token(fields: &[(&str, &str)]) -> Result<(String, Option<String
     )
     .await?;
     if answer.status == 400 {
+        tracing::warn!("Dropbox refused the sign-in: {}", String::from_utf8_lossy(&answer.body));
         return Err("Dropbox did not accept the code. Try again".into());
     }
     if answer.status >= 300 {
@@ -1931,6 +2148,7 @@ async fn list_dropbox(account: &Account) -> Result<Vec<Photo>, String> {
                 duration,
                 location: location(&media["location"]["latitude"], &media["location"]["longitude"]),
                 modified: entry["server_modified"].as_str().and_then(iso_seconds).unwrap_or(date),
+                ..Photo::default()
             });
         }
         if json["has_more"].as_bool() != Some(true) {
@@ -2190,6 +2408,7 @@ pub fn can_upload(account: &Account) -> bool {
         // A server open to all has no user to upload as
         Service::PhotoPrism => !account.user.is_empty(),
         Service::Dropbox => dropbox_ready(),
+        Service::Jellyfin | Service::Komga | Service::Kavita => false,
         _ => true,
     }
 }
@@ -2276,7 +2495,7 @@ async fn send_file(
     kind: &str,
     path: &Path,
 ) -> Result<Answer, String> {
-    let message = soup::Message::new(method, url).map_err(|_| format!("Not a valid address: {url}"))?;
+    let message = trust::message(method, url)?;
     if let Some(request) = message.request_headers() {
         for (name, value) in headers {
             request.replace(name, value);
@@ -2335,7 +2554,9 @@ pub async fn upload(account: &Account, path: &Path, thumbnail: Option<PathBuf>) 
 async fn send_upload(account: &Account, path: &Path, thumbnail: Option<PathBuf>) -> Result<bool, String> {
     match account.service {
         Service::Immich => upload_immich(account, path).await,
-        Service::Nextcloud => upload_nextcloud(account, path).await,
+        Service::Nextcloud | Service::WebDav => files::put_webdav(account, &upload_folder(account), path).await,
+        Service::S3 => files::upload_s3(account, path).await,
+        Service::Jellyfin | Service::Komga | Service::Kavita => Err("Files cannot be sent to this service".into()),
         Service::PhotoPrism => upload_photoprism(account, path).await,
         Service::Ente => upload_ente(account, path, thumbnail).await,
         Service::Dropbox => upload_dropbox(account, path).await,
@@ -2377,50 +2598,13 @@ async fn upload_immich(account: &Account, path: &Path) -> Result<bool, String> {
     Ok(answer.json().ok().and_then(|json| json["status"].as_str().map(str::to_string)).as_deref() != Some("duplicate"))
 }
 
-async fn upload_nextcloud(account: &Account, path: &Path) -> Result<bool, String> {
-    let (name, size, modified) = file_facts(path)?;
-    let user = glib::Uri::escape_string(&account.user, None, false);
-    let folder = format!("{}/remote.php/dav/files/{user}/{UPLOAD_FOLDER}", account.url);
-    // Made once; it is there already the next time
-    let answer = request(account, "MKCOL", &folder, None).await?;
-    if answer.status >= 300 && answer.status != 405 {
-        return Err(failed(&answer));
+/// The folder uploads go to on a WebDAV server, without a slash at the end
+fn upload_folder(account: &Account) -> String {
+    if account.service == Service::Nextcloud {
+        let user = glib::Uri::escape_string(&account.user, None, false);
+        return format!("{}/remote.php/dav/files/{user}/{UPLOAD_FOLDER}", account.url);
     }
-    // A file of the same name is the same photo when it is as large;
-    // another one gets a number
-    let (stem, extension) = match name.rsplit_once('.') {
-        Some((stem, extension)) if !stem.is_empty() => (stem.to_string(), format!(".{extension}")),
-        _ => (name.clone(), String::new()),
-    };
-    for number in 1..100 {
-        let candidate = if number == 1 { name.clone() } else { format!("{stem} ({number}){extension}") };
-        let url = format!("{folder}/{}", glib::Uri::escape_string(&candidate, None, false));
-        let login = login(account).await?;
-        let mut headers = login.headers.clone();
-        headers.push(("Depth".into(), "0".into()));
-        let answer = send("PROPFIND", &url, &headers, None).await?;
-        if answer.status < 300 {
-            let there = element(&answer.text(), "getcontentlength").and_then(|length| length.trim().parse::<u64>().ok());
-            if there == Some(size) {
-                return Ok(false);
-            }
-            continue;
-        }
-        if answer.status != 404 {
-            return Err(failed(&answer));
-        }
-        // Never over a file that came meanwhile
-        let headers = [("X-OC-MTime".to_string(), modified.to_string()), ("If-None-Match".to_string(), "*".to_string())];
-        let answer = request_file(account, "PUT", &url, &headers, &content_type(path), path).await?;
-        if answer.status == 412 {
-            continue;
-        }
-        if answer.status >= 300 {
-            return Err(failed(&answer));
-        }
-        return Ok(true);
-    }
-    Err("Too many files of this name".to_string())
+    format!("{}/{UPLOAD_FOLDER}", account.url)
 }
 
 async fn upload_photoprism(account: &Account, path: &Path) -> Result<bool, String> {
@@ -2455,16 +2639,16 @@ async fn upload_photoprism(account: &Account, path: &Path) -> Result<bool, Strin
 
 async fn upload_dropbox(account: &Account, path: &Path) -> Result<bool, String> {
     let (name, size, _) = file_facts(path)?;
-    // Larger files need an upload session
-    if size > 150 << 20 {
-        return Err("Files over 150 MB cannot be sent to Dropbox yet".to_string());
-    }
     let arg = serde_json::json!({
         "path": format!("/{UPLOAD_FOLDER}/{name}"),
         "mode": "add",
         "autorename": true,
         "mute": true,
     });
+    // Dropbox takes at most 150 MB at once; larger files go in parts
+    if size > DROPBOX_PART as u64 {
+        return upload_dropbox_parts(account, path, size, arg).await;
+    }
     let headers = [("Dropbox-API-Arg".to_string(), dropbox_arg(&arg))];
     let answer = request_file(
         account,
@@ -2479,6 +2663,60 @@ async fn upload_dropbox(account: &Account, path: &Path) -> Result<bool, String> 
         return Err(failed(&answer));
     }
     Ok(true)
+}
+
+/// Size of the parts a large file is sent to Dropbox in
+const DROPBOX_PART: usize = 64 << 20;
+
+/// Sends a file larger than a part: an upload session, each part added to
+/// it in turn, then the file made from them as `commit` says
+async fn upload_dropbox_parts(account: &Account, path: &Path, size: u64, commit: serde_json::Value) -> Result<bool, String> {
+    const CONTENT: &str = "https://content.dropboxapi.com/2/files/upload_session";
+    let answer = dropbox_part(account, &format!("{CONTENT}/start"), &serde_json::json!({ "close": false }), Vec::new()).await?;
+    let session = answer.json()?["session_id"].as_str().ok_or("Dropbox sent no upload session")?.to_string();
+    let mut offset = 0u64;
+    while offset < size {
+        let (source, from) = (path.to_path_buf(), offset);
+        let part = gio::spawn_blocking(move || -> std::io::Result<Vec<u8>> {
+            use std::io::{Read, Seek};
+            let mut file = std::fs::File::open(source)?;
+            file.seek(std::io::SeekFrom::Start(from))?;
+            let mut part = Vec::with_capacity(DROPBOX_PART);
+            file.take(DROPBOX_PART as u64).read_to_end(&mut part)?;
+            Ok(part)
+        })
+        .await
+        .map_err(|_| "Could not read the file".to_string())?
+        .map_err(|err| err.to_string())?;
+        // Changed while it was sent: sent again the next time
+        if part.is_empty() {
+            return Err("The file became shorter while it was sent".into());
+        }
+        let length = part.len() as u64;
+        let cursor = serde_json::json!({ "cursor": { "session_id": session, "offset": offset }, "close": false });
+        dropbox_part(account, &format!("{CONTENT}/append_v2"), &cursor, part).await?;
+        offset += length;
+    }
+    let finish = serde_json::json!({ "cursor": { "session_id": session, "offset": offset }, "commit": commit });
+    dropbox_part(account, &format!("{CONTENT}/finish"), &finish, Vec::new()).await?;
+    Ok(true)
+}
+
+/// One request of an upload session, signed in again when the sign-in ran
+/// out
+async fn dropbox_part(account: &Account, url: &str, arg: &serde_json::Value, bytes: Vec<u8>) -> Result<Answer, String> {
+    let with_arg = |login: &Login| [login.headers.clone(), vec![("Dropbox-API-Arg".to_string(), dropbox_arg(arg))]].concat();
+    let body = Some(("application/octet-stream", bytes.as_slice()));
+    let used = login(account).await?;
+    let mut answer = send("POST", url, &with_arg(&used), body).await?;
+    if signed_out(account, answer.status) {
+        forget_login(account, &used);
+        answer = send("POST", url, &with_arg(&login(account).await?), body).await?;
+    }
+    if answer.status >= 300 {
+        return Err(failed(&answer));
+    }
+    Ok(answer)
 }
 
 /// JSON for a Dropbox header, with only ASCII in it

@@ -93,8 +93,15 @@ pub async fn dialog() -> adw::AboutDialog {
     dialog
 }
 
+fn is_sandboxed() -> bool {
+    #[cfg(target_os = "linux")]
+    return ashpd::is_sandboxed();
+    #[cfg(not(target_os = "linux"))]
+    false
+}
+
 fn etc() -> std::path::PathBuf {
-    if ashpd::is_sandboxed() {
+    if is_sandboxed() {
         std::path::PathBuf::from("/run/host/etc")
     } else {
         std::path::PathBuf::from("/etc")
@@ -112,7 +119,7 @@ async fn debug_info() -> String {
         format!("- App ID: {}", config::APP_ID),
         format!(
             "- Sandboxed: {} {}",
-            ashpd::is_sandboxed(),
+            is_sandboxed(),
             std::env::var("container").unwrap_or_default()
         ),
         format!("\n##### OS Information\n```\n{}\n```", os_release()),

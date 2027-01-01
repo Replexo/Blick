@@ -184,6 +184,11 @@ mod imp {
         /// How far each of them was read, beside its name
         pub book_states: RefCell<Vec<gtk::Label>>,
         pub window_title: adw::WindowTitle,
+        /// The book and page at the top; a click asks which page to go to
+        pub page_button: gtk::MenuButton,
+        pub page_entry: gtk::SpinButton,
+        /// Two pages side by side, or one
+        pub two_pages: gtk::ToggleButton,
         pub scroller: gtk::ScrolledWindow,
         pub page: RefCell<Option<LpComicPage>>,
         pub strip: gtk::Box,
@@ -251,7 +256,66 @@ mod imp {
             self.series_label.add_css_class("comic-series-name");
             self.series_label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
             self.header.pack_start(&self.series_label);
-            self.header.set_title_widget(Some(&self.window_title));
+            // Go to Page: the book and page at the top are a button
+            self.page_button.set_child(Some(&self.window_title));
+            self.page_button.add_css_class("flat");
+            self.page_button.set_tooltip_text(Some(&gettext("Go to Page")));
+            self.page_button.set_always_show_arrow(false);
+            self.page_entry.set_numeric(true);
+            self.page_entry.set_increments(1., 10.);
+            self.page_entry.set_width_chars(5);
+            self.page_entry.update_property(&[gtk::accessible::Property::Label(&gettext("Page"))]);
+            let go = gtk::Button::with_mnemonic(&gettext("_Go"));
+            go.add_css_class("suggested-action");
+            let pick = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+            pick.append(&self.page_entry);
+            pick.append(&go);
+            let page_popover = gtk::Popover::new();
+            page_popover.set_child(Some(&pick));
+            self.page_button.set_popover(Some(&page_popover));
+            page_popover.connect_show(glib::clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    let imp = obj.imp();
+                    let count = obj.page_count().max(1);
+                    imp.page_entry.set_range(1., count as f64);
+                    imp.page_entry.set_value((imp.progress.get().page + 1) as f64);
+                    imp.page_entry.grab_focus();
+                    imp.page_entry.select_region(0, -1);
+                }
+            ));
+            let jump = glib::clone!(
+                #[weak]
+                obj,
+                #[weak]
+                page_popover,
+                move || {
+                    let imp = obj.imp();
+                    imp.page_entry.update();
+                    let page = (imp.page_entry.value() as usize).saturating_sub(1);
+                    page_popover.popdown();
+                    obj.go_to(page);
+                    obj.grab_focus();
+                }
+            );
+            go.connect_clicked(glib::clone!(
+                #[strong]
+                jump,
+                move |_| jump()
+            ));
+            // Enter goes there, as the Go button does
+            let enter = gtk::EventControllerKey::new();
+            enter.set_propagation_phase(gtk::PropagationPhase::Capture);
+            enter.connect_key_pressed(move |_, key, _, _| {
+                if matches!(key, gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::ISO_Enter) {
+                    jump();
+                    return glib::Propagation::Stop;
+                }
+                glib::Propagation::Proceed
+            });
+            self.page_entry.add_controller(enter);
+            self.header.set_title_widget(Some(&self.page_button));
             self.header.set_centering_policy(adw::CenteringPolicy::Strict);
             let settings_button = gtk::Button::from_icon_name("glance-adjust-symbolic");
             settings_button.set_tooltip_text(Some(&gettext("Reader Settings")));
@@ -265,6 +329,21 @@ mod imp {
             self.panel_button.set_tooltip_text(Some(&gettext("Show Books")));
             self.header.pack_end(&self.panel_button);
             self.header.pack_end(&settings_button);
+            // Side by side at a click, as in Reader Settings
+            self.two_pages.set_icon_name("glance-two-pages-symbolic");
+            self.two_pages.set_tooltip_text(Some(&gettext("Two Pages")));
+            self.two_pages.connect_toggled(glib::clone!(
+                #[weak]
+                obj,
+                move |button| {
+                    let double = obj.imp().progress.get().layout == Layout::Double;
+                    if button.is_active() != double {
+                        let target = if button.is_active() { "double" } else { "single" };
+                        let _ = obj.activate_action("reader.layout", Some(&target.to_variant()));
+                    }
+                }
+            ));
+            self.header.pack_end(&self.two_pages);
             self.header.add_css_class("comic-header");
             self.header.add_css_class("comic-osd");
             self.top_bar.set_child(Some(&self.header));
@@ -649,6 +728,13 @@ impl LpComicReader {
             async move {
                 let read = source.clone();
                 let found = gio::spawn_blocking(move || {
+                    if crate::book::is_pdf(&read) {
+                        let count = crate::pdf::Document::open(&read)?.pages();
+                        if count == 0 {
+                            return Err("This PDF has no pages".to_string());
+                        }
+                        return Ok(((0..count).map(|n| format!("{n}.jpg")).collect(), comic::Info::default()));
+                    }
                     comic::pages(&read).map(|names| (names, comic::info(&read)))
                 })
                 .await
@@ -723,6 +809,7 @@ impl LpComicReader {
         let dir = comic::pages_dir().join(&name);
         let source = path.to_path_buf();
         let alive = imp.generation.clone();
+        let first = progress.page;
         std::thread::spawn(move || {
             // Pages of comics no reader shows any more go
             let live: Vec<String> =
@@ -742,11 +829,16 @@ impl LpComicReader {
                 }
             }
             let still = || alive.load(Ordering::SeqCst) == generation;
-            let result = comic::unpack(&source, &names, &dir, still, |number, target| {
+            let done = |number: usize, target: PathBuf| {
                 let size = gtk::gdk_pixbuf::Pixbuf::file_info(&target)
                     .map(|(_, width, height)| (f64::from(width.max(1)), f64::from(height.max(1))));
                 sender.send_blocking((number, target, size)).is_ok() && still()
-            });
+            };
+            let result = if crate::book::is_pdf(&source) {
+                draw_pdf(&source, names.len(), first, &dir, done)
+            } else {
+                comic::unpack(&source, &names, &dir, still, done)
+            };
             if let Err(err) = result {
                 tracing::warn!("Comic: {err}");
             }
@@ -1105,7 +1197,8 @@ impl LpComicReader {
                 self.toast(&comic::title(&next));
                 self.open(&next, &imp.series_label.label(), series);
             }
-            None => self.toast(&gettext("The End")),
+            // The last page stays: nothing to say
+            None => {}
         }
     }
 
@@ -1132,6 +1225,10 @@ impl LpComicReader {
     }
 
     fn layout_changed(&self) {
+        let two = self.imp().progress.get().layout == Layout::Double;
+        if self.imp().two_pages.is_active() != two {
+            self.imp().two_pages.set_active(two);
+        }
         let imp = self.imp();
         let progress = imp.progress.get();
         imp.textures.borrow_mut().clear();
@@ -1368,6 +1465,10 @@ impl LpComicReader {
         // when those have the focus
         let focus = self.root().and_then(|root| root.focus());
         let in_books = focus.as_ref().is_some_and(|focus| focus.is_ancestor(&imp.books));
+        // Typing a page number to go to
+        if focus.as_ref().is_some_and(|focus| focus.is_ancestor(&imp.page_button)) {
+            return glib::Propagation::Proceed;
+        }
         let on_button = focus.is_some_and(|focus| focus.is::<gtk::Button>());
         if (in_books && !matches!(key, gdk::Key::Escape | gdk::Key::F11)) || (on_button && key == gdk::Key::space) {
             return glib::Propagation::Proceed;
@@ -1385,6 +1486,11 @@ impl LpComicReader {
             gdk::Key::Page_Up | gdk::Key::KP_Page_Up => self.page_up(0.9),
             gdk::Key::BackSpace => self.previous(),
             gdk::Key::Home | gdk::Key::KP_Home => self.go_to(0),
+            // Go to Page, as in GNOME's document viewer
+            gdk::Key::l | gdk::Key::L if control => {
+                self.show_bars();
+                imp.page_button.popup();
+            }
             gdk::Key::End | gdk::Key::KP_End => self.go_to(self.page_count().saturating_sub(1)),
             gdk::Key::Down | gdk::Key::KP_Down => self.page_down(0.2),
             gdk::Key::Up | gdk::Key::KP_Up => self.page_up(0.2),
@@ -1449,7 +1555,8 @@ impl LpComicReader {
                     let imp = obj.imp();
                     imp.hide_timeout.take();
                     // Not while a menu is open or the pointer is on a bar
-                    let over_bar = imp.header.state_flags().contains(gtk::StateFlags::PRELIGHT);
+                    let over_bar = imp.header.state_flags().contains(gtk::StateFlags::PRELIGHT)
+                        || imp.page_button.is_active();
                     if over_bar || imp.split.shows_sidebar() {
                         obj.show_bars();
                     } else {
@@ -1535,7 +1642,6 @@ impl LpComicReader {
         dialog.set_title(&gettext("Reader Settings"));
         dialog.set_search_enabled(false);
         dialog.set_content_width(420);
-        dialog.set_content_height(300);
         dialog.add(&page);
         dialog.present(Some(self));
     }
@@ -1662,4 +1768,31 @@ async fn load_page(file: PathBuf) -> Option<gdk::Texture> {
     }
     let mut image = glycin::Loader::new(gio::File::for_path(&file)).load().await.ok()?;
     Some(image.next_frame().await.ok()?.texture())
+}
+
+/// Draws the pages of the PDF at `path` into `dir`: the one it is opened at
+/// and those after it, then the ones before. Runs on a thread; stops when
+/// `done` returns false.
+fn draw_pdf(
+    path: &Path,
+    count: usize,
+    first: usize,
+    dir: &Path,
+    done: impl Fn(usize, PathBuf) -> bool,
+) -> Result<(), String> {
+    /// Sharp on a large screen, also at the width of the window
+    const LONGEST: f64 = 2200.;
+    std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
+    let document = crate::pdf::Document::open(path)?;
+    for number in (first..count).chain((0..first).rev()) {
+        let Some(jpeg) = document.page(number, LONGEST) else {
+            continue;
+        };
+        let target = dir.join(format!("{number}.jpg"));
+        std::fs::write(&target, jpeg).map_err(|err| err.to_string())?;
+        if !done(number, target) {
+            break;
+        }
+    }
+    Ok(())
 }

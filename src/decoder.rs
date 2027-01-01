@@ -156,7 +156,7 @@ impl Decoder {
         tiles.set_update_sender(update_sender.clone());
 
         tracing::trace!("Setting up loader");
-        let mut loader = glycin::Loader::new(file);
+        let mut loader = crate::raw::loader(file).await;
         loader.apply_transformations(false);
 
         let image = match loader.load().await {

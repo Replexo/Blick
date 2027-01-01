@@ -122,6 +122,51 @@
       <default>'recent'</default>
       <summary>How comics are sorted: last read, by title, or newest file first</summary>
     </key>
+    <key name="favorites-in-xmp" type="b">
+      <default>false</default>
+      <summary>Keep favorites as five stars in an XMP file beside each photo, for other apps</summary>
+    </key>
+    <key name="network-folders" type="as">
+      <default>[]</default>
+      <summary>Addresses of folders on the network, connected when the library opens</summary>
+    </key>
+    <key name="all-pdfs-are-books" type="b">
+      <default>false</default>
+      <summary>Show every PDF file in the library folders among the books, not only those in a folder for books</summary>
+    </key>
+    <key name="book-text-size" type="i">
+      <default>13</default>
+      <summary>Text size of e-books, in points</summary>
+    </key>
+    <key name="book-serif" type="b">
+      <default>true</default>
+      <summary>Show e-books in a font with serifs, as printed books are</summary>
+    </key>
+    <key name="book-two-pages" type="b">
+      <default>false</default>
+      <summary>Show e-books as two pages side by side, as an open book</summary>
+    </key>
+    <key name="audiobook-speed" type="d">
+      <default>1.0</default>
+      <summary>How fast audiobooks play</summary>
+    </key>
+    <key name="comic-descriptions" type="b">
+      <default>false</default>
+      <summary>Look up descriptions and genres missing in comics on AniList, by title</summary>
+    </key>
+    <key name="smart-albums" type="a(ss)">
+      <default>[]</default>
+      <summary>Searches kept as albums: the name of each and what it searches</summary>
+    </key>
+    <key name="search-photo-text" type="b">
+      <default>true</default>
+      <summary>Read the text in photos on this computer, so search finds it</summary>
+    </key>
+    <key name="library-zoom" type="i">
+      <range min="0" max="5"/>
+      <default>2</default>
+      <summary>Size of the thumbnails in the library, from smallest to largest</summary>
+    </key>
     <key name="gallery-sort" type="s">
       <choices>
         <choice value="newest"/>

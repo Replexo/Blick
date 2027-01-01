@@ -1,6 +1,6 @@
 [package]
 name = "blick"
-version = "1.4.0"
+version = "1.6.0"
 edition = "2024"
 rust-version = "1.93"
 license = "GPL-3.0-or-later"
@@ -8,8 +8,25 @@ license = "GPL-3.0-or-later"
 [profile.release]
 lto = true
 codegen-units = 1
+strip = true
+
+# These talk to D-Bus and the keyring, read settings and write the log. None
+# of it is speed-critical, so they are built small. Everything that reads,
+# scales or draws images stays at full speed.
+[profile.release.package]
+ashpd = { opt-level = "s" }
+matchers = { opt-level = "s" }
+oo7 = { opt-level = "s" }
+regex-automata = { opt-level = "s" }
+regex-syntax = { opt-level = "s" }
+tracing-subscriber = { opt-level = "s" }
+zbus = { opt-level = "s" }
+zbus_names = { opt-level = "s" }
+zvariant = { opt-level = "s" }
+zvariant_utils = { opt-level = "s" }
 
 [build-dependencies]
+gvdb = { version = "0.10", features = ["gresource"] }
 pkg-config = "0.3"
 
 [features]
@@ -22,11 +39,6 @@ dbg_macro = "warn"
 adw = { package = "libadwaita", version = "0.9.0", features = ["v1_8"] }
 anyhow = { version = "1.0.66" }
 arc-swap = "1.6.0"
-ashpd = { version = "0.13.0", default-features = false, features = [
-    "gtk4_wayland",
-    "async-io",
-    "wallpaper",
-] }
 async-channel = "2.1.0"
 async-lock = "3.4.0"
 cairo-rs = { version = "0.22.0", features = ["pdf"] }
@@ -45,17 +57,16 @@ gst-pbutils = { package = "gstreamer-pbutils", version = "0.25.0" }
 gst-tag = { package = "gstreamer-tag", version = "0.25.0" }
 gst-video = { package = "gstreamer-video", version = "0.25.0" }
 gufo = { version = "0.5.4", features = ["chrono"] }
-gvdb-macros = "0.1.6"
 image = { version = "0.25.10", default-features = false }
 indexmap = "2.0.0"
 libheif-rs = { version = "3.0", default-features = false, features = ["v1_17"] }
 zune-core = "0.5"
 zune-jpeg = "0.5"
+# Reads JPEGs at an eighth, a quarter or half their size, for thumbnails
+jpeg-decoder = { version = "0.3", default-features = false }
 shumate = { package = "libshumate", version = "0.8.1" }
 libc = "0.2.158"
-libgweather = "4.8.0"
 moxcms = "0.8.1"
-oo7 = { version = "0.6", default-features = false, features = ["async-std", "native_crypto"] }
 dryoc = { version = "2.1", default-features = false, features = ["std"] }
 flate2 = "1"
 pango = "0.22"
@@ -73,3 +84,18 @@ tracing-subscriber = { version = "0.3.18", default-features = false, features = 
     "std",
 ] }
 compress-tools = "0.16.2"
+
+# Desktop portals, the Secret Service keyring and place names exist on Linux only
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "0.13.0", default-features = false, features = [
+    "gtk4_wayland",
+    "async-io",
+    "wallpaper",
+] }
+oo7 = { version = "0.6", default-features = false, features = ["async-std", "native_crypto"] }
+libgweather = "4.8.0"
+
+# On Windows passwords go to the Credential Manager, and the wallpaper is set directly
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"] }

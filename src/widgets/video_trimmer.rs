@@ -95,6 +95,7 @@ impl FrameGrabber {
 }
 
 fn grabber_pipeline(uri: &str, height: u32) -> Option<(gst::Element, gst::Element)> {
+    crate::gst_ready();
     let video_sink = gst::parse::bin_from_description(
         &format!(
             "videoconvert ! videoscale ! video/x-raw,format=RGBA,height={height},pixel-aspect-ratio=1/1 \

@@ -292,8 +292,11 @@ pub async fn download(
         }
 
     if let InstallKind::AppImage(path) = kind {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o755))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o755))?;
+        }
         std::fs::rename(&target, path)?;
         return Ok(gio::File::for_path(path));
     }

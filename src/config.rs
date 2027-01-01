@@ -18,6 +18,17 @@
 pub const APP_ID: &str = default_env(option_env!("APP_ID"), "io.github.Replexo.Blick.Devel");
 pub const VERSION: &str = default_env(option_env!("VERSION"), "unknown");
 pub const LOCALEDIR: &str = default_env(option_env!("LOCALEDIR"), "/usr/share/locale/");
+
+/// `LOCALEDIR`, taken from the program's own folder when relative, as in the
+/// Windows build, which may be started from any folder
+pub fn locale_dir() -> std::path::PathBuf {
+    let dir = std::path::Path::new(LOCALEDIR);
+    match std::env::current_exe() {
+        Ok(exe) if dir.is_relative() => exe.parent().map_or_else(|| dir.to_path_buf(), |bin| bin.join(dir)),
+        _ => dir.to_path_buf(),
+    }
+}
+
 /// Whether Blick looks for new releases on GitHub, off for Flathub and distributions
 pub const UPDATE_CHECK: bool = is_true(option_env!("UPDATE_CHECK"));
 

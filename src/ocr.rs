@@ -57,6 +57,11 @@ const LEANS: [f64; 2] = [3., -3.];
 const MAX_SLOPE: f64 = 1.;
 /// Most Tesseract instances reading at once
 const MAX_ENGINES: usize = 2;
+/// A photo of leaves or fabric may look like endless text: a quick read
+/// gives up on it
+const QUICK_MILLISECONDS: c_int = 3000;
+/// Tesseract is put away when nothing was read for this long
+const IDLE: std::time::Duration = std::time::Duration::from_secs(60);
 /// Mean confidence of a read that needs no other tries
 const SURE_CONFIDENCE: f32 = 85.;
 /// Half size copies with a shorter side are not read for large text
@@ -116,7 +121,7 @@ pub async fn recognize(
     cancelled: Arc<AtomicBool>,
     cancellable: gio::Cancellable,
 ) -> anyhow::Result<Vec<Word>> {
-    let mut loader = glycin::Loader::new(file);
+    let mut loader = crate::raw::loader(file).await;
     loader.cancellable(cancellable);
     // Orientation is applied below, the same way the viewer shows it
     loader
@@ -153,6 +158,7 @@ pub async fn recognize(
             stride,
             rotation,
             mirrored,
+            quick: false,
             cancelled,
             reply,
         })
@@ -164,6 +170,38 @@ pub async fn recognize(
         .map_err(|_| anyhow::anyhow!("Text recognition thread stopped"))?
 }
 
+/// The text in `texture`, an upright photo, read once and in one way: far
+/// less work than `recognize`, and enough for searching
+///
+/// An error when Tesseract or its language data are missing.
+pub async fn read_text(texture: gdk::Texture) -> anyhow::Result<String> {
+    use gtk::prelude::TextureExt;
+    let (width, height) = (texture.width() as u32, texture.height() as u32);
+    let buf = gio::spawn_blocking(move || {
+        let mut downloader = gdk::TextureDownloader::new(&texture);
+        downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+        downloader.download_bytes()
+    })
+    .await
+    .map_err(|_| anyhow::anyhow!("Reading the image panicked"))?;
+    let (reply, result) = async_channel::bounded(1);
+    worker()
+        .send(Job {
+            buf: buf.0.to_vec(),
+            width,
+            height,
+            stride: buf.1,
+            rotation: 0.,
+            mirrored: false,
+            quick: true,
+            cancelled: Arc::default(),
+            reply,
+        })
+        .map_err(|_| anyhow::anyhow!("Text recognition thread stopped"))?;
+    let words = result.recv().await.map_err(|_| anyhow::anyhow!("Text recognition thread stopped"))??;
+    Ok(join_words(&words))
+}
+
 /// An image waiting to be read
 struct Job {
     buf: Vec<u8>,
@@ -172,6 +210,8 @@ struct Job {
     stride: usize,
     rotation: f64,
     mirrored: bool,
+    /// One plain read
+    quick: bool,
     cancelled: Arc<AtomicBool>,
     reply: async_channel::Sender<anyhow::Result<Vec<Word>>>,
 }
@@ -189,7 +229,16 @@ fn worker() -> &'static mpsc::Sender<Job> {
             .spawn(move || {
                 // Set up on the first image
                 let mut engines = Engines::default();
-                for job in receiver {
+                loop {
+                    let job = match receiver.recv_timeout(IDLE) {
+                        Ok(job) => job,
+                        // The language data takes much memory
+                        Err(mpsc::RecvTimeoutError::Timeout) => {
+                            engines.list.clear();
+                            continue;
+                        }
+                        Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                    };
                     let result = if job.cancelled.load(Ordering::Relaxed) {
                         Ok(Vec::new())
                     } else {
@@ -300,14 +349,14 @@ fn run(
                         Pass::Lean(tilt) => std::borrow::Cow::Owned(tilt_gray(rgb, tilt)),
                     };
                     let words = match pass {
-                        Pass::Sparse => engine.read_with(&image, cancelled, PSM_SPARSE_TEXT),
+                        Pass::Sparse => engine.read_with(&image, cancelled, PSM_SPARSE_TEXT, None),
                         Pass::Local => {
                             engine.set_thresholding(THRESHOLD_SAUVOLA);
-                            let words = engine.read_with(&image, cancelled, PSM_SPARSE_TEXT);
+                            let words = engine.read_with(&image, cancelled, PSM_SPARSE_TEXT, None);
                             engine.set_thresholding(THRESHOLD_OTSU);
                             words
                         }
-                        _ => engine.read_with(&image, cancelled, PSM_AUTO),
+                        _ => engine.read_with(&image, cancelled, PSM_AUTO, None),
                     };
                     let size = (image.width() as f64, image.height() as f64);
                     results.lock().unwrap().push((index, pass, words, size));
@@ -328,6 +377,16 @@ fn read_job(engines: &mut Engines, job: &Job) -> anyhow::Result<Vec<Word>> {
     let rgb = to_rgb(&job.buf, job.width, job.height, job.stride)?;
     let (rgb, scale) = limit_size(rgb);
     let rgb = orient(rgb, job.rotation, job.mirrored);
+    if job.quick {
+        let [engine] = engines.get(1) else {
+            anyhow::bail!("Tesseract can not be used");
+        };
+        let words = engine.read_with(&rgb, &job.cancelled, PSM_AUTO, Some(QUICK_MILLISECONDS));
+        drop(rgb);
+        // Thousands of photos are read in a row
+        crate::dynlib::trim_memory();
+        return Ok(words);
+    }
     let (width, height) = (rgb.width() as f64, rgb.height() as f64);
     let (small, small_scale) = shrink(&rgb, MAX_TILT_SIDE);
     let small_size = (small.width() as f64, small.height() as f64);
@@ -870,6 +929,7 @@ unsafe extern "C" {
     fn TessMonitorDelete(monitor: *mut EtextDesc);
     fn TessMonitorSetCancelFunc(monitor: *mut EtextDesc, func: CancelFunc);
     fn TessMonitorSetCancelThis(monitor: *mut EtextDesc, cancel_this: *mut c_void);
+    fn TessMonitorSetDeadlineMSecs(monitor: *mut EtextDesc, deadline: c_int);
 }
 
 /// An initialised Tesseract instance, kept for later images
@@ -919,8 +979,14 @@ impl Engine {
     }
 
     /// Returns the words found in `rgb` with a page segmentation mode,
-    /// or none when cancelled
-    fn read_with(&self, rgb: &RgbImage, cancelled: &Arc<AtomicBool>, mode: c_int) -> Vec<Word> {
+    /// or none when cancelled or after `milliseconds`
+    fn read_with(
+        &self,
+        rgb: &RgbImage,
+        cancelled: &Arc<AtomicBool>,
+        mode: c_int,
+        milliseconds: Option<c_int>,
+    ) -> Vec<Word> {
         let mut words = Vec::new();
 
         unsafe {
@@ -939,6 +1005,9 @@ impl Engine {
             let monitor = TessMonitorCreate();
             TessMonitorSetCancelFunc(monitor, is_cancelled);
             TessMonitorSetCancelThis(monitor, Arc::as_ptr(cancelled) as *mut c_void);
+            if let Some(milliseconds) = milliseconds {
+                TessMonitorSetDeadlineMSecs(monitor, milliseconds);
+            }
             let result = TessBaseAPIRecognize(handle, monitor);
             TessMonitorDelete(monitor);
 
@@ -1080,9 +1149,7 @@ fn data_path() -> Option<CString> {
         return None;
     }
 
-    let path = std::path::Path::new(crate::config::LOCALEDIR)
-        .parent()?
-        .join("tessdata");
+    let path = crate::config::locale_dir().parent()?.join("tessdata");
     path.is_dir()
         .then(|| CString::new(path.into_os_string().into_encoded_bytes()).ok())
         .flatten()

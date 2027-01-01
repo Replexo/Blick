@@ -384,6 +384,9 @@ mod imp {
         pub(super) filled: Cell<bool>,
         /// The size slider is set from the code
         pub(super) updating: Cell<bool>,
+        /// The options were open when the colours took their place, and
+        /// come back after them
+        pub(super) options_behind: Cell<bool>,
         /// Name of the font in use
         pub(super) font: RefCell<String>,
 
@@ -491,11 +494,16 @@ mod imp {
                 move |button| {
                     let imp = obj.imp();
                     if button.is_active() {
+                        imp.options_behind.set(imp.options_button.is_active());
                         imp.options_button.set_active(false);
+                    } else if imp.options_behind.take() {
+                        imp.options_button.set_active(true);
                     }
                     imp.sync_pills();
                 }
             ));
+            // The tool's options show from the start
+            self.options_button.set_active(true);
 
             self.custom_swatch.set_draw_func(glib::clone!(
                 #[weak]
@@ -918,7 +926,7 @@ impl LpEditMarkup {
     /// Shows only the chips that `tool` uses
     pub fn set_tool(&self, tool: Tool) {
         let imp = self.imp();
-        let previous = imp.tool.replace(tool);
+        imp.tool.set(tool);
 
         imp.chips_box.set_visible(tool != Tool::Select);
         let has_color = !matches!(tool, Tool::Select | Tool::Eraser | Tool::Blur);
@@ -943,10 +951,6 @@ impl LpEditMarkup {
         imp.background_sep.set_visible(text);
         imp.background_button.set_visible(text);
 
-        // Text is set up right after choosing it, so its options show
-        if text && previous != Tool::Text {
-            imp.options_button.set_active(true);
-        }
         imp.sync_pills();
         imp.update_options();
         imp.update_labels();
@@ -992,6 +996,13 @@ impl LpEditMarkup {
         imp.update_options();
     }
 
+    /// Width of the options or colours beside the picture, whether they
+    /// show or not
+    pub fn side_width(&self) -> i32 {
+        let width = |page: gtk::Widget| page.measure(gtk::Orientation::Horizontal, -1).1;
+        self.imp().pages().map(width).into_iter().max().unwrap_or(0)
+    }
+
     /// Height of the tools bar; the options stand at the right instead
     pub fn reserved_height(&self, for_size: i32) -> i32 {
         self.measure(gtk::Orientation::Vertical, for_size).1
@@ -1004,17 +1015,13 @@ impl LpEditMarkup {
     }
 
 
-    /// Closes the colours or the options pill, whichever is shown, and
-    /// moves the focus to its chip. Returns whether one was shown.
+    /// Closes the colours, and moves the focus to their chip. Returns
+    /// whether they were shown. The options stay, as they always show.
     pub fn close_pills(&self) -> bool {
         let imp = self.imp();
         if imp.color_button.is_active() && imp.color_button.is_visible() {
             imp.color_button.set_active(false);
             imp.color_button.grab_focus();
-            true
-        } else if imp.options_button.is_active() && imp.tool.get() != Tool::Select {
-            imp.options_button.set_active(false);
-            imp.options_button.grab_focus();
             true
         } else {
             false

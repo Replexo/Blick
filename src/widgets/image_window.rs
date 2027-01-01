@@ -1122,15 +1122,14 @@ impl LpImageWindow {
             .and_downcast::<crate::widgets::LpWindow>()
             .is_some_and(|w| w.viewer_in_gallery());
         imp.gallery_button.set_visible(in_gallery);
-        // A film or an episode plays without the sidebar, and a heart
-        // means little there
+        // A heart means little on a film or an episode
         let media = in_gallery
             && self
                 .root()
                 .and_downcast::<crate::widgets::LpWindow>()
                 .zip(imp.image_view.current_file().and_then(|file| file.path()))
                 .is_some_and(|(window, path)| window.gallery().is_film_or_episode(&path));
-        imp.sidebar_button.set_visible(in_gallery && !media);
+        imp.sidebar_button.set_visible(in_gallery);
         // A heart to mark the photo as a favourite, filled when it is one
         let favorite = in_gallery
             && self

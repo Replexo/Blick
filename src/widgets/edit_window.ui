@@ -81,7 +81,7 @@
                             </child>
                             <child>
                               <object class="GtkLabel" id="saving_status">
-                                <property name="label">Preparing to Save Image</property>
+                                <property name="label" translatable="yes">Preparing to Save Image</property>
                                 <style>
                                   <class name="title-2"/>
                                 </style>

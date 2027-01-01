@@ -1,6 +1,6 @@
 # Maintainer: Replexo <196697396+Replexo@users.noreply.github.com>
 pkgname=blick
-pkgver=1.5.2
+pkgver=1.6
 pkgrel=1
 conflicts=('glance' 'glance-viewer')
 replaces=('glance-viewer')
@@ -16,6 +16,8 @@ optdepends=('ffmpeg: video editing'
             'gst-libav: more video formats'
             'gst-plugins-bad: more video formats'
             'gst-plugins-ugly: more video formats'
+            'libraw: RAW photos'
+            'poppler-glib: PDF books'
             'tesseract-data-spa: Spanish text recognition'
             'tesseract-data-fra: French text recognition'
             'tesseract-data-deu: German text recognition'

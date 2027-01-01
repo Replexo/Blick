@@ -178,6 +178,7 @@ mod imp {
 
             // A photo opened from the gallery shows with its folder
             let obj = self.obj();
+            crate::perf::watch_frames(&*obj);
             self.gallery.connect_open(glib::clone!(
                 #[weak]
                 obj,
@@ -577,7 +578,7 @@ impl LpWindow {
     /// The photos and videos of the Pictures and Videos folders
     pub fn show_gallery(&self) {
         let imp = self.imp();
-        imp.gallery.load();
+        imp.gallery.show_library();
         imp.gallery.show_grid();
         imp.stack.set_visible_child(&*imp.gallery);
         imp.shown_gallery.set(true);
