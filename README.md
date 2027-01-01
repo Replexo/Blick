@@ -33,11 +33,7 @@ Blick runs on any Linux desktop and comes as a Flatpak, an AppImage, and package
 <p align="center">See what is on your servers, and back up your photos and videos to them.</p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="data/servers/servers-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="data/servers/servers-light.svg">
-    <img src="data/servers/servers-dark.svg" width="802" alt="Photos and videos from Immich, Nextcloud, PhotoPrism, Ente, Dropbox, WebDAV and S3, movies and shows from Jellyfin, comics and books from Komga and Kavita">
-  </picture>
+  <img src="data/servers/servers.svg" width="802" alt="Photos and videos from Immich, Nextcloud, PhotoPrism, Ente, Dropbox, WebDAV and S3, movies and shows from Jellyfin, comics and books from Komga and Kavita">
 </p>
 
 ## Install
