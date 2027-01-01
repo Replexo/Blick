@@ -13,6 +13,9 @@ version=$1
 summary=$2
 upload=${UPLOAD:-1}
 key=${BLICK_GPG_KEY:-9DCEBFCDF438111955EA7642081F5C841DA67E37}
+# The address Ubuntu packages must name, taken from the signing key
+email=$(gpg --list-keys --with-colons "$key" | sed -n '/^uid:/{s/.*<\([^>]*\)>.*/\1/p;q}')
+[ -n "$email" ] || { echo "No address on the signing key $key" >&2; exit 1; }
 # Ubuntu release and the Rust version its blick builds with
 series="resolute:1.93 stonking:1.95"
 
@@ -43,7 +46,7 @@ for pair in $series; do
     series=\${pair%:*}; rust=\${pair#*:}; v=$version-1~ppa$upload~\${series}1
     rm -rf src && cp -a blick-$version src && cp -a debian src/debian
     cd src/debian
-    sed "s/@RUST@/\$rust/g" control.in > control
+    sed "s/@RUST@/\$rust/g; s/@EMAIL@/$email/" control.in > control
     sed "s/@RUST@/\$rust/g" rules.in > rules
     rm control.in rules.in && chmod +x rules
     cat > changelog <<CL
@@ -51,7 +54,7 @@ blick (\$v) \$series; urgency=medium
 
   * $summary
 
- -- Replexo <lanzen_nickels_7z@icloud.com>  \$(date -R)
+ -- Replexo <$email>  \$(date -R)
 CL
     cd ..
     dpkg-buildpackage -S -sa -d -us -uc -i -I >/dev/null 2>&1

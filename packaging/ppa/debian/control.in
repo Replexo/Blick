@@ -1,7 +1,7 @@
 Source: blick
 Section: graphics
 Priority: optional
-Maintainer: Replexo <lanzen_nickels_7z@icloud.com>
+Maintainer: Replexo <@EMAIL@>
 Build-Depends: debhelper-compat (= 13), meson, ninja-build, pkgconf,
  rustc-@RUST@, cargo-@RUST@, clang, libclang-dev,
  gettext, itstool, desktop-file-utils, appstream, libglib2.0-dev, libglib2.0-bin,
