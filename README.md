@@ -130,9 +130,7 @@ Bug reports and ideas are welcome in the [issue tracker](https://github.com/Repl
 
 - Based on [Loupe](https://gitlab.gnome.org/GNOME/loupe) by Christopher Davis, Sophie Herold and the GNOME contributors.
 - Icons from [MingCute Icons](https://www.mingcute.com/) (Apache-2.0) and [coolicons](https://github.com/krystonschwarze/coolicons) (MIT). See `data/COPYING.mingcute` and `data/COPYING.coolicons`.
-- The set of markup tools follows [Gradia](https://github.com/AlexanderVanhee/Gradia).
 - Text recognition by [Tesseract](https://github.com/tesseract-ocr/tesseract) (Apache-2.0).
-- Translations of the viewer come from the Loupe translators.
 
 ## License
 
